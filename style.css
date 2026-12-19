@@ -481,3 +481,26 @@ body {
   padding: 0 4px;
   text-shadow: 0 1px 4px #000, 0 0 7px #000;
 }
+
+
+/* サイドの各パーツを中央フィールド側へ寄せる */
+.side-left .side-zone {
+  align-items: flex-end;
+}
+.side-right .side-zone {
+  align-items: flex-start;
+}
+.side-left .side-zone > *,
+.side-right .side-zone > * {
+  flex-shrink: 0;
+}
+.side-left .side-zone .base-card,
+.side-right .side-zone .base-card {
+  width: 100px;
+}
+.side-left .side-zone .opponent-retire,
+.side-left .side-zone .player-nether,
+.side-right .side-zone .opponent-nether,
+.side-right .side-zone .player-retire {
+  width: 100px;
+}
