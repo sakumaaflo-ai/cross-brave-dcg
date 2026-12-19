@@ -310,3 +310,119 @@ body {
   align-items: center;
   color: #dce5ef;
 }
+
+
+/* 盤面レイアウト調整：基本ルール資料 v10 */
+.battle-board {
+  display: grid;
+  grid-template-columns: 112px minmax(0, 1fr) 112px;
+  grid-template-rows: 1fr;
+  gap: 0;
+  padding: 0;
+  position: relative;
+  background: #263445;
+}
+.side-panel {
+  min-width: 0;
+  padding: 8px 5px;
+  border-radius: 0;
+  display: grid;
+  grid-template-rows: 1fr 1fr;
+  gap: 10px;
+  justify-content: stretch;
+}
+.side-left { grid-column: 1; }
+.side-right { grid-column: 3; }
+.side-zone {
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+.side-zone .base-card {
+  width: 96px;
+  height: 62px;
+}
+.side-zone .opponent-deck,
+.side-zone .player-deck {
+  width: 50px;
+  height: 70px;
+}
+.side-zone .opponent-retire,
+.side-zone .player-retire,
+.side-zone .opponent-nether,
+.side-zone .player-nether {
+  min-height: 42px;
+}
+.battle-center {
+  grid-column: 2;
+  display: grid;
+  grid-template-rows: 70px minmax(0, 1fr) minmax(0, 1fr) 70px;
+  gap: 0;
+  justify-content: stretch;
+  position: relative;
+}
+.opponent-area,
+.player-area {
+  min-height: 0;
+  display: contents;
+}
+.opponent-hand { grid-row: 1; }
+.opponent-field { grid-row: 2; }
+.player-field { grid-row: 3; }
+.player-hand { grid-row: 4; }
+.opponent-hand,
+.player-hand {
+  min-height: 0;
+  height: 70px;
+}
+.opponent-field,
+.player-field {
+  min-height: 0;
+  height: 100%;
+  gap: 8px;
+}
+.card-slot {
+  width: 65px;
+  height: 91px;
+  aspect-ratio: 5 / 7;
+}
+.hand-card {
+  width: 50px;
+  height: 70px;
+  aspect-ratio: 5 / 7;
+}
+.battle-status {
+  position: absolute;
+  z-index: 2;
+  top: 50%;
+  left: -112px;
+  width: calc(100% + 224px);
+  transform: translateY(-50%);
+  min-height: 30px;
+  padding: 0 8px;
+  display: flex;
+  justify-content: space-between;
+  pointer-events: none;
+  background: rgba(29, 42, 57, 0.92);
+  border: 1px solid #657080;
+}
+.turn-info { margin-right: auto; }
+.battle-timer { margin-left: auto; }
+.battle-menu {
+  position: absolute;
+  z-index: 4;
+  top: 5px;
+  left: 5px;
+  width: 30px;
+  min-height: 30px;
+  padding: 0;
+  font-size: 20px;
+}
+.card-detail-content {
+  width: 280px;
+  height: 392px;
+  aspect-ratio: 5 / 7;
+}
