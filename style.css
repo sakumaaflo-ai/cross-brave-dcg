@@ -608,3 +608,17 @@ body {
   z-index: 2;
 }
 
+
+
+/* サイドだけをフィールド側へ寄せる。フィールド側の指定は変更しない */
+.side-left .side-zone {
+  transform: translateX(64px);
+}
+.side-right .side-zone {
+  transform: translateX(-64px);
+}
+.side-panel {
+  overflow: visible;
+  position: relative;
+  z-index: 2;
+}
