@@ -545,3 +545,47 @@ body {
   width: 58px;
   height: 81px;
 }
+
+
+/* サイドの大きさを戻し、中央フィールド側へ配置 */
+.battle-board {
+  grid-template-columns: 112px minmax(0, 1fr) 112px;
+}
+.side-panel {
+  background: transparent;
+  border: 0;
+  padding: 6px 2px;
+  gap: 4px;
+}
+.side-zone {
+  width: 100%;
+  gap: 5px;
+}
+.side-left .side-zone {
+  align-items: flex-end;
+}
+.side-right .side-zone {
+  align-items: flex-start;
+}
+.side-left .side-zone .base-card,
+.side-right .side-zone .base-card {
+  width: 104px;
+  height: 68px;
+  font-size: 12px;
+}
+.side-left .side-zone .opponent-deck,
+.side-left .side-zone .player-deck,
+.side-right .side-zone .opponent-deck,
+.side-right .side-zone .player-deck {
+  width: 68px;
+  height: 95px;
+  font-size: 13px;
+}
+.side-left .side-zone .opponent-retire,
+.side-left .side-zone .player-nether,
+.side-right .side-zone .opponent-nether,
+.side-right .side-zone .player-retire {
+  width: 104px;
+  min-height: 50px;
+  font-size: 12px;
+}
