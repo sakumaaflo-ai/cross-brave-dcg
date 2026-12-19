@@ -12,6 +12,10 @@ startButton.addEventListener("click", () => {
         </div>
         <div class="side-zone player-left-zone">
           <div class="player-nether">冥府</div>
+          <button class="base-zone player-base" data-owner="player">
+            <span class="base-durability">耐久値：—</span>
+            <span>ベース効果</span>
+          </button>
         </div>
       </div>
 
@@ -22,19 +26,11 @@ startButton.addEventListener("click", () => {
           <div class="hand-card"></div>
         </div>
         <div class="opponent-field">
-          <button class="base-zone opponent-base" data-owner="opponent">
-            <span class="base-durability">耐久値：—</span>
-            <span>ベース効果</span>
-          </button>
           <div class="card-slot"></div><div class="card-slot"></div>
           <div class="card-slot"></div><div class="card-slot"></div>
           <div class="card-slot"></div>
         </div>
         <div class="player-field">
-          <button class="base-zone player-base" data-owner="player">
-            <span class="base-durability">耐久値：—</span>
-            <span>ベース効果</span>
-          </button>
           <div class="card-slot"></div><div class="card-slot"></div>
           <div class="card-slot"></div><div class="card-slot"></div>
           <div class="card-slot"></div>
@@ -57,6 +53,10 @@ startButton.addEventListener("click", () => {
       <div class="side-panel side-right">
         <div class="side-zone opponent-right-zone">
           <div class="opponent-nether">冥府</div>
+          <button class="base-zone opponent-base" data-owner="opponent">
+            <span class="base-durability">耐久値：—</span>
+            <span>ベース効果</span>
+          </button>
         </div>
         <div class="side-zone player-right-zone">
           <div class="player-retire">リタイア</div>
