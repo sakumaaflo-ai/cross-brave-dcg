@@ -741,3 +741,18 @@ body {
 .base-durability {
   font-size: 10px;
 }
+
+
+/* デッキ・冥府・リタイア・ベースの表示寸法を統一 */
+.side-left .side-zone .opponent-retire,
+.side-left .side-zone .player-nether,
+.side-right .side-zone .opponent-nether,
+.side-right .side-zone .player-retire,
+.side-left .side-zone .base-zone,
+.side-right .side-zone .base-zone {
+  width: 68px;
+  height: 95px;
+  min-height: 95px;
+  flex: 0 0 95px;
+  box-sizing: border-box;
+}
