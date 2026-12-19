@@ -622,3 +622,83 @@ body {
   position: relative;
   z-index: 2;
 }
+
+
+/* ターン方向インジケーター */
+.turn-indicator {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0;
+  line-height: 10px;
+}
+.turn-info {
+  gap: 8px;
+  line-height: 16px;
+}
+.turn-arrow {
+  height: 9px;
+  font-size: 9px;
+  line-height: 9px;
+  color: #080a0e;
+  text-shadow: none;
+}
+.turn-indicator[data-turn="player"] .turn-player {
+  color: #268cff;
+  text-shadow: 0 0 4px #168cff, 0 0 8px #168cff;
+}
+.turn-indicator[data-turn="opponent"] .turn-opponent {
+  color: #ff3030;
+  text-shadow: 0 0 4px #ff2020, 0 0 8px #ff2020;
+}
+
+/* サイドのリタイア・冥府を縦長に */
+.opponent-retire,
+.player-retire,
+.opponent-nether,
+.player-nether {
+  width: 68px;
+  min-height: 88px;
+  writing-mode: vertical-rl;
+  letter-spacing: 2px;
+}
+
+/* ベースはフィールド上に展開する縦長の効果エリア */
+.base-zone {
+  width: 58px;
+  height: 123px;
+  flex: 0 0 58px;
+  padding: 5px 3px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+  writing-mode: vertical-rl;
+  border: 2px solid #9db9d9;
+  border-radius: 5px;
+  color: #fff;
+  cursor: pointer;
+  font-size: 11px;
+  font-weight: bold;
+  text-shadow: 0 1px 3px #000;
+}
+.player-base {
+  background: linear-gradient(145deg, rgba(20,90,190,.88), rgba(8,35,90,.94));
+  border-color: #55aaff;
+}
+.opponent-base {
+  background: linear-gradient(145deg, rgba(180,35,45,.9), rgba(85,12,20,.95));
+  border-color: #ff7474;
+}
+.base-durability {
+  font-size: 10px;
+}
+.base-activate {
+  padding: 9px 18px;
+  border: 1px solid #aab7c7;
+  border-radius: 4px;
+  background: #354b63;
+  color: white;
+  cursor: pointer;
+}
