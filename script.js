@@ -52,11 +52,11 @@ startButton.addEventListener("click", () => {
 
       <div class="side-panel side-right">
         <div class="side-zone opponent-right-zone">
-          <div class="opponent-nether">冥府</div>
           <button class="base-zone opponent-base" data-owner="opponent">
             <span class="base-durability">耐久値：—</span>
             <span>ベース効果</span>
           </button>
+          <div class="opponent-nether">冥府</div>
         </div>
         <div class="side-zone player-right-zone">
           <div class="player-retire">リタイア</div>
