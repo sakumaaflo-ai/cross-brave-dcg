@@ -426,3 +426,58 @@ body {
   height: 392px;
   aspect-ratio: 5 / 7;
 }
+
+
+/* 盤面の密着・カード視認性調整 */
+.battle-board {
+  grid-template-columns: 104px minmax(0, 1fr) 104px;
+}
+.side-panel {
+  padding: 6px 2px;
+  gap: 4px;
+}
+.side-zone {
+  width: 100%;
+  gap: 5px;
+}
+.side-zone .base-card {
+  width: 100px;
+  height: 66px;
+}
+.side-zone .opponent-deck,
+.side-zone .player-deck {
+  width: 62px;
+  height: 87px;
+  font-size: 13px;
+}
+.side-zone .opponent-retire,
+.side-zone .player-retire,
+.side-zone .opponent-nether,
+.side-zone .player-nether {
+  width: 100%;
+  min-height: 48px;
+  font-size: 12px;
+}
+.opponent-field,
+.player-field {
+  gap: 5px;
+}
+.card-slot {
+  width: 88px;
+  height: 123px;
+}
+.hand-card {
+  width: 62px;
+  height: 87px;
+}
+.opponent-hand,
+.player-hand {
+  gap: 6px;
+}
+.battle-status {
+  background: transparent;
+  border: 0;
+  min-height: 24px;
+  padding: 0 4px;
+  text-shadow: 0 1px 4px #000, 0 0 7px #000;
+}
