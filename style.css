@@ -608,20 +608,3 @@ body {
   z-index: 2;
 }
 
-
-/* フィールドカード列を左右いっぱいに展開し、サイドと隣接 */
-.side-left .side-zone,
-.side-right .side-zone {
-  transform: none;
-}
-.opponent-field,
-.player-field {
-  justify-content: space-between;
-  padding: 0;
-}
-.side-left .side-zone {
-  align-items: flex-end;
-}
-.side-right .side-zone {
-  align-items: flex-start;
-}
