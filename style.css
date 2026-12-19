@@ -711,9 +711,9 @@ body {
 .player-nether {
   writing-mode: horizontal-tb;
   width: 68px;
-  height: 88px;
-  min-height: 88px;
-  flex: 0 0 88px;
+  height: 95px;
+  min-height: 95px;
+  flex: 0 0 95px;
   letter-spacing: normal;
   font-size: 12px;
 }
@@ -721,9 +721,9 @@ body {
 /* ベースはフィールドではなく、サイドの冥府の下に配置 */
 .base-zone {
   width: 68px;
-  height: 96px;
-  min-height: 96px;
-  flex: 0 0 96px;
+  height: 95px;
+  min-height: 95px;
+  flex: 0 0 95px;
   padding: 6px 3px;
   display: flex;
   flex-direction: column;
