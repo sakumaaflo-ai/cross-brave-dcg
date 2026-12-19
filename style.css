@@ -702,3 +702,42 @@ body {
   color: white;
   cursor: pointer;
 }
+
+
+/* サイド表示は文字を横向きのまま、カードのような縦長形状にする */
+.opponent-retire,
+.player-retire,
+.opponent-nether,
+.player-nether {
+  writing-mode: horizontal-tb;
+  width: 68px;
+  height: 88px;
+  min-height: 88px;
+  flex: 0 0 88px;
+  letter-spacing: normal;
+  font-size: 12px;
+}
+
+/* ベースはフィールドではなく、サイドの冥府の下に配置 */
+.base-zone {
+  width: 68px;
+  height: 96px;
+  min-height: 96px;
+  flex: 0 0 96px;
+  padding: 6px 3px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-around;
+  writing-mode: horizontal-tb;
+  border: 2px solid #9db9d9;
+  border-radius: 5px;
+  color: #fff;
+  cursor: pointer;
+  font-size: 11px;
+  font-weight: bold;
+  text-shadow: 0 1px 3px #000;
+}
+.base-durability {
+  font-size: 10px;
+}
