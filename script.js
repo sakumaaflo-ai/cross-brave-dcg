@@ -43,10 +43,14 @@ startButton.addEventListener("click", () => {
         <div class="battle-status">
           <div class="turn-indicator" data-turn="player">
             <span class="turn-arrow turn-opponent">△</span>
-            <div class="turn-info">TURN 1 <span>メインフェイズ</span></div>
-            <span class="turn-arrow turn-player">▽</span>
+            <div class="turn-number">TURN 1</div>
+            <div class="turn-phase">メインフェイズ</div>
+            <span class="turn-arrow turn-player">▼</span>
           </div>
-          <div class="battle-timer">制限時間</div>
+          <div class="battle-timer">
+            <span>制限時間</span>
+            <strong>１：５９</strong>
+          </div>
         </div>
       </div>
 
