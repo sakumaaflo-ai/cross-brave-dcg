@@ -504,3 +504,44 @@ body {
 .side-right .side-zone .player-retire {
   width: 100px;
 }
+
+
+/* サイド帯そのものを縮小し、フィールドに近づける */
+.battle-board {
+  grid-template-columns: 72px minmax(0, 1fr) 72px;
+}
+.side-panel {
+  padding: 6px 2px;
+  gap: 3px;
+  background: transparent;
+  border: 0;
+}
+.side-zone {
+  width: 100%;
+  gap: 4px;
+}
+.side-left .side-zone,
+.side-right .side-zone {
+  align-items: center;
+}
+.side-left .side-zone .base-card,
+.side-right .side-zone .base-card {
+  width: 68px;
+  height: 58px;
+  font-size: 10px;
+}
+.side-left .side-zone .opponent-retire,
+.side-left .side-zone .player-nether,
+.side-right .side-zone .opponent-nether,
+.side-right .side-zone .player-retire {
+  width: 68px;
+  min-height: 38px;
+  font-size: 10px;
+}
+.side-left .side-zone .opponent-deck,
+.side-left .side-zone .player-deck,
+.side-right .side-zone .opponent-deck,
+.side-right .side-zone .player-deck {
+  width: 58px;
+  height: 81px;
+}
