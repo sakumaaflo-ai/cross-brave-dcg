@@ -589,3 +589,21 @@ body {
   min-height: 50px;
   font-size: 12px;
 }
+
+
+/* サイドのカード群をフィールド方向へさらに移動 */
+.side-left .side-zone {
+  transform: translateX(28px);
+}
+.side-right .side-zone {
+  transform: translateX(-28px);
+}
+.side-panel {
+  overflow: visible;
+}
+.battle-center {
+  z-index: 1;
+}
+.side-panel {
+  z-index: 2;
+}
