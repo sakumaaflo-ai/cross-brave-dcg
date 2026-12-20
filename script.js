@@ -2732,6 +2732,10 @@ function showDeckBuilder() {
       reading.textContent = match.reading;
       ruby.append(base, reading);
       target.appendChild(ruby);
+      const baseWidth = base.getBoundingClientRect().width;
+      const readingWidth = reading.getBoundingClientRect().width;
+      const scale = readingWidth > 0 ? Math.min(1, baseWidth / readingWidth) : 1;
+      reading.style.transform = `translateX(-50%) scaleX(${scale})`;
       index += match.text.length;
     }
   }
