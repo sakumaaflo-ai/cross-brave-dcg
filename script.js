@@ -2569,7 +2569,8 @@ function showDeckBuilder() {
         <div class="base-detail-effects">${effects}</div>
       </div>
     `;
-    overlay.querySelector(".detail-card-name").textContent = card.name;
+    const rubyForCard = cardRubyData[id] || {};
+    renderDetailText(overlay.querySelector(".detail-card-name"), card.name, rubyForCard.name || []);
     overlay.querySelector(".base-detail-durability").textContent = "●".repeat(card.durability || 0);
     overlay.querySelectorAll(".detail-effect").forEach((section, index) => {
       const effect = card.effects[index];
