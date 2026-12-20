@@ -2542,6 +2542,47 @@ function showDeckBuilder() {
   const baseSelect = game.querySelector("#base-select");
   baseSelect.value = selectedBase;
 
+
+  function showCardDetail(id, card) {
+    const old = game.querySelector(".card-detail-overlay");
+    if (old) old.remove();
+    const category = card.type === "skill" ? "skill" : (card.type === "grow up character" ? "grow up character" : "character");
+    const overlay = document.createElement("div");
+    overlay.className = "card-detail-overlay";
+    const addField = (label, value) => value ? `<div class="detail-field"><strong>${label}</strong><span>${value}</span></div>` : "";
+    const effects = Array.isArray(card.effects) ? card.effects : [];
+    const effectMarkup = effects.map((effect) => `
+      <section class="detail-effect">
+        <strong>${effect.name || "効果"}</strong>
+        ${addField("条件", effect.condition || "なし")}
+        ${addField("消費", effect.costText || (effect.cost ? Object.entries(effect.cost).map(([key,value]) => key + value).join("／") : ""))}
+        ${addField("効果", effect.description || "")}
+      </section>
+    `).join("");
+    overlay.innerHTML = `
+      <div class="card-detail-panel" role="dialog" aria-modal="true">
+        <button type="button" class="card-detail-close">閉じる ×</button>
+        <div class="detail-card-type">${category}</div>
+        <h2 class="detail-card-name"></h2>
+        <div class="detail-card-groups"></div>
+        ${addField("体力", card.health ? "●".repeat(card.health) : "")}
+        ${addField("成長条件", card.growthCondition || card.entryCondition || "")}
+        ${addField("使用条件", card.condition || "")}
+        ${addField("消費", card.costText || "")}
+        ${addField("効果", card.description || "")}
+        ${addField("ステータス", [card.attack != null ? "攻" + card.attack : "", card.defense != null ? "防" + card.defense : "", card.resources ? Object.entries(card.resources).map(([key,value]) => key + value).join(" ") : ""].filter(Boolean).join("　"))}
+        ${effectMarkup}
+      </div>
+    `;
+    overlay.querySelector(".detail-card-name").textContent = card.name || "カード";
+    overlay.querySelector(".detail-card-groups").textContent = (card.groups || []).length ? "【" + card.groups.join("／") + "】" : "";
+    overlay.querySelector(".card-detail-close").addEventListener("click", () => overlay.remove());
+    overlay.addEventListener("click", (event) => {
+      if (event.target === overlay) overlay.remove();
+    });
+    game.appendChild(overlay);
+  }
+
   function cardCount(cardName) {
     return deck.filter((id) => (characterCardData[id] || skillCardData[id])?.name === cardName).length;
   }
@@ -2557,21 +2598,23 @@ function showDeckBuilder() {
     visible.forEach(({ id, card, category }) => {
       const count = cardCount(card.name);
       const item = document.createElement("button");
-      item.type = "button";
       item.className = "card-pool-item";
-      item.disabled = count >= MAX_COPIES_PER_CARD || deck.length >= DECK_SIZE;
       const typeLabel = category === "skill" ? "SKILL" : (card.type === "grow up character" ? "GROW UP" : "CHARACTER");
-      item.innerHTML = `<span class="pool-card-type"></span><span class="pool-card-name"></span><span class="pool-card-groups"></span><span class="pool-card-count"></span>`;
+      item.innerHTML = `<div class="pool-card-info"><span class="pool-card-type"></span><span class="pool-card-name"></span><span class="pool-card-groups"></span></div><span class="pool-card-count"></span><div class="pool-card-actions"><button type="button" class="pool-detail-button">詳細</button><button type="button" class="pool-add-button">＋</button></div>`;
       item.querySelector(".pool-card-type").textContent = typeLabel;
       item.querySelector(".pool-card-name").textContent = card.name;
       item.querySelector(".pool-card-groups").textContent = (card.groups || []).join("／");
-      item.querySelector(".pool-card-count").textContent = count ? count + "/3" : "＋";
-      item.addEventListener("click", () => {
+      item.querySelector(".pool-card-count").textContent = count ? count + "/3" : "0/3";
+      const addButton = item.querySelector(".pool-add-button");
+      addButton.disabled = count >= MAX_COPIES_PER_CARD || deck.length >= DECK_SIZE;
+      addButton.addEventListener("click", () => {
         if (deck.length < DECK_SIZE && cardCount(card.name) < MAX_COPIES_PER_CARD) {
           deck.push(id);
           render();
         }
       });
+      item.querySelector(".pool-detail-button").addEventListener("click", () => showCardDetail(id, card));
+
       pool.appendChild(item);
     });
     if (!visible.length) pool.innerHTML = '<p class="deck-empty">該当するカードがありません。</p>';
@@ -2585,10 +2628,14 @@ function showDeckBuilder() {
       const item = document.createElement("button");
       item.type = "button";
       item.className = "deck-selected-item";
-      item.innerHTML = '<span class="selected-index"></span><span class="selected-name"></span><span class="selected-remove">×</span>';
+      item.innerHTML = '<span class="selected-index"></span><span class="selected-name"></span><span class="selected-actions"><button type="button" class="selected-detail">詳細</button><button type="button" class="selected-remove">×</button></span>';
       item.querySelector(".selected-index").textContent = String(index + 1).padStart(2, "0");
       item.querySelector(".selected-name").textContent = card.name;
-      item.addEventListener("click", () => {
+      item.querySelector(".selected-detail").addEventListener("click", (event) => {
+        event.stopPropagation();
+        showCardDetail(id, card);
+      });
+      item.querySelector(".selected-remove").addEventListener("click", () => {
         deck.splice(index, 1);
         render();
       });
