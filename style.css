@@ -1349,6 +1349,9 @@ body {
   padding-top: 0.48em;
   line-height: 1;
   vertical-align: baseline;
+  white-space: nowrap !important;
+  overflow-wrap: normal !important;
+  word-break: keep-all;
 }
 .detail-ruby-base {
   display: inline-block;
@@ -1356,6 +1359,9 @@ body {
 }
 .detail-ruby-reading {
   position: absolute;
+  white-space: nowrap !important;
+  overflow-wrap: normal !important;
+  word-break: keep-all;
   left: 50%;
   top: -0.48em;
   transform: translateX(-50%) scaleX(0.55);
