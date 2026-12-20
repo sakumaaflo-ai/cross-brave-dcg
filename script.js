@@ -22,7 +22,7 @@ const characterCardData = {
   murefaBergerne: {
     type: "character",
     name: "ムレファ・ベルジェーン",
-    groups: ["エルフ族", "魔導士(刻銘)", "魔道具技師", "魔導士協会"],
+    groups: ["エルフ", "魔導士(刻銘)", "魔道具技師", "魔導士協会"],
     health: 5,
     attack: 1000,
     defense: 900,
@@ -36,7 +36,7 @@ const characterCardData = {
   urmaloSaku: {
     type: "character",
     name: "ウルマロ・サク",
-    groups: ["エルフ族", "魔導士(A級)", "教師", "魔導士協会"],
+    groups: ["エルフ", "魔導士(A級)", "教師", "魔導士協会"],
     health: 4,
     attack: 500,
     defense: 600,
@@ -64,7 +64,7 @@ const characterCardData = {
   digramLao: {
     type: "character",
     name: "ディグラム・ラオ",
-    groups: ["ヴァンプ族", "魔導士(B級)", "教師", "魔導士協会"],
+    groups: ["ヴァンプ", "魔導士(B級)", "教師", "魔導士協会"],
     health: 3,
     attack: 400,
     defense: 600,
