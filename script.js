@@ -2597,46 +2597,98 @@ function showDeckBuilder() {
   deckCardsTab.addEventListener("click", () => switchPoolTab("deck"));
   baseCardsTab.addEventListener("click", () => switchPoolTab("base"));
 
+  // ルビはカードID・表示箇所ごとに個別登録する。
+  // 例: cardRubyData["カードID"] = { "effects.0.description": [{ text: "召喚", reading: "サモン" }] };
+  const cardRubyData = {};
+
+  function renderDetailText(target, value, rubyEntries = []) {
+    const source = String(value ?? "");
+    const entries = rubyEntries
+      .filter((entry) => entry && entry.text && entry.reading)
+      .sort((a, b) => b.text.length - a.text.length);
+    let index = 0;
+    while (index < source.length) {
+      const match = entries.find((entry) => source.startsWith(entry.text, index));
+      if (!match) {
+        target.appendChild(document.createTextNode(source[index]));
+        index += 1;
+        continue;
+      }
+      const ruby = document.createElement("span");
+      ruby.className = "detail-ruby";
+      const base = document.createElement("span");
+      base.className = "detail-ruby-base";
+      base.textContent = match.text;
+      const reading = document.createElement("span");
+      reading.className = "detail-ruby-reading";
+      reading.textContent = match.reading;
+      ruby.append(base, reading);
+      target.appendChild(ruby);
+      index += match.text.length;
+    }
+  }
+
   function showCardDetail(id, card) {
     const old = game.querySelector(".card-detail-overlay");
     if (old) old.remove();
     const category = card.type === "skill" ? "skill" : (card.type === "grow up character" ? "grow up character" : "character");
     const overlay = document.createElement("div");
     overlay.className = "card-detail-overlay";
-    const addField = (label, value) => value ? `<div class="detail-field"><strong>${label}</strong><span>${value}</span></div>` : "";
+    const richValues = {
+      name: card.name || "カード",
+      groups: (card.groups || []).length ? "【" + card.groups.join("／") + "】" : "",
+      health: card.health ? "●".repeat(card.health) : "",
+      growthCondition: card.growthCondition || card.entryCondition || "",
+      condition: card.condition || "",
+      cost: card.costText || "",
+      description: card.description || "",
+      stats: [card.attack != null ? "攻" + card.attack : "", card.defense != null ? "防" + card.defense : "", card.resources ? Object.entries(card.resources).map(([key,value]) => ({ magic: "魔力", heaven: "天力", nether: "冥力", imagination: "想像力" }[key] || key) + value).join(" ") : ""].filter(Boolean).join("　")
+    };
+    const addField = (label, value, key) => value
+      ? `<div class="detail-field"><strong>${label}</strong><span data-ruby-key="${key}"></span></div>`
+      : "";
     const effects = Array.isArray(card.effects) ? card.effects : [];
-    const effectMarkup = effects.map((effect) => `
-      <section class="detail-effect">
-        <strong>${effect.name || "効果"}</strong>
-        ${addField("条件", effect.condition || "なし")}
-        ${addField("消費", effect.costText || (effect.cost ? Object.entries(effect.cost).map(([key,value]) => key + value).join("／") : ""))}
-        ${addField("効果", effect.description || "")}
-      </section>
-    `).join("");
+    const effectMarkup = effects.map((effect, index) => {
+      const prefix = "effects." + index + ".";
+      richValues[prefix + "name"] = effect.name || "効果";
+      richValues[prefix + "condition"] = effect.condition || "なし";
+      richValues[prefix + "cost"] = effect.costText || (effect.cost ? Object.entries(effect.cost).map(([key,value]) => key + value).join("／") : "");
+      richValues[prefix + "description"] = effect.description || "";
+      return `
+        <section class="detail-effect">
+          <strong data-ruby-key="${prefix}name"></strong>
+          ${addField("条件", richValues[prefix + "condition"], prefix + "condition")}
+          ${addField("消費", richValues[prefix + "cost"], prefix + "cost")}
+          ${addField("効果", richValues[prefix + "description"], prefix + "description")}
+        </section>
+      `;
+    }).join("");
     overlay.innerHTML = `
       <div class="card-detail-panel" role="dialog" aria-modal="true">
         <button type="button" class="card-detail-close">閉じる ×</button>
         <div class="detail-card-type">${category}</div>
-        <h2 class="detail-card-name"></h2>
-        <div class="detail-card-groups"></div>
-        ${addField("体力", card.health ? "●".repeat(card.health) : "")}
-        ${addField("成長条件", card.growthCondition || card.entryCondition || "")}
-        ${addField("使用条件", card.condition || "")}
-        ${addField("消費", card.costText || "")}
-        ${addField("効果", card.description || "")}
-        ${addField("ステータス", [card.attack != null ? "攻" + card.attack : "", card.defense != null ? "防" + card.defense : "", card.resources ? Object.entries(card.resources).map(([key,value]) => ({ magic: "魔力", heaven: "天力", nether: "冥力", imagination: "想像力" }[key] || key) + value).join(" ") : ""].filter(Boolean).join("　"))}
+        <h2 class="detail-card-name" data-ruby-key="name"></h2>
+        <div class="detail-card-groups" data-ruby-key="groups"></div>
+        ${addField("体力", richValues.health, "health")}
+        ${addField("成長条件", richValues.growthCondition, "growthCondition")}
+        ${addField("使用条件", richValues.condition, "condition")}
+        ${addField("消費", richValues.cost, "cost")}
+        ${addField("効果", richValues.description, "description")}
+        ${addField("ステータス", richValues.stats, "stats")}
         ${effectMarkup}
       </div>
     `;
-    overlay.querySelector(".detail-card-name").textContent = card.name || "カード";
-    overlay.querySelector(".detail-card-groups").textContent = (card.groups || []).length ? "【" + card.groups.join("／") + "】" : "";
+    const rubyForCard = cardRubyData[id] || {};
+    overlay.querySelectorAll("[data-ruby-key]").forEach((element) => {
+      const key = element.dataset.rubyKey;
+      renderDetailText(element, richValues[key], rubyForCard[key] || []);
+    });
     overlay.querySelector(".card-detail-close").addEventListener("click", () => overlay.remove());
     overlay.addEventListener("click", (event) => {
       if (event.target === overlay) overlay.remove();
     });
     game.appendChild(overlay);
   }
-
   function cardCount(cardName) {
     return deck.filter((id) => (characterCardData[id] || skillCardData[id])?.name === cardName).length;
   }
