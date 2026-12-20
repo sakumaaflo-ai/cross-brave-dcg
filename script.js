@@ -2599,7 +2599,12 @@ function showDeckBuilder() {
 
   // ルビはカードID・表示箇所ごとに個別登録する。
   // 例: cardRubyData["カードID"] = { "effects.0.description": [{ text: "召喚", reading: "サモン" }] };
-  const cardRubyData = {};
+  const cardRubyData = {
+    // 知の神の塔：カード名の「神の塔」に作品資料の読みを適用。
+    "card9377fbe6": {
+      name: [{ text: "神の塔", reading: "テオンピルゴス" }]
+    }
+  };
 
   function renderDetailText(target, value, rubyEntries = []) {
     const source = String(value ?? "");
