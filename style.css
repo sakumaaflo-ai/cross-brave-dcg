@@ -907,3 +907,201 @@ body {
   opacity: 0.65;
   cursor: default;
 }
+
+
+/* デッキ構築画面 */
+.deck-builder {
+  width: 100%;
+  height: 100%;
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  background: #202b3a;
+}
+.deck-builder-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 52px;
+}
+.deck-builder-header h2 {
+  margin: 0 0 4px;
+  font-size: 23px;
+}
+.deck-builder-header p {
+  margin: 0;
+  color: #b9c7d8;
+  font-size: 12px;
+}
+.deck-builder-count {
+  color: #e7d29b;
+  font-size: 17px;
+}
+.deck-builder-count strong {
+  font-size: 30px;
+}
+.deck-builder-count.complete {
+  color: #8ee0a5;
+}
+.deck-builder-main {
+  min-height: 0;
+  flex: 1;
+  display: grid;
+  grid-template-columns: minmax(0, 1.5fr) minmax(270px, 1fr);
+  gap: 12px;
+}
+.deck-card-pool,
+.deck-current {
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  padding: 10px;
+  border: 1px solid #526477;
+  border-radius: 6px;
+  background: #182433;
+}
+.deck-tools {
+  display: flex;
+  gap: 7px;
+  padding-bottom: 8px;
+}
+.deck-tools input,
+.deck-tools select,
+.base-select {
+  min-width: 0;
+  padding: 8px;
+  border: 1px solid #64758a;
+  border-radius: 4px;
+  background: #29394d;
+  color: #fff;
+}
+.deck-tools input {
+  flex: 1;
+}
+.deck-tools select {
+  width: 132px;
+}
+.card-pool-list,
+.deck-selected-list {
+  min-height: 0;
+  flex: 1;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.card-pool-item {
+  width: 100%;
+  min-height: 43px;
+  padding: 5px 8px;
+  display: grid;
+  grid-template-columns: 76px minmax(100px, 1fr) minmax(60px, 1fr) 34px;
+  align-items: center;
+  gap: 6px;
+  border: 1px solid #40536a;
+  border-radius: 4px;
+  background: #26384d;
+  color: #f5f5f5;
+  text-align: left;
+  cursor: pointer;
+}
+.card-pool-item:disabled {
+  opacity: .45;
+  cursor: default;
+}
+.pool-card-type {
+  color: #c4b27f;
+  font-size: 9px;
+}
+.pool-card-name {
+  font-size: 12px;
+  font-weight: bold;
+}
+.pool-card-groups {
+  overflow: hidden;
+  color: #aebdce;
+  font-size: 10px;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.pool-card-count {
+  text-align: center;
+  color: #e7d29b;
+  font-size: 12px;
+}
+.deck-current-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-bottom: 8px;
+  font-size: 14px;
+}
+.deck-current-heading button,
+.back-title-button {
+  padding: 5px 8px;
+  border: 1px solid #66778a;
+  border-radius: 4px;
+  background: #35465e;
+  color: white;
+  font-size: 11px;
+}
+.deck-selected-item {
+  width: 100%;
+  min-height: 27px;
+  padding: 3px 6px;
+  display: grid;
+  grid-template-columns: 28px 1fr 20px;
+  gap: 5px;
+  border: 1px solid #35475b;
+  border-radius: 3px;
+  background: #243448;
+  color: white;
+  text-align: left;
+}
+.selected-index,
+.selected-remove {
+  color: #c5b27c;
+  font-size: 11px;
+}
+.selected-name {
+  overflow: hidden;
+  font-size: 11px;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.selected-remove {
+  text-align: center;
+}
+.base-select-label {
+  margin: 8px 0 4px;
+  font-size: 12px;
+}
+.base-select {
+  width: 100%;
+}
+.deck-message {
+  min-height: 32px;
+  margin: 8px 0 4px;
+  color: #d9e1eb;
+  font-size: 11px;
+  line-height: 1.4;
+}
+.save-deck-button {
+  min-height: 36px;
+  border: 1px solid #d6b56d;
+  border-radius: 5px;
+  background: #6a5732;
+  color: white;
+  font-weight: bold;
+}
+.back-title-button {
+  min-height: 28px;
+  margin-top: 5px;
+}
+.deck-empty {
+  margin: 12px 4px;
+  color: #9baabd;
+  font-size: 12px;
+  text-align: center;
+}
