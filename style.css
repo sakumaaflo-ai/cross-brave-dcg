@@ -1346,7 +1346,7 @@ body {
 .detail-ruby {
   position: relative;
   display: inline-block;
-  padding-top: 0.58em;
+  padding-top: 0.48em;
   line-height: 1;
   vertical-align: baseline;
 }
@@ -1357,7 +1357,7 @@ body {
 .detail-ruby-reading {
   position: absolute;
   left: 50%;
-  bottom: calc(100% - 0.08em);
+  top: -0.48em;
   transform: translateX(-50%) scaleX(0.55);
   transform-origin: center bottom;
   white-space: nowrap;
@@ -1365,6 +1365,6 @@ body {
   line-height: 1;
   font-weight: normal;
   letter-spacing: 0;
-  color: #f0d18c;
+  color: inherit;
   pointer-events: none;
 }
