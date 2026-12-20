@@ -2508,7 +2508,11 @@ function showDeckBuilder() {
       </header>
       <div class="deck-builder-main">
         <section class="deck-card-pool">
-          <div class="deck-tools">
+          <div class="deck-pool-tabs">
+            <button id="deck-cards-tab" class="deck-pool-tab active" type="button">デッキカード</button>
+            <button id="base-cards-tab" class="deck-pool-tab" type="button">ベースカード</button>
+          </div>
+          <div class="deck-tools" id="deck-card-tools">
             <input id="card-search" type="search" placeholder="カード名・分類で検索">
             <select id="card-filter">
               <option value="all">すべて</option>
@@ -2517,17 +2521,13 @@ function showDeckBuilder() {
             </select>
           </div>
           <div id="card-pool-list" class="card-pool-list"></div>
+          <div id="base-pool-list" class="card-pool-list" hidden></div>
         </section>
         <section class="deck-current">
           <div class="deck-current-heading"><strong>選択中のデッキ</strong><button id="clear-deck" type="button">全て外す</button></div>
           <div id="deck-selected-list" class="deck-selected-list"></div>
-          <label class="base-select-label" for="base-select">ベースカード</label>
-          <div class="base-select-row">
-            <select id="base-select" class="base-select">
-              ${bases.map(([id, card]) => `<option value="${id}">${card.name}（耐久値 ${card.durability}）</option>`).join("")}
-            </select>
-            <button id="base-detail-button" class="base-detail-button" type="button">詳細</button>
-          </div>
+          <div class="base-select-label">選択中のベースカード</div>
+          <div id="selected-base-name" class="selected-base-name"></div>
           <p id="deck-message" class="deck-message">カードを選んで40枚のデッキを作ろう。</p>
           <button id="save-deck" class="save-deck-button" type="button">デッキを保存</button>
           <button id="back-title" class="back-title-button" type="button">タイトルへ戻る</button>
@@ -2542,16 +2542,18 @@ function showDeckBuilder() {
   const message = game.querySelector("#deck-message");
   const search = game.querySelector("#card-search");
   const filterSelect = game.querySelector("#card-filter");
-  const baseSelect = game.querySelector("#base-select");
-  baseSelect.value = selectedBase;
-  game.querySelector("#base-detail-button").addEventListener("click", () => {
-    const card = baseCardData[baseSelect.value];
-    if (!card) return;
+  const basePool = game.querySelector("#base-pool-list");
+  const deckCardsTab = game.querySelector("#deck-cards-tab");
+  const baseCardsTab = game.querySelector("#base-cards-tab");
+  const selectedBaseName = game.querySelector("#selected-base-name");
+  let activePoolTab = "deck";
+
+  function showBaseDetail(id, card) {
     const previous = game.querySelector(".card-detail-overlay");
     if (previous) previous.remove();
     const overlay = document.createElement("div");
     overlay.className = "card-detail-overlay";
-    const effects = (card.effects || []).map((effect) => `
+    const effects = (card.effects || []).map(() => `
       <section class="detail-effect">
         <strong></strong>
         <div class="detail-field"><strong>条件</strong><span></span></div>
@@ -2581,8 +2583,19 @@ function showDeckBuilder() {
       if (event.target === overlay) overlay.remove();
     });
     game.appendChild(overlay);
-  });
+  }
 
+  function switchPoolTab(tab) {
+    activePoolTab = tab;
+    const showingDeck = tab === "deck";
+    deckCardsTab.classList.toggle("active", showingDeck);
+    baseCardsTab.classList.toggle("active", !showingDeck);
+    game.querySelector("#deck-card-tools").hidden = !showingDeck;
+    pool.hidden = !showingDeck;
+    basePool.hidden = showingDeck;
+  }
+  deckCardsTab.addEventListener("click", () => switchPoolTab("deck"));
+  baseCardsTab.addEventListener("click", () => switchPoolTab("base"));
 
   function showCardDetail(id, card) {
     const old = game.querySelector(".card-detail-overlay");
@@ -2661,6 +2674,41 @@ function showDeckBuilder() {
     if (!visible.length) pool.innerHTML = '<p class="deck-empty">該当するカードがありません。</p>';
   }
 
+  function renderBasePool() {
+    const q = keyword.trim().toLowerCase();
+    basePool.innerHTML = "";
+    bases.filter(([id, card]) => !q || card.name.toLowerCase().includes(q)).forEach(([id, card]) => {
+      const item = document.createElement("div");
+      item.className = "base-pool-item";
+      const info = document.createElement("div");
+      info.className = "base-pool-info";
+      const name = document.createElement("strong");
+      name.textContent = card.name;
+      const durability = document.createElement("span");
+      durability.textContent = "耐久値 " + "●".repeat(card.durability || 0);
+      info.append(name, durability);
+      const actions = document.createElement("div");
+      actions.className = "base-pool-actions";
+      const detail = document.createElement("button");
+      detail.type = "button";
+      detail.textContent = "詳細";
+      detail.addEventListener("click", () => showBaseDetail(id, card));
+      const choose = document.createElement("button");
+      choose.type = "button";
+      choose.textContent = selectedBase === id ? "選択中" : "選択";
+      choose.classList.toggle("chosen", selectedBase === id);
+      choose.addEventListener("click", () => {
+        selectedBase = id;
+        renderBasePool();
+        selectedBaseName.textContent = card.name + "（耐久値 " + "●".repeat(card.durability || 0) + "）";
+      });
+      actions.append(detail, choose);
+      item.append(info, actions);
+      basePool.appendChild(item);
+    });
+    if (!basePool.children.length) basePool.innerHTML = '<p class="deck-empty">該当するベースカードがありません。</p>';
+  }
+
   function renderSelected() {
     selectedList.innerHTML = "";
     deck.forEach((id, index) => {
@@ -2690,6 +2738,8 @@ function showDeckBuilder() {
     countLabel.classList.toggle("complete", deck.length === DECK_SIZE);
     renderPool();
     renderSelected();
+    renderBasePool();
+    selectedBaseName.textContent = baseCardData[selectedBase]?.name || "未選択";
     message.textContent = deck.length === DECK_SIZE
       ? "40枚そろったよ。ベースを選んで保存できるよ。"
       : "あと " + (DECK_SIZE - deck.length) + " 枚選んでね。";
@@ -2698,6 +2748,7 @@ function showDeckBuilder() {
   search.addEventListener("input", () => {
     keyword = search.value;
     renderPool();
+    renderBasePool();
   });
   filterSelect.addEventListener("change", () => {
     filter = filterSelect.value;
