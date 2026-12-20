@@ -1,4 +1,205 @@
+
 const startButton = document.getElementById("start-button");
+
+// キャラクターカードの共通データ。
+// カードリストに記載されたカードを、ここへ追加していく。
+const characterCardData = {
+  reijiSpiral: {
+    type: "character",
+    name: "レイジ・スパイラル",
+    groups: ["人間", "マイナ", "魔導士(A級)", "世界連盟", "魔導士協会"],
+    health: 4,
+    attack: 800,
+    defense: 600,
+    resources: { magic: 8 },
+    effects: [{
+      name: "氷結連弾",
+      condition: "攻撃時",
+      cost: { magic: 2 },
+      description: "敵全員に1ダメージを与える。"
+    }]
+  },
+  murefaBergerne: {
+    type: "character",
+    name: "ムレファ・ベルジェーン",
+    groups: ["エルフ族", "魔導士(刻銘)", "魔道具技師", "魔導士協会"],
+    health: 5,
+    attack: 1000,
+    defense: 900,
+    resources: { magic: 9 },
+    effects: [{
+      name: "現代最強の魔導士",
+      condition: "なし",
+      description: "デッキから【魔法／魔道具】のスキル1枚を手札に加える。このターンこのキャラがそのスキルを使う場合、消費魔力を−1する。"
+    }]
+  },
+  urmaloSaku: {
+    type: "character",
+    name: "ウルマロ・サク",
+    groups: ["エルフ族", "魔導士(A級)", "教師", "魔導士協会"],
+    health: 4,
+    attack: 500,
+    defense: 600,
+    resources: { magic: 6 },
+    effects: [{
+      name: "召喚のスペシャリスト",
+      condition: "参戦時",
+      description: "デッキ・リタイアから『召喚』1枚を手札に加える。"
+    }]
+  },
+  nouzNome: {
+    type: "character",
+    name: "ノウズ・ノーム",
+    groups: ["エルフ族", "魔導士(刻銘)", "教師", "魔導士協会"],
+    health: 5,
+    attack: 1100,
+    defense: 700,
+    resources: { magic: 11 },
+    effects: [{
+      name: "千年の魔導士",
+      condition: "なし",
+      description: "デッキから【魔導士協会】のキャラ1体か【魔法】のスキル1枚を手札に加える。ベースが《私立マジポリア魔法学園》なら、どちらも手札に加えることができる。"
+    }]
+  },
+  digramLao: {
+    type: "character",
+    name: "ディグラム・ラオ",
+    groups: ["ヴァンプ族", "魔導士(B級)", "教師", "魔導士協会"],
+    health: 3,
+    attack: 400,
+    defense: 600,
+    resources: { magic: 5 },
+    effects: [
+      {
+        name: "魔法生物の研究",
+        condition: "参戦時",
+        description: "デッキから【魔法生物】のキャラ1体を手札に加える。"
+      },
+      {
+        name: "再生能力",
+        condition: "なし",
+        cost: { magic: 1 },
+        description: "このキャラの体力を1回復する。"
+      }
+    ]
+  },
+  zuadLee: {
+    type: "character",
+    name: "ズアド・リー",
+    groups: ["獣人", "学生", "魔導士", "魔導士協会"],
+    health: 3,
+    attack: 700,
+    defense: 400,
+    resources: { magic: 4 },
+    effects: []
+  },
+  fusio: {
+    type: "character",
+    name: "フシオ",
+    groups: ["ヴァンプ", "シナン", "アルケス", "クローン", "学生", "超能力者", "魔導士", "魔導士協会"],
+    health: 4,
+    attack: 800,
+    defense: 600,
+    resources: { magic: 4, heaven: 3 },
+    effects: [{
+      name: "危険な悪ガキ",
+      condition: "なし",
+      cost: { magic: 1, heaven: 1 },
+      description: "敵1体に2ダメージを与える。"
+    }]
+  },
+  quiltLanzel: {
+    type: "character",
+    name: "キルト・ランゼル",
+    groups: ["エルフ", "竜人", "チノイ", "学生", "魔導士", "魔導士協会"],
+    health: 3,
+    attack: 500,
+    defense: 500,
+    resources: { magic: 5 },
+    effects: [{
+      name: "恋する魔女っ子ギャル",
+      condition: "参戦時",
+      cost: { magic: 1 },
+      description: "デッキから『ウルマロ・サク』1体を手札に加える。"
+    }]
+  },
+  minoaJarkis: {
+    type: "character",
+    name: "ミノア・ジャーキス",
+    groups: ["エルフ", "レッカ", "マイナ", "セレーネ", "学生", "魔導士", "魔導士協会"],
+    health: 4,
+    attack: 1000,
+    defense: 700,
+    resources: { magic: 7 },
+    effects: [{
+      name: "気弱な天才",
+      condition: "なし",
+      cost: { magic: 1 },
+      description: "デッキから【魔法】のスキル1枚を手札に加える。"
+    }]
+  },
+  showSpiral: {
+    type: "character",
+    name: "ショウ・スパイラル",
+    groups: ["人間", "レッカ", "マイナ", "学生", "魔導士", "魔道具技師", "魔導士協会"],
+    health: 3,
+    attack: 400,
+    defense: 500,
+    resources: { magic: 5 },
+    effects: [{
+      name: "真面目な秀才",
+      condition: "参戦時",
+      cost: { magic: 1 },
+      description: "デッキ・リタイアから【魔道具】のスキル1枚を手札に加える。"
+    }]
+  },
+  duesDreadnought: {
+    type: "character",
+    name: "ドゥーズ・ドレッドノート",
+    groups: ["人間", "シュウ", "学生", "魔導士", "魔導士協会"],
+    health: 5,
+    attack: 400,
+    defense: 700,
+    resources: { magic: 2 },
+    effects: [{
+      name: "苛烈な学級長",
+      condition: "なし",
+      cost: { magic: 1 },
+      description: "デッキから【学生】+【魔導士協会】のキャラ1体を手札に加える。"
+    }]
+  }
+};
+
+// デッキはカードIDの配列で管理する。同名カードは最大3枚。
+const DECK_SIZE = 40;
+const MAX_COPIES_PER_CARD = 3;
+
+function buildDeck(cardIds) {
+  if (cardIds.length !== DECK_SIZE) {
+    throw new Error("メインデッキは40枚にする必要があります。");
+  }
+
+  const counts = {};
+  cardIds.forEach((id) => {
+    if (!characterCardData[id]) {
+      throw new Error("未登録のカードIDです：" + id);
+    }
+    counts[id] = (counts[id] || 0) + 1;
+    if (counts[id] > MAX_COPIES_PER_CARD) {
+      throw new Error("同名カードは最大3枚までです：" + characterCardData[id].name);
+    }
+  });
+
+  return [...cardIds];
+}
+
+function shuffleDeck(deck) {
+  for (let i = deck.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [deck[i], deck[j]] = [deck[j], deck[i]];
+  }
+  return deck;
+}
 
 // ベースカードはこのデータを追加するだけで登録できる共通形式
 const baseCardData = {
