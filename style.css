@@ -968,6 +968,30 @@ body {
 }
 .deck-tools input,
 .deck-tools select,
+.base-select-row {
+  display: flex;
+  gap: 8px;
+  align-items: stretch;
+}
+.base-select-row .base-select {
+  flex: 1;
+  min-width: 0;
+}
+.base-detail-button {
+  flex: 0 0 auto;
+  padding: 8px 14px;
+  border: 1px solid #c5a76b;
+  border-radius: 4px;
+  background: #35465e;
+  color: #fff;
+  cursor: pointer;
+}
+.base-detail-button:hover {
+  background: #465b76;
+}
+.base-detail-effects {
+  margin-top: 12px;
+}
 .base-select {
   min-width: 0;
   padding: 8px;
