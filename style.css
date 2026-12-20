@@ -1335,3 +1335,8 @@ body {
 .detail-effect .detail-field:first-of-type {
   border-top: 0;
 }
+
+.card-pool-list[hidden],
+.deck-tools[hidden] {
+  display: none !important;
+}
