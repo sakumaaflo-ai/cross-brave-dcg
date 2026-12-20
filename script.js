@@ -1,8 +1,23 @@
 const startButton = document.getElementById("start-button");
 
+// ベースカードはこのデータを追加するだけで登録できる共通形式
+const baseCardData = {
+  worldAllianceHQ: {
+    type: "base",
+    name: "世界連盟本部",
+    durability: 5,
+    effects: [
+      {
+        name: "招集命令",
+        condition: "なし",
+        description: "【世界連盟／魔導士協会】のキャラクター1体をデッキから手札に加える。"
+      }
+    ]
+  }
+};
+
 startButton.addEventListener("click", () => {
   const game = document.getElementById("game");
-
   game.innerHTML = `
     <div class="battle-board">
       <div class="side-panel side-left">
@@ -12,9 +27,9 @@ startButton.addEventListener("click", () => {
         </div>
         <div class="side-zone player-left-zone">
           <div class="player-nether">冥府</div>
-          <button class="base-zone player-base" data-owner="player">
-            <span class="base-durability">耐久値：—</span>
-            <span>ベース効果</span>
+          <button class="base-zone player-base" data-owner="player" aria-label="自分のベース">
+            <span class="base-name"></span>
+            <span class="base-durability"></span>
           </button>
         </div>
       </div>
@@ -57,8 +72,8 @@ startButton.addEventListener("click", () => {
       <div class="side-panel side-right">
         <div class="side-zone opponent-right-zone">
           <button class="base-zone opponent-base" data-owner="opponent">
-            <span class="base-durability">耐久値：—</span>
-            <span>ベース効果</span>
+            <span>相手ベース</span>
+            <span>—</span>
           </button>
           <div class="opponent-nether">冥府</div>
         </div>
@@ -70,38 +85,99 @@ startButton.addEventListener("click", () => {
 
       <button class="battle-menu" aria-label="メニュー">≡</button>
       <div class="card-detail-overlay" hidden>
-        <div class="card-detail">
+        <div class="card-detail base-detail">
           <button class="card-detail-close">閉じる</button>
-          <div class="card-detail-content">カード詳細</div>
-          <button class="base-activate" hidden>ベース効果を発動</button>
+          <div class="base-card-preview">
+            <div class="base-card-heading">
+              <span class="base-type">base</span>
+              <strong class="base-card-title"></strong>
+              <span class="base-card-durability"></span>
+            </div>
+            <div class="base-effect-list"></div>
+          </div>
+          <p class="base-status-message">効果を選択してください。</p>
+          <button class="base-activate" disabled>効果処理は未実装</button>
         </div>
       </div>
     </div>
   `;
 
+  const playerBase = game.querySelector(".player-base");
+  const playerCard = baseCardData.worldAllianceHQ;
+  playerBase.querySelector(".base-name").textContent = playerCard.name;
+  playerBase.querySelector(".base-durability").textContent =
+    "●".repeat(playerCard.durability);
+
   const overlay = game.querySelector(".card-detail-overlay");
-  const detailContent = game.querySelector(".card-detail-content");
   const closeButton = game.querySelector(".card-detail-close");
+  const detailTitle = game.querySelector(".base-card-title");
+  const detailDurability = game.querySelector(".base-card-durability");
+  const effectList = game.querySelector(".base-effect-list");
+  const statusMessage = game.querySelector(".base-status-message");
   const activateButton = game.querySelector(".base-activate");
+  let selectedEffectIndex = 0;
+
+  function showBaseDetails(owner) {
+    const isPlayer = owner === "player";
+    const card = isPlayer ? playerCard : null;
+
+    if (!card) {
+      detailTitle.textContent = "相手のベース";
+      detailDurability.textContent = "耐久値：—";
+      effectList.innerHTML = '<p class="base-effect-empty">カード情報未設定</p>';
+      statusMessage.textContent = "相手のベースカード情報は未設定です。";
+      activateButton.hidden = true;
+    } else {
+      detailTitle.textContent = card.name;
+      detailDurability.textContent =
+        "耐久値 " + "●".repeat(card.durability);
+      effectList.innerHTML = "";
+      card.effects.forEach((effect, index) => {
+        const item = document.createElement("button");
+        item.type = "button";
+        item.className = "base-effect-option";
+        item.innerHTML =
+          '<strong></strong><span class="base-effect-condition"></span><span class="base-effect-description"></span>';
+        item.querySelector("strong").textContent = effect.name;
+        item.querySelector(".base-effect-condition").textContent =
+          "条件：" + effect.condition;
+        item.querySelector(".base-effect-description").textContent =
+          "効果：" + effect.description;
+        item.addEventListener("click", () => {
+          selectedEffectIndex = index;
+          effectList.querySelectorAll(".base-effect-option").forEach((option, i) => {
+            option.classList.toggle("selected", i === index);
+          });
+          statusMessage.textContent =
+            effect.name + "を選択中。実際の効果処理は今後実装します。";
+        });
+        effectList.appendChild(item);
+      });
+      selectedEffectIndex = 0;
+      effectList.querySelector(".base-effect-option")?.classList.add("selected");
+      statusMessage.textContent =
+        card.effects[0].name + "を選択中。実際の効果処理は今後実装します。";
+      activateButton.hidden = false;
+      activateButton.disabled = true;
+      activateButton.textContent = "効果処理は未実装";
+    }
+
+    overlay.hidden = false;
+  }
 
   game.addEventListener("click", (event) => {
     const base = event.target.closest(".base-zone");
     const card = event.target.closest(".hand-card, .game-card");
     if (base) {
-      const owner = base.dataset.owner === "player" ? "自分" : "相手";
-      detailContent.textContent = owner + "のベースカード詳細（カード情報未設定）";
-      activateButton.hidden = base.dataset.owner !== "player";
-      overlay.hidden = false;
+      showBaseDetails(base.dataset.owner);
     } else if (card) {
-      detailContent.textContent = "カード詳細";
+      detailTitle.textContent = "カード詳細";
+      detailDurability.textContent = "";
+      effectList.innerHTML = '<p class="base-effect-empty">カード情報未設定</p>';
+      statusMessage.textContent = "";
       activateButton.hidden = true;
       overlay.hidden = false;
     }
-  });
-
-  activateButton.addEventListener("click", () => {
-    detailContent.textContent = "ベースカードの効果データ・発動処理が未設定です";
-    activateButton.hidden = true;
   });
 
   closeButton.addEventListener("click", () => {
