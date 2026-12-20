@@ -167,6 +167,75 @@ const characterCardData = {
       cost: { magic: 1 },
       description: "デッキから【学生】+【魔導士協会】のキャラ1体を手札に加える。"
     }]
+  },
+  blueCarbuncle: {
+    type: "character",
+    name: "青い宝石のカーバンクル",
+    groups: ["魔法生物"],
+    health: 2,
+    attack: 100,
+    defense: 100,
+    resources: { magic: 6 },
+    effects: [
+      {
+        name: "カーバンクルライト",
+        condition: "なし",
+        cost: { magic: 1 },
+        description: "自キャラ1体の体力を1回復する。"
+      },
+      {
+        name: "奇跡の宝石",
+        condition: "リタイア時",
+        description: "自キャラ全員の魔力を2回復する。"
+      }
+    ]
+  },
+  sleepySheep: {
+    type: "character",
+    name: "ネムリヒツジ",
+    groups: ["魔法生物"],
+    health: 3,
+    attack: 0,
+    defense: 1200,
+    resources: { magic: 4 },
+    effects: [{
+      name: "無限の眠り",
+      condition: "なし",
+      description: "このキャラの体力を2回復する。"
+    }]
+  },
+  secondContractorDarkArm: {
+    type: "character",
+    name: "第二の契約者ダークアーム",
+    groups: ["使い魔"],
+    health: 6,
+    attack: 2200,
+    defense: 1500,
+    resources: {},
+    entryCondition: "《使い魔の召喚》で魔力を3消費",
+    effects: []
+  },
+  thirdContractorHammerGiant: {
+    type: "character",
+    name: "第三の契約者ハンマージャイアント",
+    groups: ["使い魔"],
+    health: 4,
+    attack: 1800,
+    defense: 500,
+    resources: {},
+    entryCondition: "《使い魔の召喚》で魔力を2消費",
+    effects: []
+  },
+  tenthContractorDisasterBlaster: {
+    type: "character",
+    name: "第十の契約者ディザスターブラスター",
+    groups: ["使い魔", "人間"],
+    health: 5,
+    attack: 2600,
+    defense: 1000,
+    resources: {},
+    entryCondition: "《使い魔の召喚》で魔力を5消費",
+    effects: []
   }
 };
 
