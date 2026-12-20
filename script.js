@@ -2584,6 +2584,7 @@ function showDeckBuilder() {
       if (event.target === overlay) overlay.remove();
     });
     game.appendChild(overlay);
+    fitRubyReadings(overlay);
   }
 
   function switchPoolTab(tab) {
@@ -2732,12 +2733,21 @@ function showDeckBuilder() {
       reading.textContent = match.reading;
       ruby.append(base, reading);
       target.appendChild(ruby);
-      const baseWidth = base.getBoundingClientRect().width;
-      const readingWidth = reading.getBoundingClientRect().width;
-      const scale = readingWidth > 0 ? Math.min(1, baseWidth / readingWidth) : 1;
-      reading.style.transform = `translateX(-50%) scaleX(${scale})`;
       index += match.text.length;
     }
+  }
+
+  function fitRubyReadings(root) {
+    root.querySelectorAll(".detail-ruby").forEach((ruby) => {
+      const base = ruby.querySelector(".detail-ruby-base");
+      const reading = ruby.querySelector(".detail-ruby-reading");
+      if (!base || !reading) return;
+      const baseWidth = base.getBoundingClientRect().width;
+      const readingWidth = reading.getBoundingClientRect().width;
+      const maxWidth = baseWidth * 0.96;
+      const scale = readingWidth > 0 ? Math.min(1, maxWidth / readingWidth) : 1;
+      reading.style.transform = `translateX(-50%) scaleX(${scale})`;
+    });
   }
 
   function showCardDetail(id, card) {
@@ -2800,6 +2810,7 @@ function showDeckBuilder() {
       if (event.target === overlay) overlay.remove();
     });
     game.appendChild(overlay);
+    fitRubyReadings(overlay);
   }
   function cardCount(cardName) {
     return deck.filter((id) => (characterCardData[id] || skillCardData[id])?.name === cardName).length;
