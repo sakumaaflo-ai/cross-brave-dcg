@@ -2739,7 +2739,10 @@ function showDeckBuilder() {
     renderPool();
     renderSelected();
     renderBasePool();
-    selectedBaseName.textContent = baseCardData[selectedBase]?.name || "未選択";
+    const chosenBase = baseCardData[selectedBase];
+    selectedBaseName.textContent = chosenBase
+      ? chosenBase.name + "（耐久値 " + "●".repeat(chosenBase.durability || 0) + "）"
+      : "未選択";
     message.textContent = deck.length === DECK_SIZE
       ? "40枚そろったよ。ベースを選んで保存できるよ。"
       : "あと " + (DECK_SIZE - deck.length) + " 枚選んでね。";
@@ -2753,9 +2756,6 @@ function showDeckBuilder() {
   filterSelect.addEventListener("change", () => {
     filter = filterSelect.value;
     renderPool();
-  });
-  baseSelect.addEventListener("change", () => {
-    selectedBase = baseSelect.value;
   });
   game.querySelector("#clear-deck").addEventListener("click", () => {
     deck = [];
