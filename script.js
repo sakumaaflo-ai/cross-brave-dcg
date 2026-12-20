@@ -2570,14 +2570,14 @@ function showDeckBuilder() {
       </div>
     `;
     const rubyForCard = cardRubyData[id] || {};
-    renderDetailText(overlay.querySelector(".detail-card-name"), card.name, rubyForCard.name || []);
+    renderDetailText(overlay.querySelector(".detail-card-name"), card.name, rubyForCard.name || getRubyEntriesForText(card.name));
     overlay.querySelector(".base-detail-durability").textContent = "●".repeat(card.durability || 0);
     overlay.querySelectorAll(".detail-effect").forEach((section, index) => {
       const effect = card.effects[index];
-      section.querySelector("strong").textContent = effect.name || "効果";
+      renderDetailText(section.querySelector("strong"), effect.name || "効果", rubyForCard["effects." + index + ".name"] || getRubyEntriesForText(effect.name));
       const fields = section.querySelectorAll(".detail-field span");
-      fields[0].textContent = effect.condition || "なし";
-      fields[1].textContent = effect.description || "";
+      renderDetailText(fields[0], effect.condition || "なし", rubyForCard["effects." + index + ".condition"] || getRubyEntriesForText(effect.condition));
+      renderDetailText(fields[1], effect.description || "", rubyForCard["effects." + index + ".description"] || getRubyEntriesForText(effect.description));
     });
     overlay.querySelector(".card-detail-close").addEventListener("click", () => overlay.remove());
     overlay.addEventListener("click", (event) => {
@@ -2606,6 +2606,108 @@ function showDeckBuilder() {
       name: [{ text: "神の塔", reading: "テオンピルゴス" }]
     }
   };
+
+  // 作品資料_v1「2. 用語」で読みが明記された語。曖昧な「召喚」「瞬間移動」などは文脈確認まで登録しない。
+  const rubyReadingDictionary = [
+    ["神の塔", "テオンピルゴス"],
+    ["神兵隊", "ストラティオーティス"],
+    ["神官", "シノディア"],
+    ["娑卍那組", "サバンナぐみ"],
+    ["七落閻", "ドミネイトセヴン"],
+    ["双魔統", "ツインルーラー"],
+    ["四鎋戦犯", "しかつせんぱん"],
+    ["五国大戦", "ごこくたいせん"],
+    ["三牙鬼", "トライデント"],
+    ["神域", "しんいき"],
+    ["六柱神", "ヘキサスヒエロス"],
+    ["筋肉大膨張号 X", "スーパーパンプアップ・エックス"],
+    ["神の杖", "ラヴドス"],
+    ["星船", "イサルオンツィ"],
+    ["魔力吸収角輪", "マジックアブソープションリング"],
+    ["自動修復テープ", "オートリペアテープ"],
+    ["魔法薬", "ポーション"],
+    ["夢想の絵筆", "アメツァレン・ピンツェラ"],
+    ["友好の腕輪", "フレンドシップリング"],
+    ["封印帯", "シールベルト"],
+    ["魔力吸引機", "マジックバキューマー"],
+    ["封印黒鎖", "シールチェイン"],
+    ["治癒カプセル", "カプスラ・イアーシス"],
+    ["千里鏡", "カフレフティス"],
+    ["結界", "エスクトゥ"],
+    ["虚像", "イーツァル"],
+    ["箱", "ガルツェル"],
+    ["槍嵐", "ティエラ"],
+    ["反転大鏡", "アンチミラー"],
+    ["反射", "ミラー"],
+    ["拡大", "エクスパンド"],
+    ["複製", "コピー"],
+    ["選定", "セレクト"],
+    ["遮断", "アイソレイト"],
+    ["動力維持", "パワーキープ"],
+    ["追尾", "トラック"],
+    ["強制睡眠", "フォールアスリープ"],
+    ["浮遊", "フロート"],
+    ["光縄", "ライトロープ"],
+    ["分裂", "ダブル"],
+    ["甲空", "エアシールド"],
+    ["斬空", "エアブレード"],
+    ["魔力遮断壁", "アイソレイトバリア"],
+    ["魔獣の召喚", "サモン"],
+    ["使い魔", "ファミリア"],
+    ["召喚獣", "サーヴァントビースト"],
+    ["浮遊移動", "フロートムーヴ"],
+    ["超移動", "ちょうムーヴ"],
+    ["鎌鼬", "デスゲイル"],
+    ["上昇気流", "アップドラフト"],
+    ["雷地雷", "サンダーマイン"],
+    ["灰燼光", "インシネレイター"],
+    ["全てを断ち切る聖剣", "クシフォス・パンテムノン"],
+    ["咬み千切る光輪", "ハロス・ダクヌーサ"],
+    ["壊乱紅蓮拳", "かいらんぐれんけん"],
+    ["起牙丸", "きがまる"],
+    ["不可視の拳", "パンチャー"],
+    ["再生能力", "リヴァス"],
+    ["竜憑共鳴", "ルナ・モタナー"],
+    ["竜憑依", "ルナ・ゴラド"],
+    ["悪魔の囁き", "デビルズコール"],
+    ["運命の遊戯", "ルアバ・アル・マシール"],
+    ["決定結界", "サンクチュアリ"],
+    ["浄化", "カタルシス"],
+    ["氷結", "フリージング"],
+    ["残骸穿荊", "デブリスティンガー"],
+    ["甲氷層", "アイスシールド"],
+    ["大氷壁", "アイスウォール"],
+    ["死体操術", "ネクロマンシー"],
+    ["死体人形の舞踏会", "ボール・オブ・ドールズ"],
+    ["紫炎流", "しえんりゅう"],
+    ["紅蓮壁", "ぐれんへき"],
+    ["爆薬魔拳", "ばくやくまけん"],
+    ["白の世界の最果て", "ホワイト・エンド"],
+    ["叢雲渦", "むらくものうず"],
+    ["叢雲雨", "むらくものあめ"],
+    ["杭打ち", "イルツェア"],
+    ["断罪落刃", "ギロティナ"],
+    ["魔力分解", "デセギテ"],
+    ["異空検出", "アナザーセンス"],
+    ["魔力連結", "マジックコネクト"],
+    ["完全追尾", "パーフェクトトラック"],
+    ["心肺停止", "ストップオブライフ"],
+    ["蒼炎流", "そうえんりゅう"],
+    ["紅蓮拳・零", "ぐれんけん・ゼロ"],
+    ["紅蓮拳・壱", "ぐれんけん・イチ"],
+    ["纒衣紅蓮拳", "てんいぐれんけん"],
+    ["紅蓮白壁", "ぐれんはくへき"],
+    ["紅蓮ノ大白蛇", "クリムゾン・ホワイトスネーク"],
+    ["叢雲梯子", "むらくものはしご"],
+    ["第十使い魔", "クロスファミリア"]
+  ];
+
+  function getRubyEntriesForText(value) {
+    const source = String(value ?? "");
+    return rubyReadingDictionary
+      .filter(([text]) => source.includes(text))
+      .map(([text, reading]) => ({ text, reading }));
+  }
 
   function renderDetailText(target, value, rubyEntries = []) {
     const source = String(value ?? "");
@@ -2687,7 +2789,7 @@ function showDeckBuilder() {
     const rubyForCard = cardRubyData[id] || {};
     overlay.querySelectorAll("[data-ruby-key]").forEach((element) => {
       const key = element.dataset.rubyKey;
-      renderDetailText(element, richValues[key], rubyForCard[key] || []);
+      renderDetailText(element, richValues[key], rubyForCard[key] || getRubyEntriesForText(richValues[key]));
     });
     overlay.querySelector(".card-detail-close").addEventListener("click", () => overlay.remove());
     overlay.addEventListener("click", (event) => {
