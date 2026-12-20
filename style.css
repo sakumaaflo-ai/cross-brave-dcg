@@ -961,6 +961,78 @@ body {
   border-radius: 6px;
   background: #182433;
 }
+.deck-pool-tabs {
+  display: flex;
+  gap: 4px;
+  margin-bottom: 8px;
+  border-bottom: 1px solid #526477;
+}
+.deck-pool-tab {
+  flex: 1;
+  padding: 9px 8px;
+  border: 1px solid #526477;
+  border-bottom: 0;
+  border-radius: 5px 5px 0 0;
+  background: #202f42;
+  color: #b9c7d8;
+  font-size: 12px;
+}
+.deck-pool-tab.active {
+  background: #40536a;
+  color: #fff;
+  border-color: #c5a76b;
+}
+.base-pool-item {
+  width: 100%;
+  min-height: 54px;
+  padding: 7px 9px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  border: 1px solid #40536a;
+  border-radius: 4px;
+  background: #26384d;
+  color: #f5f5f5;
+}
+.base-pool-info {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.base-pool-info strong {
+  font-size: 12px;
+}
+.base-pool-info span {
+  color: #c5b27c;
+  font-size: 10px;
+}
+.base-pool-actions {
+  display: flex;
+  gap: 5px;
+  flex-shrink: 0;
+}
+.base-pool-actions button {
+  padding: 5px 9px;
+  border: 1px solid #74849a;
+  border-radius: 4px;
+  background: #35465e;
+  color: white;
+  font-size: 11px;
+}
+.base-pool-actions button.chosen {
+  border-color: #c5a76b;
+  background: #665638;
+}
+.selected-base-name {
+  padding: 7px 8px;
+  border: 1px solid #526477;
+  border-radius: 4px;
+  background: #243448;
+  color: #e7d29b;
+  font-size: 12px;
+}
 .deck-tools {
   display: flex;
   gap: 7px;
