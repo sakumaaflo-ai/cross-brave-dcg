@@ -2522,9 +2522,12 @@ function showDeckBuilder() {
           <div class="deck-current-heading"><strong>選択中のデッキ</strong><button id="clear-deck" type="button">全て外す</button></div>
           <div id="deck-selected-list" class="deck-selected-list"></div>
           <label class="base-select-label" for="base-select">ベースカード</label>
-          <select id="base-select" class="base-select">
-            ${bases.map(([id, card]) => `<option value="${id}">${card.name}（耐久値 ${card.durability}）</option>`).join("")}
-          </select>
+          <div class="base-select-row">
+            <select id="base-select" class="base-select">
+              ${bases.map(([id, card]) => `<option value="${id}">${card.name}（耐久値 ${card.durability}）</option>`).join("")}
+            </select>
+            <button id="base-detail-button" class="base-detail-button" type="button">詳細</button>
+          </div>
           <p id="deck-message" class="deck-message">カードを選んで40枚のデッキを作ろう。</p>
           <button id="save-deck" class="save-deck-button" type="button">デッキを保存</button>
           <button id="back-title" class="back-title-button" type="button">タイトルへ戻る</button>
@@ -2541,6 +2544,44 @@ function showDeckBuilder() {
   const filterSelect = game.querySelector("#card-filter");
   const baseSelect = game.querySelector("#base-select");
   baseSelect.value = selectedBase;
+  game.querySelector("#base-detail-button").addEventListener("click", () => {
+    const card = baseCardData[baseSelect.value];
+    if (!card) return;
+    const previous = game.querySelector(".card-detail-overlay");
+    if (previous) previous.remove();
+    const overlay = document.createElement("div");
+    overlay.className = "card-detail-overlay";
+    const effects = (card.effects || []).map((effect) => `
+      <section class="detail-effect">
+        <strong></strong>
+        <div class="detail-field"><strong>条件</strong><span></span></div>
+        <div class="detail-field"><strong>効果</strong><span></span></div>
+      </section>
+    `).join("");
+    overlay.innerHTML = `
+      <div class="card-detail-panel" role="dialog" aria-modal="true">
+        <button type="button" class="card-detail-close">閉じる ×</button>
+        <div class="detail-card-type">BASE</div>
+        <h2 class="detail-card-name"></h2>
+        <div class="detail-field"><strong>耐久値</strong><span class="base-detail-durability"></span></div>
+        <div class="base-detail-effects">${effects}</div>
+      </div>
+    `;
+    overlay.querySelector(".detail-card-name").textContent = card.name;
+    overlay.querySelector(".base-detail-durability").textContent = "●".repeat(card.durability || 0);
+    overlay.querySelectorAll(".detail-effect").forEach((section, index) => {
+      const effect = card.effects[index];
+      section.querySelector("strong").textContent = effect.name || "効果";
+      const fields = section.querySelectorAll(".detail-field span");
+      fields[0].textContent = effect.condition || "なし";
+      fields[1].textContent = effect.description || "";
+    });
+    overlay.querySelector(".card-detail-close").addEventListener("click", () => overlay.remove());
+    overlay.addEventListener("click", (event) => {
+      if (event.target === overlay) overlay.remove();
+    });
+    game.appendChild(overlay);
+  });
 
 
   function showCardDetail(id, card) {
