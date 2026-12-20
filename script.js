@@ -2465,16 +2465,177 @@ function buildDeck(cardIds) {
 
   const counts = {};
   cardIds.forEach((id) => {
-    if (!characterCardData[id] && !skillCardData[id]) {
+    const card = characterCardData[id] || skillCardData[id];
+    if (!card) {
       throw new Error("未登録のカードIDです：" + id);
     }
-    counts[id] = (counts[id] || 0) + 1;
-    if (counts[id] > MAX_COPIES_PER_CARD) {
-      throw new Error("同名カードは最大3枚までです：" + characterCardData[id].name);
+    counts[card.name] = (counts[card.name] || 0) + 1;
+    if (counts[card.name] > MAX_COPIES_PER_CARD) {
+      throw new Error("同名カードは最大3枚までです：" + card.name);
     }
   });
 
   return [...cardIds];
+}
+
+function showDeckBuilder() {
+  const game = document.getElementById("game");
+  const allCards = [
+    ...Object.entries(characterCardData).map(([id, card]) => ({ id, card, category: "character" })),
+    ...Object.entries(skillCardData).map(([id, card]) => ({ id, card, category: "skill" }))
+  ];
+  const bases = Object.entries(baseCardData);
+  let deck = [];
+  let selectedBase = bases[0]?.[0] || "";
+  let filter = "all";
+  let keyword = "";
+
+  try {
+    const saved = JSON.parse(localStorage.getItem("crossBraveDeck") || "null");
+    if (saved && Array.isArray(saved.cardIds)) {
+      deck = saved.cardIds.filter((id) => characterCardData[id] || skillCardData[id]).slice(0, DECK_SIZE);
+      if (saved.baseId && baseCardData[saved.baseId]) selectedBase = saved.baseId;
+    }
+  } catch (error) {
+    console.warn("保存デッキを読み込めませんでした。", error);
+  }
+
+  game.innerHTML = `
+    <div class="deck-builder">
+      <header class="deck-builder-header">
+        <div><h2>デッキ構築</h2><p>メインデッキ40枚／同名カード最大3枚</p></div>
+        <div class="deck-builder-count"><strong id="deck-count">0</strong><span> / 40枚</span></div>
+      </header>
+      <div class="deck-builder-main">
+        <section class="deck-card-pool">
+          <div class="deck-tools">
+            <input id="card-search" type="search" placeholder="カード名・分類で検索">
+            <select id="card-filter">
+              <option value="all">すべて</option>
+              <option value="character">キャラクター</option>
+              <option value="skill">スキル</option>
+            </select>
+          </div>
+          <div id="card-pool-list" class="card-pool-list"></div>
+        </section>
+        <section class="deck-current">
+          <div class="deck-current-heading"><strong>選択中のデッキ</strong><button id="clear-deck" type="button">全て外す</button></div>
+          <div id="deck-selected-list" class="deck-selected-list"></div>
+          <label class="base-select-label" for="base-select">ベースカード</label>
+          <select id="base-select" class="base-select">
+            ${bases.map(([id, card]) => `<option value="${id}">${card.name}（耐久値 ${card.durability}）</option>`).join("")}
+          </select>
+          <p id="deck-message" class="deck-message">カードを選んで40枚のデッキを作ろう。</p>
+          <button id="save-deck" class="save-deck-button" type="button">デッキを保存</button>
+          <button id="back-title" class="back-title-button" type="button">タイトルへ戻る</button>
+        </section>
+      </div>
+    </div>
+  `;
+
+  const countLabel = game.querySelector("#deck-count");
+  const pool = game.querySelector("#card-pool-list");
+  const selectedList = game.querySelector("#deck-selected-list");
+  const message = game.querySelector("#deck-message");
+  const search = game.querySelector("#card-search");
+  const filterSelect = game.querySelector("#card-filter");
+  const baseSelect = game.querySelector("#base-select");
+  baseSelect.value = selectedBase;
+
+  function cardCount(cardName) {
+    return deck.filter((id) => (characterCardData[id] || skillCardData[id])?.name === cardName).length;
+  }
+
+  function renderPool() {
+    const q = keyword.trim().toLowerCase();
+    const visible = allCards.filter(({ card, category }) => {
+      const matchesFilter = filter === "all" || category === filter;
+      const text = [card.name, ...(card.groups || []), card.condition || "", card.description || ""].join(" ").toLowerCase();
+      return matchesFilter && (!q || text.includes(q));
+    });
+    pool.innerHTML = "";
+    visible.forEach(({ id, card, category }) => {
+      const count = cardCount(card.name);
+      const item = document.createElement("button");
+      item.type = "button";
+      item.className = "card-pool-item";
+      item.disabled = count >= MAX_COPIES_PER_CARD || deck.length >= DECK_SIZE;
+      const typeLabel = category === "skill" ? "SKILL" : (card.type === "grow up character" ? "GROW UP" : "CHARACTER");
+      item.innerHTML = `<span class="pool-card-type"></span><span class="pool-card-name"></span><span class="pool-card-groups"></span><span class="pool-card-count"></span>`;
+      item.querySelector(".pool-card-type").textContent = typeLabel;
+      item.querySelector(".pool-card-name").textContent = card.name;
+      item.querySelector(".pool-card-groups").textContent = (card.groups || []).join("／");
+      item.querySelector(".pool-card-count").textContent = count ? count + "/3" : "＋";
+      item.addEventListener("click", () => {
+        if (deck.length < DECK_SIZE && cardCount(card.name) < MAX_COPIES_PER_CARD) {
+          deck.push(id);
+          render();
+        }
+      });
+      pool.appendChild(item);
+    });
+    if (!visible.length) pool.innerHTML = '<p class="deck-empty">該当するカードがありません。</p>';
+  }
+
+  function renderSelected() {
+    selectedList.innerHTML = "";
+    deck.forEach((id, index) => {
+      const card = characterCardData[id] || skillCardData[id];
+      if (!card) return;
+      const item = document.createElement("button");
+      item.type = "button";
+      item.className = "deck-selected-item";
+      item.innerHTML = '<span class="selected-index"></span><span class="selected-name"></span><span class="selected-remove">×</span>';
+      item.querySelector(".selected-index").textContent = String(index + 1).padStart(2, "0");
+      item.querySelector(".selected-name").textContent = card.name;
+      item.addEventListener("click", () => {
+        deck.splice(index, 1);
+        render();
+      });
+      selectedList.appendChild(item);
+    });
+    if (!deck.length) selectedList.innerHTML = '<p class="deck-empty">まだカードが選ばれていません。</p>';
+  }
+
+  function render() {
+    countLabel.textContent = deck.length;
+    countLabel.classList.toggle("complete", deck.length === DECK_SIZE);
+    renderPool();
+    renderSelected();
+    message.textContent = deck.length === DECK_SIZE
+      ? "40枚そろったよ。ベースを選んで保存できるよ。"
+      : "あと " + (DECK_SIZE - deck.length) + " 枚選んでね。";
+  }
+
+  search.addEventListener("input", () => {
+    keyword = search.value;
+    renderPool();
+  });
+  filterSelect.addEventListener("change", () => {
+    filter = filterSelect.value;
+    renderPool();
+  });
+  baseSelect.addEventListener("change", () => {
+    selectedBase = baseSelect.value;
+  });
+  game.querySelector("#clear-deck").addEventListener("click", () => {
+    deck = [];
+    render();
+  });
+  game.querySelector("#save-deck").addEventListener("click", () => {
+    try {
+      const validDeck = buildDeck(deck);
+      localStorage.setItem("crossBraveDeck", JSON.stringify({ cardIds: validDeck, baseId: selectedBase }));
+      message.textContent = "デッキを保存したよ。40枚・同名3枚以内、確認OK！";
+    } catch (error) {
+      message.textContent = error.message;
+    }
+  });
+  game.querySelector("#back-title").addEventListener("click", () => {
+    location.reload();
+  });
+
+  render();
 }
 
 function shuffleDeck(deck) {
@@ -2635,6 +2796,8 @@ const baseCardData = {
 };
 
 startButton.addEventListener("click", () => {
+  showDeckBuilder();
+  return;
   const game = document.getElementById("game");
   game.innerHTML = `
     <div class="battle-board">
