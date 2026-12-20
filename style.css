@@ -1340,3 +1340,31 @@ body {
 .deck-tools[hidden] {
   display: none !important;
 }
+
+
+/* カード詳細のルビ：読みは漢字側の幅を変えず、上に圧縮して表示 */
+.detail-ruby {
+  position: relative;
+  display: inline-block;
+  padding-top: 0.58em;
+  line-height: 1;
+  vertical-align: baseline;
+}
+.detail-ruby-base {
+  display: inline-block;
+  white-space: nowrap;
+}
+.detail-ruby-reading {
+  position: absolute;
+  left: 50%;
+  bottom: calc(100% - 0.08em);
+  transform: translateX(-50%) scaleX(0.55);
+  transform-origin: center bottom;
+  white-space: nowrap;
+  font-size: 0.52em;
+  line-height: 1;
+  font-weight: normal;
+  letter-spacing: 0;
+  color: #f0d18c;
+  pointer-events: none;
+}
