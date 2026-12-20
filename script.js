@@ -2570,7 +2570,7 @@ function showDeckBuilder() {
         ${addField("使用条件", card.condition || "")}
         ${addField("消費", card.costText || "")}
         ${addField("効果", card.description || "")}
-        ${addField("ステータス", [card.attack != null ? "攻" + card.attack : "", card.defense != null ? "防" + card.defense : "", card.resources ? Object.entries(card.resources).map(([key,value]) => key + value).join(" ") : ""].filter(Boolean).join("　"))}
+        ${addField("ステータス", [card.attack != null ? "攻" + card.attack : "", card.defense != null ? "防" + card.defense : "", card.resources ? Object.entries(card.resources).map(([key,value]) => ({ magic: "魔力", heaven: "天力", nether: "冥力", imagination: "想像力" }[key] || key) + value).join(" ") : ""].filter(Boolean).join("　"))}
         ${effectMarkup}
       </div>
     `;
