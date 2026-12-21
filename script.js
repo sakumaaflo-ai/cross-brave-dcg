@@ -4166,9 +4166,12 @@ function showBattleScreen() {
   battleSearchInput.addEventListener("input", renderBattleSearchResults);
   cardActionOverlay.querySelector(".battle-search-back").addEventListener("click", () => {
     battleSearchView.hidden = true;
-    battleSearchCardView.hidden = true;
-    if (battleSearchReturnView === "search-card") battleSearchView.hidden = false;
-    else cardActionOverlay.querySelector(".battle-card-detail-layout").hidden = false;
+    if (battleSearchReturnView === "search-card") {
+      battleSearchCardView.hidden = false;
+    } else {
+      battleSearchCardView.hidden = true;
+      cardActionOverlay.querySelector(".battle-card-detail-layout").hidden = false;
+    }
   });
   cardActionOverlay.querySelector(".battle-search-card-back").addEventListener("click", () => {
     battleSearchCardView.hidden = true;
