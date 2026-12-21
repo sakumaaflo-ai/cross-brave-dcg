@@ -3354,7 +3354,7 @@ function showBattleScreen() {
   const opponentHandArea = game.querySelector(".opponent-hand");
   const opponentDeckArea = game.querySelector(".opponent-deck");
   const battleDeck = shuffleDeck([...(savedDeck?.cardIds || [])]);
-  const handCards = battleDeck.splice(0, 5).map((id, index) => ({ id, instance: index }));
+  const handCards = [];
   let nextCardInstance = 5;
   let opponentDeckCount = 35;
   let opponentHandCount = 5;
@@ -3392,12 +3392,43 @@ function showBattleScreen() {
     }
   }
 
-  function drawPlayerCards(count) {
-    for (let i = 0; i < count && battleDeck.length > 0; i++) {
-      handCards.push({ id: battleDeck.shift(), instance: nextCardInstance++ });
+  const waitForDrawMotion = (ms) => new Promise((resolve) => window.setTimeout(resolve, ms));
+
+  async function addCardsToHand(cardIds) {
+    for (const id of cardIds) {
+      if (!id) continue;
+      const source = playerDeckArea.getBoundingClientRect();
+      handCards.push({ id, instance: nextCardInstance++ });
+      renderBattleCards();
+      renderDeckCounts();
+      const target = playerHandArea.querySelector(`.battle-hand-card[data-hand-index="${handCards.length - 1}"]`);
+      if (target) {
+        const destination = target.getBoundingClientRect();
+        const flying = document.createElement("div");
+        flying.className = "draw-flying-card";
+        flying.textContent = "CARD";
+        flying.style.left = source.left + "px";
+        flying.style.top = source.top + "px";
+        flying.style.width = Math.max(28, source.width) + "px";
+        flying.style.height = Math.max(42, source.height) + "px";
+        flying.style.setProperty("--draw-x", (destination.left - source.left) + "px");
+        flying.style.setProperty("--draw-y", (destination.top - source.top) + "px");
+        game.querySelector(".battle-board").appendChild(flying);
+        await waitForDrawMotion(15);
+        flying.classList.add("draw-flying-card-active");
+        await waitForDrawMotion(180);
+        flying.remove();
+        target.classList.add("hand-card-drawn");
+        window.setTimeout(() => target.classList.remove("hand-card-drawn"), 260);
+      }
+      await waitForDrawMotion(65);
     }
-    renderBattleCards();
-    renderDeckCounts();
+  }
+
+  async function drawPlayerCards(count) {
+    const drawnIds = [];
+    for (let i = 0; i < count && battleDeck.length > 0; i++) drawnIds.push(battleDeck.shift());
+    await addCardsToHand(drawnIds);
   }
 
   function finishPlayerDraw() {
@@ -3410,12 +3441,12 @@ function showBattleScreen() {
     renderTurn();
   }
 
-  function returnHandCardForDraw(index) {
+  async function returnHandCardForDraw(index) {
     if (!drawReturnMode || !handCards[index]) return;
     closeBattleCardActions();
     const returned = handCards.splice(index, 1)[0];
     battleDeck.push(returned.id);
-    drawPlayerCards(2);
+    await drawPlayerCards(2);
     finishPlayerDraw();
   }
 
@@ -3429,12 +3460,12 @@ function showBattleScreen() {
       mulliganOverlay.remove();
       showGameStart();
     };
-    mulliganOverlay.querySelector(".confirm-yes").addEventListener("click", () => {
+    mulliganOverlay.querySelector(".confirm-yes").addEventListener("click", async () => {
       const returnedIds = handCards.map((entry) => entry.id);
       handCards.splice(0, handCards.length);
       battleDeck.push(...returnedIds);
       shuffleDeck(battleDeck);
-      drawPlayerCards(5);
+      await drawPlayerCards(5);
       finish();
     });
     mulliganOverlay.querySelector(".confirm-no").addEventListener("click", finish);
@@ -3447,8 +3478,8 @@ function showBattleScreen() {
     drawOverlay.className = "battle-confirm-overlay";
     drawOverlay.innerHTML = '<div class="battle-confirm-panel"><p>ドローする枚数を選択してください。</p><div><button type="button" class="confirm-yes">1枚ドロー</button><button type="button" class="confirm-no">手札を戻して2枚ドロー</button></div></div>';
     const buttons = drawOverlay.querySelectorAll("button");
-    buttons[0].addEventListener("click", () => {
-      drawPlayerCards(1);
+    buttons[0].addEventListener("click", async () => {
+      await drawPlayerCards(1);
       finishPlayerDraw();
     });
     buttons[1].addEventListener("click", () => {
@@ -3883,7 +3914,10 @@ function showBattleScreen() {
   });
 
   renderTurn();
-  showInitialMulligan();
+  (async () => {
+    await addCardsToHand(battleDeck.splice(0, 5));
+    showInitialMulligan();
+  })();
 
 
   overlay.addEventListener("click", (event) => {
