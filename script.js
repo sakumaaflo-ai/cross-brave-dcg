@@ -3726,7 +3726,7 @@ function showBattleScreen() {
     selectedFieldIndex = null;
     playerHandArea.classList.remove("attack-skill-selecting");
     playerHandArea.querySelectorAll(".battle-hand-card").forEach((button) => button.classList.remove("attack-skill-target"));
-    await playAttackMotion(attackerIndex, opponentBaseArea, attackerCard.name);
+    await playAttackMotion(attackerIndex, null, attackerCard.name, true);
     await playDamageFlash(opponentBaseArea);
     opponentBaseDurability = Math.max(0, opponentBaseDurability - 1);
     const durabilityDisplay = opponentBaseArea?.querySelector(".opponent-base-durability");
@@ -3740,11 +3740,10 @@ function showBattleScreen() {
     cardActionOverlay.hidden = false;
   }
 
-  async function playAttackMotion(attackerIndex, targetElement, cardName) {
+  async function playAttackMotion(attackerIndex, targetElement, cardName, straightForward = false) {
     const sourceElement = playerFieldArea.querySelectorAll(".card-slot")[attackerIndex]?.querySelector(".game-card");
-    if (!sourceElement || !targetElement) return;
+    if (!sourceElement || (!targetElement && !straightForward)) return;
     const source = sourceElement.getBoundingClientRect();
-    const target = targetElement.getBoundingClientRect();
     const card = document.createElement("div");
     card.className = "attack-motion-card";
     card.textContent = cardName || "ATTACK";
@@ -3753,14 +3752,19 @@ function showBattleScreen() {
     card.style.width = source.width + "px";
     card.style.height = source.height + "px";
     document.body.appendChild(card);
-    const sx = source.left + source.width / 2;
-    const sy = source.top + source.height / 2;
-    const tx = target.left + target.width / 2;
-    const ty = target.top + target.height / 2;
-    const length = Math.hypot(tx - sx, ty - sy) || 1;
     const distance = source.height * 0.5;
-    const dx = (tx - sx) / length * distance;
-    const dy = (ty - sy) / length * distance;
+    let dx = 0;
+    let dy = -distance;
+    if (!straightForward) {
+      const target = targetElement.getBoundingClientRect();
+      const sx = source.left + source.width / 2;
+      const sy = source.top + source.height / 2;
+      const tx = target.left + target.width / 2;
+      const ty = target.top + target.height / 2;
+      const length = Math.hypot(tx - sx, ty - sy) || 1;
+      dx = (tx - sx) / length * distance;
+      dy = (ty - sy) / length * distance;
+    }
     await new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)));
     card.style.transform = "translate(" + dx + "px," + dy + "px)";
     await waitForDrawMotion(75);
