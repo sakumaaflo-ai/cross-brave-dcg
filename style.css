@@ -1682,7 +1682,8 @@ body {
 .battle-card-action-overlay {
   position: absolute;
   inset: 0;
-  z-index: 20;
+  z-index: 1000;
+  pointer-events: auto;
   display: flex;
   align-items: center;
   justify-content: center;
