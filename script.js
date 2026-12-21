@@ -3716,18 +3716,21 @@ function showBattleScreen() {
     cardActionOverlay.hidden = false;
   }
 
-  function resolveBaseAttack() {
-    const attacker = fieldCards[selectedFieldIndex];
+  async function resolveBaseAttack() {
+    const attackerIndex = selectedFieldIndex;
+    const attacker = fieldCards[attackerIndex];
     if (!attacker || attacker.attackUsed || opponentFieldCards.some(Boolean) || phase !== "battle") return;
     const attackerCard = characterCardData[attacker.id] || {};
     attacker.attackUsed = true;
-    opponentBaseDurability = Math.max(0, opponentBaseDurability - 1);
-    const durabilityDisplay = opponentBaseArea?.querySelector(".opponent-base-durability");
-    if (durabilityDisplay) durabilityDisplay.textContent = "●".repeat(opponentBaseDurability);
     pendingAction = null;
     selectedFieldIndex = null;
     playerHandArea.classList.remove("attack-skill-selecting");
     playerHandArea.querySelectorAll(".battle-hand-card").forEach((button) => button.classList.remove("attack-skill-target"));
+    await playAttackMotion(attackerIndex, opponentBaseArea, attackerCard.name);
+    await playDamageFlash(opponentBaseArea);
+    opponentBaseDurability = Math.max(0, opponentBaseDurability - 1);
+    const durabilityDisplay = opponentBaseArea?.querySelector(".opponent-base-durability");
+    if (durabilityDisplay) durabilityDisplay.textContent = "●".repeat(opponentBaseDurability);
     renderBattleCards();
     actionType.textContent = "BASE ATTACK";
     actionName.textContent = attackerCard.name || "攻撃";
@@ -3737,8 +3740,39 @@ function showBattleScreen() {
     cardActionOverlay.hidden = false;
   }
 
-  function resolveNormalAttack(enemyIndex) {
-    const attacker = fieldCards[selectedFieldIndex];
+  async function playAttackMotion(attackerIndex, targetElement, cardName) {
+    const sourceElement = playerFieldArea.querySelectorAll(".card-slot")[attackerIndex]?.querySelector(".game-card");
+    if (!sourceElement || !targetElement) return;
+    const source = sourceElement.getBoundingClientRect();
+    const target = targetElement.getBoundingClientRect();
+    const card = document.createElement("div");
+    card.className = "attack-motion-card";
+    card.textContent = cardName || "ATTACK";
+    card.style.left = source.left + "px";
+    card.style.top = source.top + "px";
+    card.style.width = source.width + "px";
+    card.style.height = source.height + "px";
+    document.body.appendChild(card);
+    const dx = target.left + target.width / 2 - (source.left + source.width / 2);
+    const dy = target.top + target.height / 2 - (source.top + source.height / 2);
+    await new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+    card.style.transform = "translate(" + dx + "px," + dy + "px) scale(.9)";
+    await waitForDrawMotion(240);
+    card.remove();
+  }
+
+  async function playDamageFlash(element) {
+    if (!element) return;
+    element.classList.remove("damage-flash");
+    void element.offsetWidth;
+    element.classList.add("damage-flash");
+    await waitForDrawMotion(520);
+    element.classList.remove("damage-flash");
+  }
+
+  async function resolveNormalAttack(enemyIndex) {
+    const attackerIndex = selectedFieldIndex;
+    const attacker = fieldCards[attackerIndex];
     const enemy = opponentFieldCards[enemyIndex];
     if (!attacker || attacker.attackUsed || !enemy) return;
     const attackerCard = characterCardData[attacker.id] || {};
@@ -3746,11 +3780,13 @@ function showBattleScreen() {
     const defense = defenderCard.defense || 0;
     const damage = defense > 0 && attackerCard.attack > defense ? Math.floor(attackerCard.attack / defense) : 0;
     attacker.attackUsed = true;
-    enemy.currentHealth = Math.max(0, (enemy.currentHealth ?? defenderCard.health ?? 0) - damage);
     pendingAction = null;
     selectedFieldIndex = null;
     playerHandArea.classList.remove("attack-skill-selecting");
     playerHandArea.querySelectorAll(".battle-hand-card").forEach((button) => button.classList.remove("attack-skill-target"));
+    await playAttackMotion(attackerIndex, opponentFieldArea.querySelectorAll(".card-slot")[enemyIndex]?.querySelector(".game-card"), attackerCard.name);
+    enemy.currentHealth = Math.max(0, (enemy.currentHealth ?? defenderCard.health ?? 0) - damage);
+    await playDamageFlash(opponentFieldArea.querySelectorAll(".card-slot")[enemyIndex]);
     if (enemy.currentHealth <= 0) {
       opponentFieldCards[enemyIndex] = null;
       opponentRetireCount++;
