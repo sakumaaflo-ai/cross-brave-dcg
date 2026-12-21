@@ -3117,3 +3117,13 @@ body {
   overscroll-behavior-x: contain;
   scrollbar-width: thin;
 }
+
+
+/* 手札の横スクロールをドラッグ操作より優先し、9枚目を少し見せる */
+.player-hand.has-overflow {
+  width: min(572px, 100%);
+  touch-action: pan-x;
+}
+.opponent-hand.has-overflow {
+  width: min(572px, 100%);
+}
