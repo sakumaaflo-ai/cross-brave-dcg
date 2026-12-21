@@ -2841,3 +2841,74 @@ body {
     height: auto;
   }
 }
+
+
+/* デッキ編集詳細：ゲーム画面内の固定パネルとして再構成 */
+#game .card-detail-panel {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  width: min(820px, calc(100% - 24px));
+  height: 500px;
+  max-height: calc(100% - 24px);
+  min-height: 0;
+  box-sizing: border-box;
+  padding: 48px 18px 14px;
+  overflow: hidden;
+}
+#game .card-detail-panel > .card-detail-close {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  left: auto;
+  align-self: auto;
+  margin: 0;
+  float: none;
+  z-index: 5;
+}
+#game .card-detail-panel > .card-detail-layout {
+  display: flex;
+  flex: 1 1 0;
+  width: 100%;
+  height: auto;
+  min-height: 0;
+  align-items: flex-start;
+  gap: 20px;
+}
+#game .card-detail-panel .card-detail-art-placeholder {
+  flex: 0 0 230px;
+  width: 230px;
+  height: 230px;
+  min-height: 230px;
+}
+#game .card-detail-panel .card-detail-text {
+  display: block;
+  flex: 1 1 0;
+  width: 0;
+  height: 100%;
+  min-width: 0;
+  min-height: 0;
+  max-height: none;
+  box-sizing: border-box;
+  overflow-x: hidden;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-gutter: stable;
+  padding: 0 8px 12px 0;
+}
+@media (max-width: 620px) {
+  #game .card-detail-panel {
+    width: calc(100% - 16px);
+    padding-left: 12px;
+    padding-right: 12px;
+  }
+  #game .card-detail-panel > .card-detail-layout {
+    gap: 12px;
+  }
+  #game .card-detail-panel .card-detail-art-placeholder {
+    flex-basis: 34%;
+    width: 34%;
+    height: auto;
+    min-height: 0;
+  }
+}
