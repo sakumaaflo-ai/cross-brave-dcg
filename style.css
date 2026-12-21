@@ -359,7 +359,7 @@ body {
 .battle-center {
   grid-column: 2;
   display: grid;
-  grid-template-rows: 70px minmax(0, 1fr) minmax(0, 1fr) 70px;
+  grid-template-rows: 87px minmax(0, 1fr) minmax(0, 1fr) 87px;
   gap: 0;
   justify-content: stretch;
   position: relative;
@@ -376,7 +376,7 @@ body {
 .opponent-hand,
 .player-hand {
   min-height: 0;
-  height: 70px;
+  height: 87px;
 }
 .opponent-field,
 .player-field {
@@ -3092,22 +3092,24 @@ body {
 }
 
 
-/* 手札が8枚を超えた場合は横スクロールにし、盤面幅を変えない */
+/* 手札はカードの高さを確保し、9枚目から8枚分の幅で横スクロール */
 .opponent-hand,
 .player-hand {
   box-sizing: border-box;
+  width: 100%;
   min-width: 0;
   max-width: 100%;
-}
-.opponent-hand {
   position: relative;
   z-index: 4;
 }
 .opponent-hand.has-overflow,
 .player-hand.has-overflow {
+  width: min(538px, 100%);
+  margin-left: auto;
+  margin-right: auto;
   justify-content: flex-start;
   overflow-x: auto;
-  overflow-y: hidden;
+  overflow-y: visible;
   -webkit-overflow-scrolling: touch;
   overscroll-behavior-x: contain;
   scrollbar-width: thin;
