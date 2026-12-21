@@ -3093,6 +3093,9 @@ body {
 
 
 /* 手札はカードの高さを確保し、9枚目から8枚分の幅で横スクロール */
+.opponent-hand .hand-card {
+  box-sizing: border-box;
+}
 .opponent-hand,
 .player-hand {
   box-sizing: border-box;
