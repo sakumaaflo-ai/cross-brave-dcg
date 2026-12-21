@@ -1576,3 +1576,10 @@ body {
 .phase-item { line-height: 17px; }
 .phase-arrow { line-height: 11px; }
 .battle-progress:disabled { opacity: .22; filter: grayscale(1); border-color: #59616c; background: #27313d; color: #77818e; pointer-events: none; }
+
+
+/* 進行ボタンを含むターン表示全体のクリックを有効化 */
+.battle-status { pointer-events: auto; }
+.turn-indicator,
+.battle-progress { pointer-events: auto; }
+.battle-progress { position: relative; z-index: 3; }
