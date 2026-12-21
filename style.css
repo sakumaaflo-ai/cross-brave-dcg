@@ -1861,3 +1861,18 @@ body {
   14%, 48%, 82% { transform: translate(5px, 5px); }
   20%, 54%, 88% { transform: translate(0, -38px); }
 }
+
+
+/* デッキシャッフル中の束がデッキ枠からはみ出して表示されるようにする */
+.side-panel,
+.side-zone,
+.player-deck {
+  overflow: visible;
+}
+.player-deck.deck-shuffling {
+  z-index: 10;
+}
+.player-deck.deck-shuffling::before,
+.player-deck.deck-shuffling::after {
+  z-index: 20;
+}
