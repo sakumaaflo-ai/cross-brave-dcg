@@ -3427,6 +3427,7 @@ function showBattleScreen() {
     const finish = () => {
       initialMulliganMode = false;
       mulliganOverlay.remove();
+      showGameStart();
     };
     mulliganOverlay.querySelector(".confirm-yes").addEventListener("click", () => {
       const returnedIds = handCards.map((entry) => entry.id);
@@ -3799,7 +3800,6 @@ function showBattleScreen() {
     window.setTimeout(() => {
       if (cutin) cutin.remove();
       cutin = null;
-      showInitialMulligan();
     }, 1100);
   }
 
@@ -3881,7 +3881,7 @@ function showBattleScreen() {
   });
 
   renderTurn();
-  showGameStart();
+  showInitialMulligan();
 
 
   overlay.addEventListener("click", (event) => {
