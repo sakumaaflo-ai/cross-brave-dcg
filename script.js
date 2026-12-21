@@ -3853,7 +3853,7 @@ function showBattleScreen() {
     name.className = "battle-card-name";
     let displayName = card.name || "カード";
     const longNameBreak = displayName.match(/^(.+?)(-[^ー].*)$/);
-    if (displayName.length >= 10 && longNameBreak) displayName = longNameBreak[1] + "\\n" + longNameBreak[2];
+    if (displayName.length >= 10 && longNameBreak) displayName = longNameBreak[1] + "\n" + longNameBreak[2];
     name.textContent = displayName;
     name.title = card.name || "";
     if (displayName.length >= 10) name.classList.add("is-long");
