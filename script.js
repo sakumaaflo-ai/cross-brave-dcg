@@ -2683,7 +2683,7 @@ function showDeckBuilder(deckId) {
       renderDetailText(section.querySelector("strong"), effect.name || "効果", rubyForCard["effects." + index + ".name"] || getRubyEntriesForText(effect.name));
       const fields = section.querySelectorAll(".detail-field span");
       renderDetailText(fields[0], effect.condition || "なし", rubyForCard["effects." + index + ".condition"] || getRubyEntriesForText(effect.condition));
-      renderDetailText(fields[1], effect.description || "", rubyForCard["effects." + index + ".description"] || getRubyEntriesForText(effect.description));
+      renderDetailText(fields[1], effect.description || "", rubyForCard["effects." + index + ".description"] || getRubyEntriesForText(effect.description), true);
     });
     overlay.querySelector(".card-detail-close").addEventListener("click", () => overlay.remove());
     overlay.addEventListener("click", (event) => {
@@ -2849,13 +2849,58 @@ function showDeckBuilder(deckId) {
       .map(([text, reading]) => ({ text, reading }));
   }
 
-  function renderDetailText(target, value, rubyEntries = []) {
+  function searchForDetailTerm(term, overlay) {
+    filter = "all";
+    filterSelect.value = "all";
+    keyword = term;
+    search.value = term;
+    switchPoolTab("deck");
+    renderPool();
+    renderBasePool();
+    pool.scrollTop = 0;
+    overlay.remove();
+  }
+
+  function renderDetailText(target, value, rubyEntries = [], enableSearchLinks = false) {
     const source = String(value ?? "");
     const entries = rubyEntries
       .filter((entry) => entry && entry.text && entry.reading)
       .sort((a, b) => b.text.length - a.text.length);
+    const appendSearchButton = (label, term) => {
+      const button = document.createElement("button");
+      button.type = "button";
+      button.className = "detail-search-link";
+      button.textContent = label;
+      button.addEventListener("click", (event) => {
+        event.stopPropagation();
+        const overlay = target.closest(".card-detail-overlay");
+        if (overlay) searchForDetailTerm(term, overlay);
+      });
+      target.appendChild(button);
+    };
     let index = 0;
     while (index < source.length) {
+      if (enableSearchLinks && (source[index] === "【" || source[index] === "『" || source[index] === "《")) {
+        const open = source[index];
+        const close = open === "【" ? "】" : (open === "『" ? "』" : "》");
+        const end = source.indexOf(close, index + 1);
+        if (end > index + 1) {
+          target.appendChild(document.createTextNode(open));
+          const content = source.slice(index + 1, end);
+          if (open === "【") {
+            content.split(/(／|、|,)/).forEach((part) => {
+              if (!part) return;
+              if (/^(／|、|,)$/.test(part)) target.appendChild(document.createTextNode(part));
+              else appendSearchButton(part, part);
+            });
+          } else {
+            appendSearchButton(content, content);
+          }
+          target.appendChild(document.createTextNode(close));
+          index = end + 1;
+          continue;
+        }
+      }
       const match = entries.find((entry) => source.startsWith(entry.text, index));
       if (!match) {
         target.appendChild(document.createTextNode(source[index]));
@@ -2951,7 +2996,7 @@ function showDeckBuilder(deckId) {
     const rubyForCard = cardRubyData[id] || {};
     overlay.querySelectorAll("[data-ruby-key]").forEach((element) => {
       const key = element.dataset.rubyKey;
-      renderDetailText(element, richValues[key], rubyForCard[key] || getRubyEntriesForText(richValues[key]));
+      renderDetailText(element, richValues[key], rubyForCard[key] || getRubyEntriesForText(richValues[key]), key === "description" || /^effects\\.\\d+\\.description$/.test(key));
     });
     overlay.querySelector(".card-detail-close").addEventListener("click", () => overlay.remove());
     overlay.addEventListener("click", (event) => {
@@ -2968,7 +3013,8 @@ function showDeckBuilder(deckId) {
     const q = keyword.trim().toLowerCase();
     const visible = allCards.filter(({ card, category }) => {
       const matchesFilter = filter === "all" || category === filter;
-      const text = [card.name, ...(card.groups || []), card.condition || "", card.description || ""].join(" ").toLowerCase();
+      const effectText = (card.effects || []).flatMap((effect) => [effect.condition || "", effect.description || ""]);
+      const text = [card.name, ...(card.groups || []), card.condition || "", card.entryCondition || "", card.growthCondition || "", card.description || "", ...effectText].join(" ").toLowerCase();
       return matchesFilter && (!q || text.includes(q));
     });
     pool.innerHTML = "";
