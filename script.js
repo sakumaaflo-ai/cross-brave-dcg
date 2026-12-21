@@ -3621,7 +3621,7 @@ function showBattleScreen() {
       const button = document.createElement("button");
       button.type = "button";
       button.className = "hand-card battle-hand-card";
-      button.draggable = card.type !== "skill" && !drawReturnMode;
+      button.draggable = false;
       button.dataset.handIndex = String(index);
       button.title = card.name;
       button.appendChild(createBattleCardFace(card, { currentHealth: card.health }));
@@ -3636,17 +3636,6 @@ function showBattleScreen() {
         if (pendingAction === "attack-target" && card.type !== "skill") return;
         showBattleCardActions(index);
       });
-      button.addEventListener("dragstart", (event) => {
-        if (card.type === "skill" || normalDeployUsed || drawReturnMode) {
-          event.preventDefault();
-          return;
-        }
-        event.dataTransfer.setData("text/plain", String(index));
-        event.dataTransfer.effectAllowed = "move";
-        selectedHandIndex = index;
-        playerFieldArea.classList.add("drop-ready");
-      });
-      button.addEventListener("dragend", () => playerFieldArea.classList.remove("drop-ready"));
       button.addEventListener("pointerdown", (event) => {
         if (card.type === "skill" || normalDeployUsed || drawReturnMode || event.button !== 0) return;
         pointerDrag = { index, pointerId: event.pointerId, startX: event.clientX, startY: event.clientY, dragging: false };
