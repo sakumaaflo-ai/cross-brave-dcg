@@ -2040,6 +2040,7 @@ body {
 
 /* 対戦カードの基本表示：名前・体力・イラスト・攻防・リソース */
 .battle-card-face {
+  position: relative;
   width: 100%;
   height: 100%;
   min-width: 0;
@@ -2382,7 +2383,15 @@ body {
   border-radius: 4px;
   gap: 1px;
 }
-/* キャラ・技の種類や文字量に左右されず、イラスト枠を同じ正方形に固定 */
+/* イラストはカード内の固定座標に置き、前後の項目数に影響されないようにする */
+.battle-card-face > .battle-card-illustration {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  flex: none;
+  box-sizing: border-box;
+}
 .player-field .game-card .battle-card-illustration,
 .opponent-field .game-card .battle-card-illustration {
   width: 80px;
@@ -2391,9 +2400,7 @@ body {
   min-height: 80px;
   max-width: 80px;
   max-height: 80px;
-  flex: 0 0 80px;
   aspect-ratio: 1 / 1;
-  box-sizing: border-box;
 }
 
 /* ベースカードは通常カードを横向きにした比率（7:5） */
@@ -2454,7 +2461,6 @@ body {
   min-height: 54px;
   max-width: 54px;
   max-height: 54px;
-  flex: 0 0 54px;
   aspect-ratio: 1 / 1;
 }
 
