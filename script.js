@@ -3674,7 +3674,6 @@ function showBattleScreen() {
           event.stopPropagation();
           showFieldCardActions(index);
         });
-        slot.appendChild(placed);
       }
     });
   }
