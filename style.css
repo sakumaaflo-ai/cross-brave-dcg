@@ -1846,11 +1846,11 @@ body {
 }
 .player-deck.deck-shuffling::before {
   transform-origin: center bottom;
-  animation: deck-shuffle-upper 1.05s ease-in-out;
+  animation: deck-shuffle-upper .72s ease-in-out;
 }
 .player-deck.deck-shuffling::after {
   transform-origin: center top;
-  animation: deck-shuffle-lower 1.05s ease-in-out;
+  animation: deck-shuffle-lower .72s ease-in-out;
 }
 @keyframes deck-shuffle-upper {
   0%, 100% { transform: translateY(0); opacity: 0; }
