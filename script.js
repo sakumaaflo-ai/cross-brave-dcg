@@ -3441,7 +3441,7 @@ function showBattleScreen() {
   const cardActionOverlay = document.createElement("div");
   cardActionOverlay.className = "battle-card-action-overlay";
   cardActionOverlay.hidden = true;
-  cardActionOverlay.innerHTML = '<div class="battle-card-action-panel" role="dialog" aria-modal="true"><button type="button" class="battle-card-action-close">閉じる ×</button><div class="battle-card-detail-layout"><div class="battle-card-art-placeholder" aria-hidden="true"></div><div class="battle-card-detail-content"><div class="battle-card-action-type"></div><h2 class="battle-card-action-name"></h2><div class="battle-card-action-info"></div><div class="battle-card-action-buttons"></div><p class="battle-card-action-message"></p></div></div><div class="battle-card-search-view" hidden><div class="battle-search-results"></div></div><div class="battle-search-card-view" hidden><div class="battle-search-card-layout"></div></div></div>';
+  cardActionOverlay.innerHTML = '<div class="battle-card-action-panel" role="dialog" aria-modal="true"><button type="button" class="battle-card-action-close">閉じる ×</button><div class="battle-card-detail-layout"><div class="battle-card-art-column"><div class="battle-card-art-placeholder" aria-hidden="true"></div><div class="battle-card-action-buttons"></div><p class="battle-card-action-message"></p></div><div class="battle-card-detail-content"><div class="battle-card-action-type"></div><h2 class="battle-card-action-name"></h2><div class="battle-card-action-info"></div></div></div><div class="battle-card-search-view" hidden><div class="battle-search-results"></div></div><div class="battle-search-card-view" hidden><div class="battle-search-card-layout"></div></div></div>';
   game.appendChild(cardActionOverlay);
   const actionName = cardActionOverlay.querySelector(".battle-card-action-name");
   const actionType = cardActionOverlay.querySelector(".battle-card-action-type");
@@ -3637,7 +3637,7 @@ function showBattleScreen() {
         showBattleCardActions(index);
       });
       button.addEventListener("pointerdown", (event) => {
-        if (card.type === "skill" || normalDeployUsed || drawReturnMode || event.button !== 0) return;
+        if (card.type === "skill" || owner !== "player" || phase !== "main" || normalDeployUsed || drawReturnMode || event.button !== 0) return;
         pointerDrag = { index, pointerId: event.pointerId, startX: event.clientX, startY: event.clientY, dragging: false };
       });
       button.addEventListener("pointermove", (event) => {
@@ -4334,8 +4334,12 @@ function showBattleScreen() {
       const deploy = document.createElement("button");
       deploy.type = "button";
       deploy.textContent = "参戦";
-      deploy.disabled = normalDeployUsed;
+      deploy.disabled = owner !== "player" || phase !== "main" || normalDeployUsed;
       deploy.addEventListener("click", () => {
+        if (owner !== "player" || phase !== "main") {
+          actionMessage.textContent = "通常の参戦はメインフェイズのみだよ。";
+          return;
+        }
         if (normalDeployUsed) {
           actionMessage.textContent = "通常の参戦は1ターンに1回までだよ。";
           return;
@@ -4366,7 +4370,7 @@ function showBattleScreen() {
 
   async function deployHandCard(handIndex, slotIndex) {
     const entry = handCards[handIndex];
-    if (!entry || fieldCards[slotIndex] || normalDeployUsed) return false;
+    if (!entry || fieldCards[slotIndex] || owner !== "player" || phase !== "main" || normalDeployUsed) return false;
     const card = characterCardData[entry.id] || skillCardData[entry.id];
     if (!card || card.type === "skill") return false;
     const sourceRect = playerHandArea.querySelector(`.battle-hand-card[data-hand-index="${handIndex}"]`)?.getBoundingClientRect();
@@ -4580,7 +4584,7 @@ function showBattleScreen() {
   function showGameStart() {
     if (cutin) cutin.remove();
     cutin = document.createElement("div");
-    cutin.className = "turn-change-cutin";
+    cutin.className = "turn-change-cutin " + (owner === "opponent" ? "opponent-turn-cutin" : "player-turn-cutin");
     cutin.innerHTML = "<span>GAME START</span>";
     game.querySelector(".battle-board").appendChild(cutin);
     window.setTimeout(() => {
@@ -4592,7 +4596,7 @@ function showBattleScreen() {
   function showTurnChange(nextOwner, nextTurn) {
     if (cutin) cutin.remove();
     cutin = document.createElement("div");
-    cutin.className = "turn-change-cutin";
+    cutin.className = "turn-change-cutin " + (nextOwner === "opponent" ? "opponent-turn-cutin" : "player-turn-cutin");
     cutin.innerHTML = "<span>TURN CHANGE</span>";
     game.querySelector(".battle-board").appendChild(cutin);
     window.setTimeout(() => {
