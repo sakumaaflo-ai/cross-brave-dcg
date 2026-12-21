@@ -2912,3 +2912,9 @@ body {
     min-height: 0;
   }
 }
+
+
+/* カード詳細の効果名は白色で統一 */
+.card-detail-panel .detail-effect > strong {
+  color: #ffffff;
+}
