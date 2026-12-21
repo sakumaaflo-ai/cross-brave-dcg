@@ -3403,6 +3403,7 @@ function showBattleScreen() {
       button.addEventListener("pointerdown", (event) => {
         if (card.type === "skill" || normalDeployUsed || event.button !== 0) return;
         pointerDrag = { index, pointerId: event.pointerId, startX: event.clientX, startY: event.clientY, dragging: false };
+        button.setPointerCapture(event.pointerId);
       });
       button.addEventListener("pointermove", (event) => {
         if (!pointerDrag || pointerDrag.pointerId !== event.pointerId) return;
