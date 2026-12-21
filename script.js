@@ -2610,6 +2610,20 @@ function showDeckBuilder() {
 
   // 作品資料_v1「2. 用語」で読みが明記された語。曖昧な「召喚」「瞬間移動」などは文脈確認まで登録しない。
   const rubyReadingDictionary = [
+    ["氷結連弾", "ガトリングフリーズ"],
+    ["刻銘", "ネームド"],
+    ["第二の契約者", "セカンドファミリア"],
+    ["第三の契約者", "サードファミリア"],
+    ["第十の契約者", "クロスファミリア"],
+    ["究極紅蓮拳", "きゅうきょくぐれんけん"],
+    ["激烈紅蓮拳", "げきれつぐれんけん"],
+    ["紅蓮拳", "ぐれんけん"],
+    ["天技", "てんぎ"],
+    ["蒼い三日月", "クレセントブルー"],
+    ["紅炎流", "こうえんりゅう"],
+    ["白炎流", "はくえんりゅう"],
+    ["X-TUBER", "エックスチューバー"],
+    ["ガルンビカイナ", "エスクトゥ"],
     ["神の塔", "テオンピルゴス"],
     ["神兵隊", "ストラティオーティス"],
     ["大神官", "メガレシノディア"],
@@ -2635,7 +2649,6 @@ function showDeckBuilder() {
     ["封印黒鎖", "シールチェイン"],
     ["治癒カプセル", "カプスラ・イアーシス"],
     ["千里鏡", "カフレフティス"],
-    ["結界", "エスクトゥ"],
     ["虚像", "イーツァル"],
     ["箱", "ガルツェル"],
     ["槍嵐", "ティエラ"],
@@ -2668,7 +2681,6 @@ function showDeckBuilder() {
     ["壊乱紅蓮拳", "かいらんぐれんけん"],
     ["起牙丸", "きがまる"],
     ["不可視の拳", "パンチャー"],
-    ["再生能力", "リヴァス"],
     ["竜憑共鳴", "ルナ・モタナー"],
     ["竜憑依", "ルナ・ゴラド"],
     ["悪魔の囁き", "デビルズコール"],
@@ -2775,7 +2787,9 @@ function showDeckBuilder() {
       const prefix = "effects." + index + ".";
       richValues[prefix + "name"] = effect.name || "効果";
       richValues[prefix + "condition"] = effect.condition || "なし";
-      richValues[prefix + "cost"] = effect.costText || (effect.cost ? Object.entries(effect.cost).map(([key,value]) => key + value).join("／") : "");
+      const resourceNames = { magic: "魔力", heaven: "天力", nether: "冥力", imagination: "想像力" };
+      const costText = effect.costText || (effect.cost ? Object.entries(effect.cost).map(([key,value]) => (resourceNames[key] || key) + value).join("／") : "");
+      richValues[prefix + "cost"] = costText.replace(/\b(magic|heaven|nether|imagination)(?=\d|$)/gi, (key) => resourceNames[key.toLowerCase()] || key);
       richValues[prefix + "description"] = effect.description || "";
       return `
         <section class="detail-effect">
