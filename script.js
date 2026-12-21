@@ -4105,7 +4105,11 @@ function showBattleScreen() {
     const rubyForCard = cardRubyDataForBattle[id] || {};
     target.querySelectorAll("[data-ruby-key]").forEach((element) => {
       const key = element.dataset.rubyKey;
-      renderBattleDetailText(element, richValues[key], rubyForCard[key] || getRubyEntriesForText(richValues[key]), ["groups", "growthCondition", "condition", "description"].includes(key) || (key.startsWith("effects.") && (key.endsWith(".condition") || key.endsWith(".description"))), "search-card");
+      try {
+        renderBattleDetailText(element, richValues[key], rubyForCard[key] || getRubyEntriesForText(richValues[key]), true, "search-card");
+      } catch (error) {
+        element.textContent = String(richValues[key] ?? "");
+      }
     });
     fitRubyReadings(target);
   }
