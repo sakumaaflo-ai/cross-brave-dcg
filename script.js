@@ -3648,6 +3648,8 @@ function showBattleScreen() {
           event.stopPropagation();
           if (pendingAction === "attack-target" && selectedFieldIndex !== null) {
             resolveNormalAttack(index);
+          } else {
+            showOpponentFieldCardDetails(index);
           }
         });
         slot.appendChild(placed);
@@ -3780,6 +3782,29 @@ function showBattleScreen() {
     playerFieldArea.classList.remove("drop-ready", "selecting-slot");
     playerFieldArea.querySelectorAll(".card-slot").forEach((slot) => slot.classList.remove("slot-target"));
   }
+  function showOpponentFieldCardDetails(index) {
+    const entry = opponentFieldCards[index];
+    if (!entry) return;
+    const card = characterCardData[entry.id] || {};
+    selectedHandIndex = null;
+    selectedFieldIndex = null;
+    pendingAction = null;
+    actionType.textContent = "OPPONENT FIELD";
+    actionName.textContent = card.name || "キャラクター";
+    actionInfo.textContent = [
+      "体力 " + "●".repeat(entry.currentHealth ?? card.health ?? 0),
+      card.attack != null ? "攻 " + card.attack : "",
+      card.defense != null ? "防 " + card.defense : ""
+    ].filter(Boolean).join("　");
+    actionButtons.innerHTML = "";
+    actionMessage.textContent = "";
+    const detail = document.createElement("div");
+    detail.className = "battle-card-full-detail";
+    detail.textContent = (card.effects || []).map((item) => item.name + "：" + item.description).join("\\n");
+    actionInfo.appendChild(detail);
+    cardActionOverlay.hidden = false;
+  }
+
   function showFieldCardActions(index) {
     const entry = fieldCards[index];
     if (!entry) return;
