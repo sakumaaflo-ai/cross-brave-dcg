@@ -2987,7 +2987,7 @@ function showDeckBuilder() {
     try {
       const validDeck = buildDeck(deck);
       localStorage.setItem("crossBraveDeck", JSON.stringify({ cardIds: validDeck, baseId: selectedBase }));
-      message.textContent = "デッキを保存したよ。40枚・同名3枚以内、確認OK！";
+      showBattleScreen();
     } catch (error) {
       message.textContent = error.message;
     }
@@ -3156,9 +3156,7 @@ const baseCardData = {
   }
 };
 
-startButton.addEventListener("click", () => {
-  showDeckBuilder();
-  return;
+function showBattleScreen() {
   const game = document.getElementById("game");
   game.innerHTML = `
     <div class="battle-board">
@@ -3245,7 +3243,13 @@ startButton.addEventListener("click", () => {
   `;
 
   const playerBase = game.querySelector(".player-base");
-  const playerCard = baseCardData.worldAllianceHQ;
+  let savedDeck = null;
+  try {
+    savedDeck = JSON.parse(localStorage.getItem("crossBraveDeck") || "null");
+  } catch (error) {
+    console.warn("保存デッキを読み込めませんでした。", error);
+  }
+  const playerCard = baseCardData[savedDeck?.baseId] || baseCardData.worldAllianceHQ;
   playerBase.querySelector(".base-name").textContent = playerCard.name;
   playerBase.querySelector(".base-durability").textContent =
     "●".repeat(playerCard.durability);
@@ -3329,4 +3333,8 @@ startButton.addEventListener("click", () => {
   overlay.addEventListener("click", (event) => {
     if (event.target === overlay) overlay.hidden = true;
   });
+}
+
+startButton.addEventListener("click", () => {
+  showDeckBuilder();
 });
