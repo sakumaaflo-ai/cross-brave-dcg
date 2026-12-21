@@ -2787,3 +2787,57 @@ body {
   overscroll-behavior: contain;
   scrollbar-gutter: stable;
 }
+
+
+/* デッキ編集のカード詳細：閉じる位置と本文スクロールを確実に固定 */
+.card-detail-panel {
+  position: relative;
+  display: block;
+  box-sizing: border-box;
+  padding: 18px;
+  max-height: calc(100% - 12px);
+  overflow: hidden;
+}
+.card-detail-panel > .card-detail-close {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  left: auto;
+  margin: 0;
+  float: none;
+  z-index: 5;
+}
+.card-detail-layout {
+  display: flex;
+  align-items: flex-start;
+  width: 100%;
+  height: min(68vh, 520px);
+  min-height: 0;
+  gap: 20px;
+}
+.card-detail-text {
+  display: block;
+  flex: 1 1 0;
+  width: 0;
+  height: 100%;
+  min-width: 0;
+  min-height: 0;
+  max-height: none;
+  box-sizing: border-box;
+  overflow-x: hidden;
+  overflow-y: scroll;
+  overscroll-behavior: contain;
+  scrollbar-gutter: stable;
+  padding: 0 6px 8px 0;
+}
+@media (max-width: 620px) {
+  .card-detail-layout {
+    height: min(68vh, 520px);
+    gap: 12px;
+  }
+  .card-detail-art-placeholder {
+    flex: 0 0 34%;
+    width: 34%;
+    height: auto;
+  }
+}
