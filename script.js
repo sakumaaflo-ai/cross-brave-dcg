@@ -3350,9 +3350,17 @@ function showBattleScreen() {
   // 対戦用の手札・フィールド（まずはカード移動の基本操作を実装）
   const playerHandArea = game.querySelector(".player-hand");
   const playerFieldArea = game.querySelector(".player-field");
+  const playerDeckArea = game.querySelector(".player-deck");
+  const opponentHandArea = game.querySelector(".opponent-hand");
+  const opponentDeckArea = game.querySelector(".opponent-deck");
   const battleDeck = shuffleDeck([...(savedDeck?.cardIds || [])]);
   const handCards = battleDeck.splice(0, 5).map((id, index) => ({ id, instance: index }));
+  let nextCardInstance = 5;
+  let opponentDeckCount = 35;
+  let opponentHandCount = 5;
   const fieldCards = [null, null, null, null, null];
+  let drawReturnMode = false;
+  let drawOverlay = null;
   let selectedHandIndex = null;
   let pendingAction = null;
   let normalDeployUsed = false;
@@ -3370,6 +3378,72 @@ function showBattleScreen() {
   const actionButtons = cardActionOverlay.querySelector(".battle-card-action-buttons");
   const actionMessage = cardActionOverlay.querySelector(".battle-card-action-message");
 
+  function renderDeckCounts() {
+    playerDeckArea.innerHTML = 'デッキ<span class="deck-count"></span>';
+    playerDeckArea.querySelector(".deck-count").textContent = String(battleDeck.length);
+    opponentDeckArea.innerHTML = 'デッキ<span class="deck-count"></span>';
+    opponentDeckArea.querySelector(".deck-count").textContent = String(opponentDeckCount);
+    opponentHandArea.innerHTML = "";
+    for (let i = 0; i < opponentHandCount; i++) {
+      const card = document.createElement("div");
+      card.className = "hand-card";
+      opponentHandArea.appendChild(card);
+    }
+  }
+
+  function drawPlayerCards(count) {
+    for (let i = 0; i < count && battleDeck.length > 0; i++) {
+      handCards.push({ id: battleDeck.shift(), instance: nextCardInstance++ });
+    }
+    renderBattleCards();
+    renderDeckCounts();
+  }
+
+  function finishPlayerDraw() {
+    if (drawOverlay) drawOverlay.remove();
+    drawOverlay = null;
+    drawReturnMode = false;
+    completed = ["draw"];
+    phase = "main";
+    renderBattleCards();
+    renderTurn();
+  }
+
+  function returnHandCardForDraw(index) {
+    if (!drawReturnMode || !handCards[index]) return;
+    const returned = handCards.splice(index, 1)[0];
+    battleDeck.push(returned.id);
+    drawPlayerCards(2);
+    finishPlayerDraw();
+  }
+
+  function showDrawChoice() {
+    if (drawOverlay) drawOverlay.remove();
+    drawOverlay = document.createElement("div");
+    drawOverlay.className = "battle-confirm-overlay";
+    drawOverlay.innerHTML = '<div class="battle-confirm-panel"><p>ドローする枚数を選んでね。</p><div><button type="button" class="confirm-yes">1枚ドロー</button><button type="button" class="confirm-no">手札を戻して2枚ドロー</button></div></div>';
+    const buttons = drawOverlay.querySelectorAll("button");
+    buttons[0].addEventListener("click", () => {
+      drawPlayerCards(1);
+      finishPlayerDraw();
+    });
+    buttons[1].addEventListener("click", () => {
+      if (!handCards.length) return;
+      drawReturnMode = true;
+      drawOverlay.querySelector("p").textContent = "デッキの一番下へ戻す手札を1枚選んでね。";
+      drawOverlay.querySelector("div").innerHTML = '<button type="button" class="confirm-no">キャンセル</button>';
+      drawOverlay.querySelector("button").addEventListener("click", () => {
+        drawReturnMode = false;
+        if (drawOverlay) drawOverlay.remove();
+        drawOverlay = null;
+        renderBattleCards();
+        showDrawChoice();
+      });
+      renderBattleCards();
+    });
+    game.querySelector(".battle-board").appendChild(drawOverlay);
+  }
+
   function renderBattleCards() {
     playerHandArea.innerHTML = "";
     handCards.forEach((entry, index) => {
@@ -3382,9 +3456,14 @@ function showBattleScreen() {
       button.dataset.handIndex = String(index);
       button.textContent = card.name;
       button.title = card.name;
+      if (drawReturnMode) button.classList.add("draw-selectable");
       button.addEventListener("click", () => {
         if (suppressNextHandClick) {
           suppressNextHandClick = false;
+          return;
+        }
+        if (drawReturnMode) {
+          returnHandCardForDraw(index);
           return;
         }
         showBattleCardActions(index);
@@ -3557,6 +3636,7 @@ function showBattleScreen() {
     if (event.target === cardActionOverlay) closeBattleCardActions();
   });
   renderBattleCards();
+  renderDeckCounts();
 
   const overlay = game.querySelector(".card-detail-overlay");
   const closeButton = game.querySelector(".card-detail-close");
@@ -3705,17 +3785,18 @@ function showBattleScreen() {
     phase = "draw";
     completed = [];
     renderTurn();
-    window.setTimeout(() => {
-      completed = ["draw"];
-      phase = "main";
-      renderTurn();
-    }, 650);
+    showDrawChoice();
   }
 
   function beginCpuTurn() {
     owner = "opponent";
     phase = "draw";
     completed = [];
+    if (opponentDeckCount > 0) {
+      opponentDeckCount--;
+      opponentHandCount++;
+      renderDeckCounts();
+    }
     renderTurn();
     window.setTimeout(() => {
       completed = ["draw"];
