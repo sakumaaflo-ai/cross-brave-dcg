@@ -4295,10 +4295,9 @@ function showBattleScreen() {
     const cards = document.createElement("div");
     cards.className = "base-reveal-cards";
     cards.append(makeBase(opponentCard, "opponent"), makeBase(playerCard, "player"));
-    const proceed = document.createElement("button");
-    proceed.type = "button";
-    proceed.textContent = "フィールドに展開";
-    proceed.addEventListener("click", () => {
+    reveal.append(heading, cards);
+    board.appendChild(reveal);
+    window.setTimeout(() => {
       const artBackground = (card, side) => {
         const area = side === "player" ? playerFieldArea : opponentFieldArea;
         area.classList.add("base-art-background");
@@ -4308,13 +4307,12 @@ function showBattleScreen() {
       artBackground(playerCard, "player");
       artBackground(opponentCard, "opponent");
       reveal.classList.add("base-reveal-dismiss");
-      window.setTimeout(() => {
+      window.setTimeout(async () => {
         reveal.remove();
+        await addCardsToHand(battleDeck.splice(0, 5));
         showInitialMulligan();
       }, 420);
-    });
-    reveal.append(heading, cards, proceed);
-    board.appendChild(reveal);
+    }, 900);
   }
 
   function showGameStart() {
@@ -4408,10 +4406,7 @@ function showBattleScreen() {
   });
 
   renderTurn();
-  (async () => {
-    await addCardsToHand(battleDeck.splice(0, 5));
-    showBaseReveal();
-  })();
+  showBaseReveal();
 
 
   overlay.addEventListener("click", (event) => {
