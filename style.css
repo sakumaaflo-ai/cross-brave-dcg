@@ -3084,3 +3084,15 @@ body {
     min-height: 0;
   }
 }
+
+.battle-search-result {
+  grid-template-columns: 46px minmax(0, 1fr);
+  min-height: 54px;
+}
+.battle-search-result .pool-card-art-placeholder {
+  width: 40px;
+  height: 40px;
+}
+.battle-search-result .pool-card-info {
+  grid-column: 2;
+}
