@@ -2455,3 +2455,79 @@ body {
 .base-reveal-card.opponent {
   transform: none;
 }
+
+
+/* カード名は12文字を超えた場合に2行表示 */
+.battle-card-name {
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+}
+.battle-card-name.is-long {
+  font-size: 6.8px;
+  line-height: 1.05;
+}
+.battle-hand-card .battle-card-name.is-long {
+  font-size: 4.8px;
+}
+
+/* イラストはキャラ・スキル共通で正方形の同じサイズに固定 */
+.battle-card-face .battle-card-illustration {
+  width: min(100%, 56px) !important;
+  height: auto !important;
+  aspect-ratio: 1 / 1;
+  flex: 0 0 auto !important;
+  max-width: 56px;
+  min-height: 0;
+}
+.battle-hand-card .battle-card-face .battle-card-illustration {
+  width: min(100%, 31px) !important;
+  max-width: 31px;
+}
+
+/* 体力はカード枠の外側に独立表示 */
+.player-field .card-slot,
+.opponent-field .card-slot {
+  position: relative;
+  overflow: visible !important;
+}
+.player-field .card-slot .battle-card-health,
+.opponent-field .card-slot .battle-card-health {
+  position: absolute;
+  z-index: 8;
+  left: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: max-content;
+  max-width: 100%;
+  min-height: 8px;
+  padding: 1px 3px;
+  gap: 2px;
+  border: 1px solid rgba(245, 250, 255, .9);
+  border-radius: 5px;
+  background: rgba(8, 17, 29, .88);
+  box-shadow: 0 1px 3px rgba(0,0,0,.9), 0 0 2px #fff;
+  transform: translateX(-50%);
+  pointer-events: none;
+}
+.player-field .card-slot .battle-card-health {
+  top: auto;
+  bottom: -10px;
+}
+.opponent-field .card-slot .battle-card-health {
+  top: -10px;
+  bottom: auto;
+}
+.player-field .card-slot .health-pip,
+.opponent-field .card-slot .health-pip {
+  width: 6px;
+  height: 6px;
+  flex: 0 0 6px;
+  border: 1px solid #e9f6ff;
+  box-shadow: 0 0 0 1px #07111d, 0 0 3px rgba(53,170,255,.85);
+}
+.player-field .card-slot .health-pip.is-lost,
+.opponent-field .card-slot .health-pip.is-lost {
+  border-color: #718091;
+  box-shadow: 0 0 0 1px #07111d;
+}
