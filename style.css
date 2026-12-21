@@ -1674,7 +1674,7 @@ body {
 .draw-return-prompt {
   position: absolute;
   inset: 0;
-  z-index: 95;
+  z-index: 15;
   display: flex;
   align-items: center;
   justify-content: center;
