@@ -2185,3 +2185,177 @@ body {
   letter-spacing: 0;
   text-shadow: 0 1px 3px rgba(0,0,0,.9), 0 0 5px currentColor;
 }
+
+
+/* カード枠の種類とイラスト領域を拡大 */
+.battle-card-face {
+  box-sizing: border-box;
+  padding: 2px;
+  border: 3px solid #9a6534;
+  border-radius: 4px;
+  background: linear-gradient(145deg, #d7a66c, #98602e);
+  color: #111;
+}
+.battle-card-face.card-frame-normal {
+  border-color: #9b642f;
+  background: linear-gradient(145deg, #d9ad78, #a66b35 75%, #71421f);
+}
+.battle-card-face.card-frame-growth {
+  border-color: #aeb8c4;
+  background: linear-gradient(145deg, #f0f2f4, #aeb8c4 70%, #747f8c);
+}
+.battle-card-face.card-frame-skill {
+  border-color: #a92828;
+  background: linear-gradient(145deg, #f06a62, #b82f35 72%, #741b27);
+}
+.battle-card-name,
+.battle-card-stats {
+  color: #111;
+  text-shadow: none;
+}
+.battle-card-resources {
+  color: #171717;
+  text-shadow: none;
+}
+.battle-card-health {
+  min-height: 8px;
+}
+.battle-card-illustration {
+  width: 100%;
+  max-width: none;
+  min-height: 0;
+  height: auto;
+  flex: 1 1 0;
+  box-sizing: border-box;
+  border: 1px solid rgba(25,25,25,.8);
+  background: linear-gradient(145deg, #8c9aa8, #34465a 55%, #1c2938);
+}
+.battle-hand-card .battle-card-illustration {
+  width: 100%;
+  max-width: none;
+  min-height: 0;
+  flex: 1 1 0;
+}
+.battle-card-skill-label {
+  flex: 0 0 auto;
+  color: #230909;
+  font-size: 6px;
+  font-weight: 900;
+  line-height: 1;
+}
+.battle-hand-card .battle-card-face {
+  padding: 1px;
+  border-width: 2px;
+}
+.battle-hand-card .battle-card-name,
+.battle-hand-card .battle-card-stats,
+.battle-hand-card .battle-card-resources {
+  color: #111;
+}
+
+/* ベースカード公開演出：相手を上、自分を下に配置 */
+.base-reveal-overlay {
+  position: absolute;
+  inset: 0;
+  z-index: 120;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  padding: 16px;
+  box-sizing: border-box;
+  background: rgba(4, 9, 15, .94);
+}
+.base-reveal-heading {
+  color: #e2c477;
+  font-size: clamp(20px, 4vw, 30px);
+  font-weight: 900;
+  letter-spacing: .18em;
+}
+.base-reveal-cards {
+  width: min(620px, 94%);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.base-reveal-card {
+  width: 100%;
+  aspect-ratio: 16 / 5;
+  box-sizing: border-box;
+  display: grid;
+  grid-template-columns: 1fr 1.5fr .8fr;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 14px;
+  border: 4px solid #34784b;
+  border-radius: 8px;
+  background: linear-gradient(135deg, #b7dfbd, #397b50 65%, #1b4a30);
+  color: #101b13;
+  box-shadow: 0 5px 18px #000b;
+}
+.base-reveal-card.opponent > * {
+  transform: rotate(180deg);
+}
+.base-reveal-card strong {
+  font-size: clamp(12px, 2.5vw, 20px);
+  text-align: center;
+}
+.base-reveal-art {
+  width: 100%;
+  height: 100%;
+  max-height: 120px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 2px solid #183d29;
+  background: linear-gradient(145deg, #739c82, #294b39 55%, #182c22);
+  color: #c6e2ce;
+  font-size: clamp(18px, 4vw, 32px);
+  font-weight: 900;
+  letter-spacing: .2em;
+}
+.base-reveal-card > span {
+  font-size: clamp(10px, 2vw, 15px);
+  font-weight: 800;
+  text-align: center;
+}
+.base-reveal-overlay > button {
+  min-height: 44px;
+  padding: 9px 22px;
+  border: 1px solid #c5a76b;
+  border-radius: 5px;
+  background: #365b42;
+  color: white;
+  font-weight: 800;
+}
+.base-reveal-dismiss {
+  opacity: 0;
+  transition: opacity .4s ease;
+  pointer-events: none;
+}
+.base-art-background {
+  position: relative;
+  isolation: isolate;
+  background: #182a22;
+}
+.base-art-background::before {
+  content: attr(data-base-name);
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  background:
+    linear-gradient(135deg, color-mix(in srgb, var(--base-art-tint) 78%, #d9e7d5), var(--base-art-tint) 55%, #101a20);
+  color: rgba(230,245,230,.28);
+  font-size: clamp(18px, 3vw, 34px);
+  font-weight: 900;
+  letter-spacing: .12em;
+  text-align: center;
+}
+.opponent-field.base-art-background::before {
+  transform: rotate(180deg);
+}
