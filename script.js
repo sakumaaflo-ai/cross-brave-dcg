@@ -3563,8 +3563,13 @@ function showBattleScreen() {
       button.className = "hand-card battle-hand-card";
       button.draggable = card.type !== "skill" && !drawReturnMode;
       button.dataset.handIndex = String(index);
-      button.textContent = card.name;
       button.title = card.name;
+      if (card.type === "skill") {
+        button.textContent = card.name;
+        button.classList.add("is-skill-card");
+      } else {
+        button.appendChild(createBattleCardFace(card, { currentHealth: card.health }));
+      }
       if (drawReturnMode) button.classList.add("draw-selectable");
       button.addEventListener("click", (event) => {
         event.stopPropagation();
@@ -3643,7 +3648,7 @@ function showBattleScreen() {
         const placed = document.createElement("button");
         placed.type = "button";
         placed.className = "game-card";
-        placed.textContent = (card.name || "テスト敵") + "\\n" + "●".repeat(enemy.currentHealth ?? card.health ?? 0);
+        placed.appendChild(createBattleCardFace(card, enemy));
         placed.addEventListener("click", (event) => {
           event.stopPropagation();
           if (pendingAction === "attack-target" && selectedFieldIndex !== null) {
@@ -3663,7 +3668,7 @@ function showBattleScreen() {
         const placed = document.createElement("button");
         placed.type = "button";
         placed.className = "game-card";
-        placed.textContent = card.name || "カード";
+        placed.appendChild(createBattleCardFace(card, fieldCards[index]));
         placed.addEventListener("click", (event) => {
           event.stopPropagation();
           showFieldCardActions(index);
@@ -3769,16 +3774,87 @@ function showBattleScreen() {
     card.remove();
   }
 
-  function showDamageNumber(targetElement, damage) {
-    if (!targetElement || damage <= 0) return;
+  const resourceShortNames = { magic: "魔", heaven: "天", nether: "冥", imagination: "想" };
+
+  function showChangeNumber(targetElement, amount, kind = "damage") {
+    if (!targetElement || !amount) return;
     const rect = targetElement.getBoundingClientRect();
     const number = document.createElement("div");
-    number.className = "damage-number-popup";
-    number.textContent = "-" + damage;
+    number.className = "damage-number-popup " + (kind === "gain" ? "is-gain" : "is-loss");
+    number.textContent = (amount > 0 ? "+" : "") + amount;
     number.style.left = (rect.left + rect.width / 2) + "px";
-    number.style.top = (rect.top + rect.height * 0.28) + "px";
+    number.style.top = (rect.top + rect.height * 0.2) + "px";
     document.body.appendChild(number);
     window.setTimeout(() => number.remove(), 950);
+  }
+
+  function showDamageNumber(targetElement, damage) {
+    if (damage > 0) showChangeNumber(targetElement, -damage, "damage");
+  }
+
+  function showResourceChange(cardElement, resourceKey, amount) {
+    const resourceArea = cardElement?.querySelector(".battle-card-resources");
+    if (!resourceArea || !amount) return;
+    const label = resourceShortNames[resourceKey] || resourceKey;
+    const target = [...resourceArea.querySelectorAll("[data-resource]")].find((item) => item.dataset.resource === resourceKey);
+    showChangeNumber(target || resourceArea, amount, amount > 0 ? "gain" : "damage");
+  }
+
+  function createBattleCardFace(card, entry = {}, options = {}) {
+    const face = document.createElement("div");
+    face.className = "battle-card-face";
+    const name = document.createElement("div");
+    name.className = "battle-card-name";
+    let displayName = card.name || "カード";
+    const longNameBreak = displayName.match(/^(.+?)(-[^ー].*)$/);
+    if (displayName.length >= 10 && longNameBreak) displayName = longNameBreak[1] + "\\n" + longNameBreak[2];
+    name.textContent = displayName;
+    name.title = card.name || "";
+    if (displayName.length >= 10) name.classList.add("is-long");
+    face.appendChild(name);
+
+    if (card.health != null) {
+      const health = document.createElement("div");
+      health.className = "battle-card-health";
+      const current = Math.max(0, Math.min(card.health, entry.currentHealth ?? card.health));
+      for (let i = 0; i < card.health; i++) {
+        const pip = document.createElement("span");
+        pip.className = "health-pip" + (i >= current ? " is-lost" : "");
+        health.appendChild(pip);
+      }
+      face.appendChild(health);
+    }
+
+    const illustration = document.createElement("div");
+    illustration.className = "battle-card-illustration";
+    face.appendChild(illustration);
+
+    if (card.attack != null || card.defense != null) {
+      const stats = document.createElement("div");
+      stats.className = "battle-card-stats";
+      stats.textContent = (card.attack ?? "—") + "/" + (card.defense ?? "—");
+      face.appendChild(stats);
+    }
+
+    const resources = Object.entries(entry.resources || card.resources || {}).filter(([, value]) => value != null);
+    if (resources.length) {
+      const resourceArea = document.createElement("div");
+      resourceArea.className = "battle-card-resources";
+      resources.forEach(([key, value], index) => {
+        if (index) {
+          const separator = document.createElement("span");
+          separator.className = "resource-separator";
+          separator.textContent = "/";
+          resourceArea.appendChild(separator);
+        }
+        const item = document.createElement("span");
+        item.dataset.resource = key;
+        item.textContent = (resourceShortNames[key] || key) + value;
+        resourceArea.appendChild(item);
+      });
+      face.appendChild(resourceArea);
+    }
+    return face;
   }
 
   async function playDamageFlash(element) {
@@ -3980,7 +4056,7 @@ function showBattleScreen() {
     const card = characterCardData[entry.id] || skillCardData[entry.id];
     if (!card || card.type === "skill") return false;
     const sourceRect = playerHandArea.querySelector(`.battle-hand-card[data-hand-index="${handIndex}"]`)?.getBoundingClientRect();
-    fieldCards[slotIndex] = entry;
+    fieldCards[slotIndex] = { ...entry, currentHealth: entry.currentHealth ?? card.health };
     handCards.splice(handIndex, 1);
     normalDeployUsed = true;
     closeBattleCardActions();
