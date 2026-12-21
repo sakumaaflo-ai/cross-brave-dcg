@@ -2390,7 +2390,7 @@ body {
 .player-field .game-card .battle-card-face > .battle-card-illustration,
 .opponent-field .game-card .battle-card-face > .battle-card-illustration {
   position: absolute;
-  top: 14px;
+  top: 12px;
   left: 50%;
   transform: translateX(-50%);
   flex: none;
@@ -2526,9 +2526,9 @@ body {
 }
 .player-field .card-slot .health-pip,
 .opponent-field .card-slot .health-pip {
-  width: 7px;
-  height: 7px;
-  flex: 0 0 7px;
+  width: 9px;
+  height: 9px;
+  flex: 0 0 9px;
   box-sizing: border-box;
   border: 1px solid #111;
   border-radius: 50%;
@@ -2537,8 +2537,8 @@ body {
 }
 .player-field .card-slot .health-pip.is-lost,
 .opponent-field .card-slot .health-pip.is-lost {
-  border-color: #35aaff;
-  background: transparent;
-  opacity: .45;
+  border-color: #111;
+  background: #536779;
+  opacity: 1;
   box-shadow: none;
 }
