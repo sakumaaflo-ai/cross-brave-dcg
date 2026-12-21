@@ -3807,6 +3807,14 @@ function showBattleScreen() {
     if (next === previous) return;
     entry.resources[resourceKey] = next;
     let resourceArea = cardElement?.querySelector(".battle-card-resources");
+    if (!resourceArea && cardElement) {
+      const face = cardElement.querySelector(".battle-card-face");
+      if (face) {
+        resourceArea = document.createElement("div");
+        resourceArea.className = "battle-card-resources";
+        face.appendChild(resourceArea);
+      }
+    }
     if (resourceArea) {
       let value = resourceArea.querySelector('[data-resource="' + resourceKey + '"]');
       if (!value) {
