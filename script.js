@@ -3753,11 +3753,19 @@ function showBattleScreen() {
     card.style.width = source.width + "px";
     card.style.height = source.height + "px";
     document.body.appendChild(card);
-    const dx = target.left + target.width / 2 - (source.left + source.width / 2);
-    const dy = target.top + target.height / 2 - (source.top + source.height / 2);
+    const sx = source.left + source.width / 2;
+    const sy = source.top + source.height / 2;
+    const tx = target.left + target.width / 2;
+    const ty = target.top + target.height / 2;
+    const length = Math.hypot(tx - sx, ty - sy) || 1;
+    const distance = source.height * 0.5;
+    const dx = (tx - sx) / length * distance;
+    const dy = (ty - sy) / length * distance;
     await new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)));
-    card.style.transform = "translate(" + dx + "px," + dy + "px) scale(.9)";
-    await waitForDrawMotion(240);
+    card.style.transform = "translate(" + dx + "px," + dy + "px)";
+    await waitForDrawMotion(75);
+    card.style.transform = "translate(0, 0)";
+    await waitForDrawMotion(95);
     card.remove();
   }
 
