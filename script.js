@@ -3735,7 +3735,14 @@ function showBattleScreen() {
 
   progressButton.addEventListener("click", () => {
     if (owner !== "player") return;
-    if (phase === "main") {
+    if (turn === 1 && phase === "main") {
+      askProgress("ターンを終了しますか？", () => {
+        completed = ["draw", "main"];
+        renderTurn();
+        showTurnChange("opponent", turn + 1);
+        window.setTimeout(beginCpuTurn, 1150);
+      });
+    } else if (phase === "main") {
       askProgress("メインフェイズを終わりバトルフェイズに移行しますか？", () => {
         completed = ["draw", "main"];
         phase = "battle";
