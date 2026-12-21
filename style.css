@@ -1961,3 +1961,25 @@ body {
 .battle-status { pointer-events: none !important; }
 .battle-status .turn-indicator,
 .battle-status .battle-progress { pointer-events: auto !important; }
+
+
+/* 相手フィールドもカード枠全体をクリック対象にする */
+.opponent-field .card-slot {
+  position: relative;
+  box-sizing: border-box;
+  overflow: hidden;
+}
+.opponent-field .game-card {
+  position: absolute;
+  inset: 0;
+  display: block;
+  box-sizing: border-box;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  padding: 4px;
+  border: 0;
+  border-radius: 3px;
+  pointer-events: auto;
+  cursor: pointer;
+}
