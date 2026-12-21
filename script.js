@@ -3625,7 +3625,10 @@ function showBattleScreen() {
       button.dataset.handIndex = String(index);
       button.title = card.name;
       button.appendChild(createBattleCardFace(card, { currentHealth: card.health }));
-      if (card.type === "skill") button.classList.add("is-skill-card");
+      if (card.type === "skill") {
+        button.classList.add("is-skill-card");
+        if (pendingAction === "attack-target" && owner === "player" && phase === "battle") button.classList.add("attack-skill-target");
+      }
       if (drawReturnMode) button.classList.add("draw-selectable");
       button.addEventListener("click", (event) => {
         event.stopPropagation();
@@ -3693,6 +3696,7 @@ function showBattleScreen() {
     [...opponentFieldArea.querySelectorAll(".card-slot")].forEach((slot, index) => {
       slot.innerHTML = "";
       slot.classList.toggle("occupied", !!opponentFieldCards[index]);
+      slot.classList.toggle("attack-target", pendingAction === "attack-target" && !!opponentFieldCards[index]);
       if (opponentFieldCards[index]) {
         const enemy = opponentFieldCards[index];
         const card = characterCardData[enemy.id] || {};
@@ -3715,6 +3719,7 @@ function showBattleScreen() {
     [...playerFieldArea.querySelectorAll(".card-slot")].forEach((slot, index) => {
       slot.innerHTML = "";
       slot.classList.toggle("occupied", !!fieldCards[index]);
+      slot.classList.toggle("attack-available", owner === "player" && phase === "battle" && !!fieldCards[index] && !fieldCards[index].attackUsed);
       if (fieldCards[index]) {
         const card = characterCardData[fieldCards[index].id] || {};
         const placed = document.createElement("button");
@@ -4514,6 +4519,7 @@ function showBattleScreen() {
       item.classList.toggle("completed", completed.includes(key));
     });
     progressButton.disabled = owner !== "player";
+    renderBattleCards();
   }
 
   function closeConfirm() {
