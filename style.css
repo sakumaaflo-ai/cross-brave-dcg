@@ -3146,3 +3146,49 @@ body {
 .opponent-hand.has-overflow {
   width: min(572px, 100%);
 }
+
+
+/* ターン演出：相手側は赤い発光 */
+.turn-change-cutin.opponent-turn-cutin span {
+  text-shadow: 0 0 12px #ff7777, 0 0 28px #ff2525;
+}
+
+/* バトル詳細：操作ボタンを左のイラストの下へ配置 */
+.battle-card-art-column {
+  display: flex;
+  flex: 0 0 230px;
+  flex-direction: column;
+  align-items: stretch;
+  width: 230px;
+  min-width: 0;
+  gap: 12px;
+}
+.battle-card-art-column .battle-card-art-placeholder {
+  flex: 0 0 auto;
+  width: 100%;
+}
+.battle-card-art-column .battle-card-action-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+  margin-top: 0;
+}
+.battle-card-art-column .battle-card-action-buttons button {
+  min-width: 0;
+  flex: 1 1 100%;
+}
+.battle-card-art-column .battle-card-action-message {
+  margin: 0;
+  text-align: center;
+}
+.battle-card-detail-content {
+  flex: 1 1 0;
+  min-width: 0;
+}
+@media (max-width: 620px) {
+  .battle-card-art-column {
+    flex-basis: 34%;
+    width: 34%;
+  }
+}
