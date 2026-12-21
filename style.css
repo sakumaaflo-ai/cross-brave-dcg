@@ -2422,11 +2422,11 @@ body {
 }
 .player-field .game-card .battle-card-stats,
 .opponent-field .game-card .battle-card-stats {
-  bottom: 5px;
+  bottom: 17px;
 }
 .player-field .game-card .battle-card-resources,
 .opponent-field .game-card .battle-card-resources {
-  bottom: 1px;
+  bottom: 3px;
 }
 
 /* ベースカードは通常カードを横向きにした比率（7:5） */
