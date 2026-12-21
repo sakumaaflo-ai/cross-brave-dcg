@@ -3662,6 +3662,10 @@ function showBattleScreen() {
         placed.type = "button";
         placed.className = "game-card";
         placed.textContent = card.name || "カード";
+        placed.addEventListener("click", (event) => {
+          event.stopPropagation();
+          showFieldCardActions(index);
+        });
         slot.appendChild(placed);
       }
     });
