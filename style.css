@@ -3097,15 +3097,3 @@ body {
 .battle-search-result .pool-card-info {
   grid-column: 2;
 }
-
-
-/* 対戦中のカード詳細本文は白文字で明示 */
-#game .battle-card-action-panel .battle-card-action-info .card-detail-text,
-#game .battle-card-action-panel .battle-card-action-info .detail-card-name,
-#game .battle-card-action-panel .battle-card-action-info .detail-card-groups,
-#game .battle-card-action-panel .battle-card-action-info .detail-field span,
-#game .battle-card-action-panel .battle-card-action-info .detail-effect > strong,
-#game .battle-card-action-panel .battle-card-action-info .detail-ruby-base {
-  color: #ffffff !important;
-  -webkit-text-fill-color: #ffffff !important;
-}
