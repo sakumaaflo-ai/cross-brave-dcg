@@ -3834,6 +3834,20 @@ function showBattleScreen() {
     }
   }
 
+  function createHealthPips(card, entry = {}) {
+    const healthArea = document.createElement("div");
+    healthArea.className = "battle-card-health";
+    const maxHealth = Math.max(0, Number(card.health) || 0);
+    const currentHealth = Math.max(0, Math.min(maxHealth, entry.currentHealth ?? maxHealth));
+    for (let index = 0; index < maxHealth; index++) {
+      const pip = document.createElement("span");
+      pip.className = "health-pip";
+      if (index >= currentHealth) pip.classList.add("is-lost");
+      healthArea.appendChild(pip);
+    }
+    return healthArea;
+  }
+
   function applyHealthChange(entry, card, cardElement, amount) {
     if (!entry || !card || !amount || card.health == null) return;
     const previous = entry.currentHealth ?? card.health;
