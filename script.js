@@ -3811,6 +3811,7 @@ function showBattleScreen() {
           const handCard = handEntry && skillCardData[handEntry.id];
           button.classList.toggle("attack-skill-target", !!handCard);
         });
+        renderBattleCards();
       });
       actionButtons.appendChild(attack);
     }
