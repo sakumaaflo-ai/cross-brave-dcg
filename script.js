@@ -3481,7 +3481,6 @@ function showBattleScreen() {
     renderBattleCards();
     renderDeckCounts();
     await animateCardTransfer(sourceRect, playerDeckArea.getBoundingClientRect(), "CARD", { faceDown: true });
-    await animateDeckShuffle();
     await drawPlayerCards(2);
     finishPlayerDraw();
   }
