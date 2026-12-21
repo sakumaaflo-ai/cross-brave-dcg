@@ -3366,7 +3366,7 @@ function showBattleScreen() {
   let opponentRetireCount = 0;
   let playerRetireCount = 0;
   let opponentBaseDurability = 5;
-  if (opponentBaseArea) opponentBaseArea.innerHTML = '<span>テスト用ベース</span><span class="opponent-base-durability">' + "●".repeat(opponentBaseDurability) + '</span>';
+  if (opponentBaseArea) opponentBaseArea.innerHTML = '<span>相手ベース</span><span class="opponent-base-durability">' + "●".repeat(opponentBaseDurability) + '</span>';
   const testEnemyId = Object.keys(characterCardData)[0];
   if (testEnemyId) opponentFieldCards[2] = { id: testEnemyId, currentHealth: characterCardData[testEnemyId].health, testEnemy: true };
   let drawReturnMode = false;
@@ -3624,6 +3624,16 @@ function showBattleScreen() {
       button.addEventListener("pointercancel", finishPointerDrag);
       playerHandArea.appendChild(button);
     });
+    opponentFieldArea.querySelector(".base-attack-banner")?.remove();
+    opponentFieldArea.classList.toggle("base-attack-ready", !opponentFieldCards.some(Boolean));
+    if (!opponentFieldCards.some(Boolean)) {
+      const banner = document.createElement("button");
+      banner.type = "button";
+      banner.className = "base-attack-banner";
+      banner.textContent = "BASE ATTACK!!";
+      banner.disabled = pendingAction !== "attack-target";
+      opponentFieldArea.appendChild(banner);
+    }
     [...opponentFieldArea.querySelectorAll(".card-slot")].forEach((slot, index) => {
       slot.innerHTML = "";
       slot.classList.toggle("occupied", !!opponentFieldCards[index]);
@@ -3753,11 +3763,11 @@ function showBattleScreen() {
     cardActionOverlay.hidden = false;
   }
 
-  if (opponentBaseArea) {
-    opponentBaseArea.addEventListener("click", () => {
-      if (pendingAction === "attack-target" && selectedFieldIndex !== null && !opponentFieldCards.some(Boolean)) resolveBaseAttack();
-    });
-  }
+  opponentFieldArea.addEventListener("click", (event) => {
+    if (event.target.closest(".base-attack-banner") && pendingAction === "attack-target" && selectedFieldIndex !== null && !opponentFieldCards.some(Boolean)) {
+      resolveBaseAttack();
+    }
+  });
 
   function closeBattleCardActions() {
     cardActionOverlay.classList.remove("initial-mulligan-detail");
