@@ -1505,12 +1505,12 @@ body {
   opacity: .35;
   cursor: default;
 }
-.initial-mulligan-overlay {
+.battle-confirm-overlay.initial-mulligan-overlay {
   z-index: 15;
   pointer-events: none;
   background: transparent;
 }
-.initial-mulligan-overlay .battle-confirm-panel {
+.battle-confirm-overlay.initial-mulligan-overlay .battle-confirm-panel {
   pointer-events: auto;
 }
 
