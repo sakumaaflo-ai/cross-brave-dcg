@@ -3295,10 +3295,8 @@ function showBattleScreen() {
         </div>
         <div class="battle-status">
           <div class="turn-indicator" data-turn="player">
-            <span class="turn-arrow turn-opponent">△</span>
             <div class="turn-number">TURN 1</div>
             <div class="turn-phase-list"><div class="phase-item" data-phase="draw">ドローフェイズ</div><span class="phase-arrow">▼</span><div class="phase-item active" data-phase="main">メインフェイズ</div><span class="phase-arrow">▼</span><div class="phase-item" data-phase="battle">バトルフェイズ</div><button type="button" class="battle-progress">進行</button></div>
-            <span class="turn-arrow turn-player">▼</span>
           </div>
           <div class="battle-timer">
             <span>制限時間</span>
@@ -3512,7 +3510,7 @@ function showBattleScreen() {
         renderTurn();
         window.setTimeout(() => {
           showTurnChange("player", turn + 1);
-        window.setTimeout(beginPlayerTurn, 1150);
+          window.setTimeout(beginPlayerTurn, 1150);
         }, 650);
       }, 650);
     }, 650);
@@ -3530,7 +3528,7 @@ function showBattleScreen() {
       askProgress("ターンを終了しますか？", () => {
         completed = ["draw", "main", "battle"];
         renderTurn();
-        showTurnChange("opponent", turn + 1);
+        showTurnChange("opponent", turn);
         window.setTimeout(beginCpuTurn, 1150);
       });
     }
