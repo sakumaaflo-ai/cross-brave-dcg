@@ -1583,3 +1583,8 @@ body {
 .turn-indicator,
 .battle-progress { pointer-events: auto; }
 .battle-progress { position: relative; z-index: 3; }
+
+
+/* 左側サイドパネルよりターン操作帯を前面に出す */
+.battle-center { z-index: 3; }
+.battle-status { z-index: 5; }
