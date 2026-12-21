@@ -2700,13 +2700,6 @@ const rubyReadingDictionary = [
 
 function getRubyEntriesForText(value) {
   const source = String(value ?? "");
-  return rubyReadingDictionary
-    .filter(([text]) => source.includes(text))
-    .map(([text, reading]) => ({ text, reading }));
-}
-
-function getRubyEntriesForText(value) {
-  const source = String(value ?? "");
   return rubyReadingDictionary.filter(([text]) => source.includes(text)).map(([text, reading]) => ({ text, reading }));
 }
 
