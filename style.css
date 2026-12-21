@@ -2005,7 +2005,7 @@ body {
   overflow-wrap: anywhere;
   box-shadow: 0 0 14px rgba(255, 220, 130, .8), 0 6px 18px #000b;
   pointer-events: none;
-  transition: transform .24s cubic-bezier(.2,.8,.25,1);
+  transition: transform .075s cubic-bezier(.2,.85,.3,1);
 }
 .damage-flash {
   animation: damage-flash-twice .52s steps(2, end) 2;
