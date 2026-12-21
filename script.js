@@ -2892,14 +2892,16 @@ function showDeckBuilder(deckId) {
   function showCardDetail(id, card) {
     const old = game.querySelector(".card-detail-overlay");
     if (old) old.remove();
-    const category = card.type === "skill" ? "skill" : (card.type === "grow up character" ? "grow up character" : "character");
+    const conditionText = card.growthCondition || card.entryCondition || "";
+    const isGrowthCharacter = card.type !== "skill" && /に重ねる/.test(conditionText);
+    const category = card.type === "skill" ? "SKILL" : (isGrowthCharacter ? "GROW UP CHARACTER" : "CHARACTER");
     const overlay = document.createElement("div");
     overlay.className = "card-detail-overlay";
     const richValues = {
       name: card.name || "カード",
       groups: (card.groups || []).length ? "【" + card.groups.join("／") + "】" : "",
       health: card.health ? "●".repeat(card.health) : "",
-      growthCondition: card.growthCondition || card.entryCondition || "",
+      growthCondition: conditionText,
       condition: card.condition || "",
       cost: (card.costText || "").replace(/\b(magic|heaven|nether|imagination)(?=\d|$)/gi, (key) => ({ magic: "魔力", heaven: "天力", nether: "冥力", imagination: "想像力" }[key.toLowerCase()] || key)),
       description: card.description || "",
@@ -2936,7 +2938,7 @@ function showDeckBuilder(deckId) {
             <h2 class="detail-card-name" data-ruby-key="name"></h2>
             <div class="detail-card-groups" data-ruby-key="groups"></div>
             ${addField("体力", richValues.health, "health")}
-            ${addField("成長条件", richValues.growthCondition, "growthCondition")}
+            ${addField(isGrowthCharacter ? "成長条件" : "参戦条件", richValues.growthCondition, "growthCondition")}
             ${addField("使用条件", richValues.condition, "condition")}
             ${addField("消費", richValues.cost, "cost")}
             ${addField("効果", richValues.description, "description")}
@@ -2974,7 +2976,9 @@ function showDeckBuilder(deckId) {
       const count = cardCount(card.name);
       const item = document.createElement("button");
       item.className = "card-pool-item";
-      const typeLabel = category === "skill" ? "SKILL" : (card.type === "grow up character" ? "GROW UP" : "CHARACTER");
+      const conditionText = card.growthCondition || card.entryCondition || "";
+      const isGrowthCharacter = card.type !== "skill" && /に重ねる/.test(conditionText);
+      const typeLabel = category === "skill" ? "SKILL" : (isGrowthCharacter ? "GROW UP CHARACTER" : "CHARACTER");
       item.innerHTML = `<div class="pool-card-info"><span class="pool-card-type"></span><span class="pool-card-name"></span><span class="pool-card-groups"></span></div><span class="pool-card-count"></span><div class="pool-card-actions"><button type="button" class="pool-detail-button">詳細</button><button type="button" class="pool-add-button">＋</button></div>`;
       item.querySelector(".pool-card-type").textContent = typeLabel;
       item.querySelector(".pool-card-name").textContent = card.name;
