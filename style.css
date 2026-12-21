@@ -2532,7 +2532,7 @@ body {
   box-sizing: border-box;
   border: 1px solid #111;
   border-radius: 50%;
-  background: #35aaff;
+  background: #35bfff;
   box-shadow: none;
 }
 .player-field .card-slot .health-pip.is-lost,
