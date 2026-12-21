@@ -3704,6 +3704,15 @@ function showBattleScreen() {
       returnButton.textContent = "デッキに戻す";
       returnButton.addEventListener("click", () => returnHandCardForDraw(index));
       actionButtons.appendChild(returnButton);
+    } else if (!isCharacter && owner === "player" && phase === "battle") {
+      const use = document.createElement("button");
+      use.type = "button";
+      use.textContent = "使用";
+      use.addEventListener("click", () => {
+        actionMessage.textContent = "技の使用を選択したよ。使用するキャラの攻撃権を消費する処理は次の段階で実装するね。";
+        use.disabled = true;
+      });
+      actionButtons.appendChild(use);
     } else if (isCharacter) {
       const deploy = document.createElement("button");
       deploy.type = "button";
