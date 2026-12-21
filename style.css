@@ -1656,3 +1656,16 @@ body {
 /* マウス・タッチ共通のドラッグ操作 */
 .battle-hand-card { touch-action: none; user-select: none; -webkit-user-select: none; }
 .player-field .card-slot { touch-action: none; }
+
+
+.battle-hand-card.draw-selectable {
+  outline: 2px solid #e7c85b;
+  outline-offset: 2px;
+  box-shadow: 0 0 10px #e7c85b99;
+}
+
+.deck-count {
+  display: block;
+  font-size: 10px;
+  line-height: 1;
+}
