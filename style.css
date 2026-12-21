@@ -1909,3 +1909,33 @@ body {
   18%, 75% { opacity: 1; transform: scale(1); }
   100% { opacity: 0; transform: scale(.92); }
 }
+
+
+/* 敵フィールドが空のときのベース直接攻撃表示 */
+.opponent-field {
+  position: relative;
+}
+
+.base-attack-banner {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  width: 100%;
+  border: 2px dashed #d6b45f;
+  border-radius: 6px;
+  background: rgba(20, 29, 43, 0.92);
+  color: #f5d77e;
+  font-size: clamp(22px, 4vw, 36px);
+  font-weight: 900;
+  letter-spacing: 2px;
+  text-shadow: 0 0 10px rgba(245, 215, 126, 0.55);
+  cursor: default;
+}
+
+.base-attack-banner:disabled {
+  opacity: 1;
+}
+
+.opponent-field.base-attack-ready .card-slot {
+  visibility: hidden;
+}
