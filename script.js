@@ -3528,7 +3528,7 @@ function showBattleScreen() {
       askProgress("ターンを終了しますか？", () => {
         completed = ["draw", "main", "battle"];
         renderTurn();
-        showTurnChange("opponent", turn);
+        showTurnChange("opponent", turn + 1);
         window.setTimeout(beginCpuTurn, 1150);
       });
     }
