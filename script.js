@@ -3430,8 +3430,8 @@ function showBattleScreen() {
     buttons[1].addEventListener("click", () => {
       if (!handCards.length) return;
       drawReturnMode = true;
-      drawOverlay.querySelector("p").textContent = "デッキの一番下へ戻す手札を1枚選んでね。";
-      drawOverlay.querySelector("div").innerHTML = '<button type="button" class="confirm-no">キャンセル</button>';
+      drawOverlay.className = "draw-return-prompt";
+      drawOverlay.innerHTML = '<div class="draw-return-prompt-panel"><p>デッキの一番下へ戻す手札を1枚選んでね。</p><button type="button" class="confirm-no">キャンセル</button></div>';
       drawOverlay.querySelector("button").addEventListener("click", () => {
         drawReturnMode = false;
         if (drawOverlay) drawOverlay.remove();
