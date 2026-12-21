@@ -2926,3 +2926,21 @@ body {
 .card-detail-panel .detail-effect > strong {
   color: #ffffff;
 }
+
+
+.detail-search-link {
+  display: inline;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: #9bcfff;
+  font: inherit;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+  cursor: pointer;
+}
+.detail-search-link:focus-visible {
+  outline: 1px solid #9bcfff;
+  outline-offset: 2px;
+}
