@@ -3439,7 +3439,7 @@ function showBattleScreen() {
   const cardActionOverlay = document.createElement("div");
   cardActionOverlay.className = "battle-card-action-overlay";
   cardActionOverlay.hidden = true;
-  cardActionOverlay.innerHTML = '<div class="battle-card-action-panel" role="dialog" aria-modal="true"><button type="button" class="battle-card-action-close">閉じる ×</button><div class="battle-card-detail-layout"><div class="battle-card-art-placeholder" aria-hidden="true"></div><div class="battle-card-detail-content"><div class="battle-card-action-type"></div><h2 class="battle-card-action-name"></h2><div class="battle-card-action-info"></div><div class="battle-card-action-buttons"></div><p class="battle-card-action-message"></p></div></div></div>';
+  cardActionOverlay.innerHTML = '<div class="battle-card-action-panel" role="dialog" aria-modal="true"><button type="button" class="battle-card-action-close">閉じる ×</button><div class="battle-card-detail-layout"><div class="battle-card-art-placeholder" aria-hidden="true"></div><div class="battle-card-detail-content"><div class="battle-card-action-type"></div><h2 class="battle-card-action-name"></h2><div class="battle-card-action-info"></div><div class="battle-card-action-buttons"></div><p class="battle-card-action-message"></p></div></div><div class="battle-card-search-view" hidden><div class="battle-search-toolbar"><button type="button" class="battle-search-back">戻る</button><input class="battle-search-input" type="search" placeholder="カード名・分類・効果で検索"></div><div class="battle-search-results"></div></div><div class="battle-search-card-view" hidden><button type="button" class="battle-search-card-back">検索結果へ戻る</button><div class="battle-search-card-layout"></div></div></div>';
   game.querySelector(".battle-board").appendChild(cardActionOverlay);
   const actionName = cardActionOverlay.querySelector(".battle-card-action-name");
   const actionType = cardActionOverlay.querySelector(".battle-card-action-type");
@@ -4013,6 +4013,9 @@ function showBattleScreen() {
   });
 
   function closeBattleCardActions() {
+    cardActionOverlay.querySelector(".battle-card-detail-layout").hidden = false;
+    battleSearchView.hidden = true;
+    battleSearchCardView.hidden = true;
     cardActionOverlay.classList.remove("initial-mulligan-detail");
     cardActionOverlay.hidden = true;
     selectedHandIndex = null;
@@ -4023,31 +4026,191 @@ function showBattleScreen() {
     playerFieldArea.classList.remove("drop-ready", "selecting-slot");
     playerFieldArea.querySelectorAll(".card-slot").forEach((slot) => slot.classList.remove("slot-target"));
   }
-  function renderBattleCardInfo(card, entry = null) {
-    actionInfo.innerHTML = "";
-    const summary = document.createElement("div");
-    summary.className = "battle-card-summary";
-    const health = entry?.currentHealth ?? card.health;
-    summary.textContent = [
-      (card.groups || []).join("／"),
-      health != null ? "体力 " + "●".repeat(health) : "",
-      card.attack != null ? "攻 " + card.attack : "",
-      card.defense != null ? "防 " + card.defense : ""
-    ].filter(Boolean).join("　");
-    actionInfo.appendChild(summary);
-    const details = [
-      card.growthCondition || card.entryCondition ? "成長条件：" + (card.growthCondition || card.entryCondition) : "",
-      card.condition ? "使用条件：" + card.condition : "",
-      card.costText ? "消費：" + card.costText : "",
-      card.description || "",
-      ...((card.effects || []).map((effect) => [effect.name, effect.condition ? "条件：" + effect.condition : "", effect.costText ? "消費：" + effect.costText : "", effect.description || ""].filter(Boolean).join("\n")))
-    ].filter(Boolean);
-    if (details.length) {
-      const detail = document.createElement("div");
-      detail.className = "battle-card-full-detail";
-      detail.textContent = details.join("\n\n");
-      actionInfo.appendChild(detail);
+  const battleAllCards = [
+    ...Object.entries(characterCardData).map(([id, card]) => ({ id, card, category: "character" })),
+    ...Object.entries(skillCardData).map(([id, card]) => ({ id, card, category: "skill" }))
+  ];
+  const battleSearchView = cardActionOverlay.querySelector(".battle-card-search-view");
+  const battleSearchCardView = cardActionOverlay.querySelector(".battle-search-card-view");
+  const battleSearchInput = cardActionOverlay.querySelector(".battle-search-input");
+  const battleSearchResults = cardActionOverlay.querySelector(".battle-search-results");
+  let battleSearchReturnView = "original";
+
+  function battleSearchForTerm(term, sourceView = "original") {
+    battleSearchReturnView = sourceView;
+    battleSearchInput.value = term || "";
+    renderBattleSearchResults();
+    cardActionOverlay.querySelector(".battle-card-detail-layout").hidden = true;
+    battleSearchCardView.hidden = true;
+    battleSearchView.hidden = false;
+    battleSearchInput.focus();
+  }
+
+  function renderBattleSearchResults() {
+    const query = battleSearchInput.value.trim().toLowerCase();
+    const visible = battleAllCards.filter(({ card }) => {
+      const effects = (card.effects || []).flatMap((effect) => [effect.name || "", effect.condition || "", effect.description || "", effect.costText || ""]);
+      const text = [card.name || "", ...(card.groups || []), card.condition || "", card.entryCondition || "", card.growthCondition || "", card.description || "", card.costText || "", ...effects].join(" ").toLowerCase();
+      return !query || text.includes(query);
+    });
+    battleSearchResults.innerHTML = "";
+    visible.forEach(({ id, card, category }) => {
+      const item = document.createElement("button");
+      item.type = "button";
+      item.className = "card-pool-item battle-search-result";
+      const conditionText = card.growthCondition || card.entryCondition || "";
+      const growth = card.type !== "skill" && /に重ねる/.test(conditionText);
+      const typeLabel = category === "skill" ? "SKILL" : (growth ? "GROW UP CHARACTER" : "CHARACTER");
+      item.innerHTML = '<div class="pool-card-art-placeholder" aria-hidden="true"></div><div class="pool-card-info"><span class="pool-card-type"></span><span class="pool-card-name"></span><span class="pool-card-groups"></span></div>';
+      item.querySelector(".pool-card-type").textContent = typeLabel;
+      item.querySelector(".pool-card-name").textContent = card.name || "カード";
+      item.querySelector(".pool-card-groups").textContent = (card.groups || []).join("／");
+      item.addEventListener("click", () => showBattleSearchCard(id, card));
+      battleSearchResults.appendChild(item);
+    });
+    if (!visible.length) battleSearchResults.innerHTML = '<p class="deck-empty">該当するカードがありません。</p>';
+  }
+
+  function renderBattleSearchDetail(target, id, card) {
+    const conditionText = card.growthCondition || card.entryCondition || "";
+    const isGrowthCharacter = card.type !== "skill" && /に重ねる/.test(conditionText);
+    const category = card.type === "skill" ? "SKILL" : (isGrowthCharacter ? "GROW UP CHARACTER" : "CHARACTER");
+    const richValues = {
+      name: card.name || "カード",
+      groups: (card.groups || []).length ? "【" + card.groups.join("／") + "】" : "",
+      health: card.health ? "●".repeat(card.health) : "",
+      growthCondition: conditionText,
+      condition: card.condition || "",
+      cost: (card.costText || "").replace(/\b(magic|heaven|nether|imagination)(?=\d|$)/gi, (key) => ({ magic: "魔力", heaven: "天力", nether: "冥力", imagination: "想像力" }[key.toLowerCase()] || key)),
+      description: card.description || "",
+      stats: [card.attack != null ? "攻" + card.attack : "", card.defense != null ? "防" + card.defense : "", card.resources ? Object.entries(card.resources).map(([key,value]) => ({ magic: "魔力", heaven: "天力", nether: "冥力", imagination: "想像力" }[key] || key) + value).join(" ") : ""].filter(Boolean).join("　")
+    };
+    const addField = (label, value, key) => value ? '<div class="detail-field"><strong>' + label + '</strong><span data-ruby-key="' + key + '"></span></div>' : "";
+    const effects = Array.isArray(card.effects) ? card.effects : [];
+    const effectMarkup = effects.map((effect, index) => {
+      const prefix = "effects." + index + ".";
+      richValues[prefix + "name"] = effect.name || "効果";
+      richValues[prefix + "condition"] = effect.condition || "なし";
+      const resourceNames = { magic: "魔力", heaven: "天力", nether: "冥力", imagination: "想像力" };
+      const costText = effect.costText || (effect.cost ? Object.entries(effect.cost).map(([key,value]) => (resourceNames[key.toLowerCase()] || key) + value).join("／") : "");
+      richValues[prefix + "cost"] = costText.replace(/\b(magic|heaven|nether|imagination)(?=\d|$)/gi, (key) => resourceNames[key.toLowerCase()] || key);
+      richValues[prefix + "description"] = effect.description || "";
+      return '<section class="detail-effect"><strong data-ruby-key="' + prefix + 'name"></strong>' + addField("条件", richValues[prefix + "condition"], prefix + "condition") + addField("消費", richValues[prefix + "cost"], prefix + "cost") + addField("効果", richValues[prefix + "description"], prefix + "description") + '</section>';
+    }).join("");
+    target.innerHTML = '<div class="card-detail-layout"><div class="card-detail-art-placeholder" aria-hidden="true"></div><div class="card-detail-text"><div class="detail-card-type">' + category + '</div><h2 class="detail-card-name" data-ruby-key="name"></h2><div class="detail-card-groups" data-ruby-key="groups"></div>' + addField("体力", richValues.health, "health") + addField(isGrowthCharacter ? "成長条件" : "参戦条件", richValues.growthCondition, "growthCondition") + addField("使用条件", richValues.condition, "condition") + addField("消費", richValues.cost, "cost") + addField("効果", richValues.description, "description") + addField("ステータス", richValues.stats, "stats") + effectMarkup + '</div></div>';
+    const rubyForCard = cardRubyDataForBattle[id] || {};
+    target.querySelectorAll("[data-ruby-key]").forEach((element) => {
+      const key = element.dataset.rubyKey;
+      renderBattleDetailText(element, richValues[key], rubyForCard[key] || getRubyEntriesForText(richValues[key]), ["groups", "growthCondition", "condition", "description"].includes(key) || (key.startsWith("effects.") && (key.endsWith(".condition") || key.endsWith(".description"))), "search-card");
+    });
+    fitRubyReadings(target);
+  }
+
+  const cardRubyDataForBattle = {
+    "card9377fbe6": { name: [{ text: "神の塔", reading: "テオンピルゴス" }] },
+    "cardf4c6ded1": { name: [{ text: "門", reading: "ゲート" }] },
+    "carde11af9f": { name: [{ text: "紅蓮拳", reading: "ぐれんけん" }, { text: "零", reading: "ゼロ" }] },
+    "card6fd081c3": { name: [{ text: "紅蓮拳", reading: "ぐれんけん" }, { text: "壱", reading: "イチ" }] }
+  };
+
+  function renderBattleDetailText(target, value, rubyEntries = [], enableSearchLinks = false, sourceView = "original") {
+    const source = String(value ?? "");
+    const entries = rubyEntries.filter((entry) => entry && entry.text && entry.reading).sort((a, b) => b.text.length - a.text.length);
+    const appendSearchButton = (label, term) => {
+      const button = document.createElement("button");
+      button.type = "button";
+      button.className = "detail-search-link";
+      button.textContent = label;
+      button.addEventListener("click", (event) => {
+        event.stopPropagation();
+        battleSearchForTerm(term, sourceView);
+      });
+      target.appendChild(button);
+    };
+    let index = 0;
+    while (index < source.length) {
+      if (enableSearchLinks && ["【", "『", "《"].includes(source[index])) {
+        const open = source[index];
+        const close = open === "【" ? "】" : (open === "『" ? "』" : "》");
+        const end = source.indexOf(close, index + 1);
+        if (end > index + 1) {
+          target.appendChild(document.createTextNode(open));
+          const content = source.slice(index + 1, end);
+          if (open === "【") content.split(/(／|、|,)/).forEach((part) => {
+            if (!part) return;
+            if (/^(／|、|,)$/.test(part)) target.appendChild(document.createTextNode(part));
+            else appendSearchButton(part, part);
+          });
+          else appendSearchButton(content, content);
+          target.appendChild(document.createTextNode(close));
+          index = end + 1;
+          continue;
+        }
+      }
+      const match = entries.find((entry) => source.startsWith(entry.text, index));
+      if (!match) { target.appendChild(document.createTextNode(source[index++])); continue; }
+      const ruby = document.createElement("span");
+      ruby.className = "detail-ruby";
+      const base = document.createElement("span"); base.className = "detail-ruby-base"; base.textContent = match.text;
+      const reading = document.createElement("span"); reading.className = "detail-ruby-reading"; reading.textContent = match.reading;
+      ruby.append(base, reading); target.appendChild(ruby); index += match.text.length;
     }
+  }
+
+  function showBattleSearchCard(id, card) {
+    battleSearchView.hidden = true;
+    battleSearchCardView.hidden = false;
+    renderBattleSearchDetail(battleSearchCardView.querySelector(".battle-search-card-layout") || battleSearchCardView, id, card);
+  }
+
+  battleSearchInput.addEventListener("input", renderBattleSearchResults);
+  cardActionOverlay.querySelector(".battle-search-back").addEventListener("click", () => {
+    battleSearchView.hidden = true;
+    battleSearchCardView.hidden = true;
+    if (battleSearchReturnView === "search-card") battleSearchView.hidden = false;
+    else cardActionOverlay.querySelector(".battle-card-detail-layout").hidden = false;
+  });
+  cardActionOverlay.querySelector(".battle-search-card-back").addEventListener("click", () => {
+    battleSearchCardView.hidden = true;
+    battleSearchView.hidden = false;
+  });
+
+  function renderBattleCardInfo(card, entry = null, id = null) {
+    actionInfo.innerHTML = "";
+    const conditionText = card.growthCondition || card.entryCondition || "";
+    const isGrowthCharacter = card.type !== "skill" && /に重ねる/.test(conditionText);
+    const category = card.type === "skill" ? "SKILL" : (isGrowthCharacter ? "GROW UP CHARACTER" : "CHARACTER");
+    const richValues = {
+      name: card.name || "カード",
+      groups: (card.groups || []).length ? "【" + card.groups.join("／") + "】" : "",
+      health: (entry?.currentHealth ?? card.health) ? "●".repeat(entry?.currentHealth ?? card.health) : "",
+      growthCondition: conditionText,
+      condition: card.condition || "",
+      cost: (card.costText || "").replace(/\b(magic|heaven|nether|imagination)(?=\d|$)/gi, (key) => ({ magic: "魔力", heaven: "天力", nether: "冥力", imagination: "想像力" }[key.toLowerCase()] || key)),
+      description: card.description || "",
+      stats: [card.attack != null ? "攻" + card.attack : "", card.defense != null ? "防" + card.defense : "", card.resources ? Object.entries(card.resources).map(([key,value]) => ({ magic: "魔力", heaven: "天力", nether: "冥力", imagination: "想像力" }[key] || key) + value).join(" ") : ""].filter(Boolean).join("　")
+    };
+    const addField = (label, value, key) => value ? '<div class="detail-field"><strong>' + label + '</strong><span data-ruby-key="' + key + '"></span></div>' : "";
+    const effects = Array.isArray(card.effects) ? card.effects : [];
+    const effectMarkup = effects.map((effect, index) => {
+      const prefix = "effects." + index + ".";
+      richValues[prefix + "name"] = effect.name || "効果";
+      richValues[prefix + "condition"] = effect.condition || "なし";
+      const names = { magic: "魔力", heaven: "天力", nether: "冥力", imagination: "想像力" };
+      const cost = effect.costText || (effect.cost ? Object.entries(effect.cost).map(([key,value]) => (names[key.toLowerCase()] || key) + value).join("／") : "");
+      richValues[prefix + "cost"] = cost.replace(/\b(magic|heaven|nether|imagination)(?=\d|$)/gi, (key) => names[key.toLowerCase()] || key);
+      richValues[prefix + "description"] = effect.description || "";
+      return '<section class="detail-effect"><strong data-ruby-key="' + prefix + 'name"></strong>' + addField("条件", richValues[prefix + "condition"], prefix + "condition") + addField("消費", richValues[prefix + "cost"], prefix + "cost") + addField("効果", richValues[prefix + "description"], prefix + "description") + '</section>';
+    }).join("");
+    actionType.textContent = category;
+    actionName.textContent = "";
+    actionInfo.innerHTML = '<div class="card-detail-text"><h2 class="detail-card-name" data-ruby-key="name"></h2><div class="detail-card-groups" data-ruby-key="groups"></div>' + addField("体力", richValues.health, "health") + addField(isGrowthCharacter ? "成長条件" : "参戦条件", richValues.growthCondition, "growthCondition") + addField("使用条件", richValues.condition, "condition") + addField("消費", richValues.cost, "cost") + addField("効果", richValues.description, "description") + addField("ステータス", richValues.stats, "stats") + effectMarkup + '</div>';
+    const rubyForCard = cardRubyDataForBattle[id] || {};
+    actionInfo.querySelectorAll("[data-ruby-key]").forEach((element) => {
+      const key = element.dataset.rubyKey;
+      renderBattleDetailText(element, richValues[key], rubyForCard[key] || getRubyEntriesForText(richValues[key]), ["groups", "growthCondition", "condition", "description"].includes(key) || (key.startsWith("effects.") && (key.endsWith(".condition") || key.endsWith(".description"))), "original");
+    });
+    fitRubyReadings(actionInfo);
   }
 
   function showOpponentFieldCardDetails(index) {
@@ -4059,7 +4222,7 @@ function showBattleScreen() {
     pendingAction = null;
     actionType.textContent = "OPPONENT FIELD";
     actionName.textContent = card.name || "キャラクター";
-    renderBattleCardInfo(card, entry);
+    renderBattleCardInfo(card, entry, entry.id);
     actionButtons.innerHTML = "";
     actionMessage.textContent = "";
     cardActionOverlay.hidden = false;
@@ -4074,7 +4237,7 @@ function showBattleScreen() {
     pendingAction = null;
     actionType.textContent = "FIELD CHARACTER";
     actionName.textContent = card.name || "キャラクター";
-    renderBattleCardInfo(card, entry);
+    renderBattleCardInfo(card, entry, entry.id);
     actionButtons.innerHTML = "";
     actionMessage.textContent = "";
     if (owner === "player" && phase === "battle" && !entry.attackUsed) {
@@ -4109,7 +4272,7 @@ function showBattleScreen() {
     const hasEffects = Array.isArray(card.effects) && card.effects.length > 0;
     actionType.textContent = isCharacter ? "CHARACTER" : "SKILL";
     actionName.textContent = card.name;
-    renderBattleCardInfo(card);
+    renderBattleCardInfo(card, null, entry.id);
     actionButtons.innerHTML = "";
     actionMessage.textContent = "";
     if (initialMulliganMode) {
