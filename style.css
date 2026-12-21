@@ -1673,10 +1673,11 @@ body {
 /* 手札をデッキ下へ戻すカード選択中の案内 */
 .draw-return-prompt {
   position: absolute;
-  top: 8px;
-  left: 50%;
+  inset: 0;
   z-index: 95;
-  transform: translateX(-50%);
+  display: flex;
+  align-items: center;
+  justify-content: center;
   pointer-events: none;
   background: transparent;
 }
@@ -1685,7 +1686,7 @@ body {
   align-items: center;
   justify-content: center;
   gap: 12px;
-  padding: 8px 12px;
+  padding: 12px 16px;
   border: 1px solid #c5a76b;
   border-radius: 6px;
   background: #1b293a;
