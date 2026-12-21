@@ -2390,7 +2390,7 @@ body {
 .player-field .game-card .battle-card-face > .battle-card-illustration,
 .opponent-field .game-card .battle-card-face > .battle-card-illustration {
   position: absolute;
-  top: 12px;
+  top: 16px;
   left: 50%;
   transform: translateX(-50%);
   flex: none;
@@ -2398,14 +2398,14 @@ body {
 }
 .player-field .game-card .battle-card-illustration,
 .opponent-field .game-card .battle-card-illustration {
-  width: 80px;
-  height: 80px;
-  min-width: 80px;
-  min-height: 80px;
-  max-width: 80px;
-  max-height: 80px;
+  width: 72px;
+  height: 72px;
+  min-width: 72px;
+  min-height: 72px;
+  max-width: 72px;
+  max-height: 72px;
   aspect-ratio: 1 / 1;
-  flex: 0 0 80px;
+  flex: 0 0 72px;
 }
 
 /* ベースカードは通常カードを横向きにした比率（7:5） */
