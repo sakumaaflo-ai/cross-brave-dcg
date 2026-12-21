@@ -3090,3 +3090,25 @@ body {
 .battle-search-result .pool-card-info {
   grid-column: 2;
 }
+
+
+/* 手札が8枚を超えた場合は横スクロールにし、盤面幅を変えない */
+.opponent-hand,
+.player-hand {
+  box-sizing: border-box;
+  min-width: 0;
+  max-width: 100%;
+}
+.opponent-hand {
+  position: relative;
+  z-index: 4;
+}
+.opponent-hand.has-overflow,
+.player-hand.has-overflow {
+  justify-content: flex-start;
+  overflow-x: auto;
+  overflow-y: hidden;
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior-x: contain;
+  scrollbar-width: thin;
+}
