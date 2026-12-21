@@ -2243,6 +2243,8 @@ body {
   font-weight: 900;
   line-height: 1;
 }
+/* SKILL表示をレイアウトから外し、技カードのイラスト位置をキャラカードと統一 */
+.battle-card-skill-label { display: none !important; }
 .battle-hand-card .battle-card-face {
   padding: 1px;
   border-width: 2px;
