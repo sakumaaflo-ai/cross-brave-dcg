@@ -3347,6 +3347,166 @@ function showBattleScreen() {
   playerBase.querySelector(".base-durability").textContent =
     "●".repeat(playerCard.durability);
 
+  // 対戦用の手札・フィールド（まずはカード移動の基本操作を実装）
+  const playerHandArea = game.querySelector(".player-hand");
+  const playerFieldArea = game.querySelector(".player-field");
+  const battleDeck = shuffleDeck([...(savedDeck?.cardIds || [])]);
+  const handCards = battleDeck.splice(0, 5).map((id, index) => ({ id, instance: index }));
+  const fieldCards = [null, null, null, null, null];
+  let selectedHandIndex = null;
+  let pendingAction = null;
+
+  const cardActionOverlay = document.createElement("div");
+  cardActionOverlay.className = "battle-card-action-overlay";
+  cardActionOverlay.hidden = true;
+  cardActionOverlay.innerHTML = '<div class="battle-card-action-panel" role="dialog" aria-modal="true"><button type="button" class="battle-card-action-close">閉じる ×</button><div class="battle-card-action-type"></div><h2 class="battle-card-action-name"></h2><div class="battle-card-action-info"></div><div class="battle-card-action-buttons"></div><p class="battle-card-action-message"></p></div>';
+  game.querySelector(".battle-board").appendChild(cardActionOverlay);
+  const actionName = cardActionOverlay.querySelector(".battle-card-action-name");
+  const actionType = cardActionOverlay.querySelector(".battle-card-action-type");
+  const actionInfo = cardActionOverlay.querySelector(".battle-card-action-info");
+  const actionButtons = cardActionOverlay.querySelector(".battle-card-action-buttons");
+  const actionMessage = cardActionOverlay.querySelector(".battle-card-action-message");
+
+  function renderBattleCards() {
+    playerHandArea.innerHTML = "";
+    handCards.forEach((entry, index) => {
+      const card = characterCardData[entry.id] || skillCardData[entry.id];
+      if (!card) return;
+      const button = document.createElement("button");
+      button.type = "button";
+      button.className = "hand-card battle-hand-card";
+      button.draggable = card.type !== "skill";
+      button.dataset.handIndex = String(index);
+      button.textContent = card.name;
+      button.title = card.name;
+      button.addEventListener("click", () => showBattleCardActions(index));
+      button.addEventListener("dragstart", (event) => {
+        if (card.type === "skill") {
+          event.preventDefault();
+          return;
+        }
+        event.dataTransfer.setData("text/plain", String(index));
+        event.dataTransfer.effectAllowed = "move";
+        selectedHandIndex = index;
+        playerFieldArea.classList.add("drop-ready");
+      });
+      button.addEventListener("dragend", () => playerFieldArea.classList.remove("drop-ready"));
+      playerHandArea.appendChild(button);
+    });
+    [...playerFieldArea.querySelectorAll(".card-slot")].forEach((slot, index) => {
+      slot.innerHTML = "";
+      slot.classList.toggle("occupied", !!fieldCards[index]);
+      if (fieldCards[index]) {
+        const card = characterCardData[fieldCards[index].id] || {};
+        const placed = document.createElement("button");
+        placed.type = "button";
+        placed.className = "game-card";
+        placed.textContent = card.name || "カード";
+        slot.appendChild(placed);
+      }
+    });
+  }
+
+  function closeBattleCardActions() {
+    cardActionOverlay.hidden = true;
+    selectedHandIndex = null;
+    pendingAction = null;
+    playerFieldArea.classList.remove("drop-ready", "selecting-slot");
+    playerFieldArea.querySelectorAll(".card-slot").forEach((slot) => slot.classList.remove("slot-target"));
+  }
+
+  function showBattleCardActions(index) {
+    const entry = handCards[index];
+    if (!entry) return;
+    const card = characterCardData[entry.id] || skillCardData[entry.id];
+    if (!card) return;
+    selectedHandIndex = index;
+    const isCharacter = card.type !== "skill";
+    const hasEffects = Array.isArray(card.effects) && card.effects.length > 0;
+    actionType.textContent = isCharacter ? "CHARACTER" : "SKILL";
+    actionName.textContent = card.name;
+    actionInfo.textContent = [
+      (card.groups || []).join("／"),
+      card.health ? "体力 " + "●".repeat(card.health) : "",
+      card.attack != null ? "攻 " + card.attack : "",
+      card.defense != null ? "防 " + card.defense : "",
+      card.condition ? "条件：" + card.condition : "",
+      card.costText ? "消費：" + card.costText : "",
+      card.description || ""
+    ].filter(Boolean).join("　");
+    actionButtons.innerHTML = "";
+    actionMessage.textContent = "";
+    if (isCharacter) {
+      const deploy = document.createElement("button");
+      deploy.type = "button";
+      deploy.textContent = "参戦";
+      deploy.addEventListener("click", () => {
+        pendingAction = "deploy";
+        cardActionOverlay.hidden = true;
+        playerFieldArea.classList.add("selecting-slot");
+        playerFieldArea.querySelectorAll(".card-slot").forEach((slot, slotIndex) => {
+          slot.classList.toggle("slot-target", !fieldCards[slotIndex]);
+        });
+        actionMessage.textContent = "参戦させる枠を選んでね。";
+      });
+      actionButtons.appendChild(deploy);
+    }
+    if (hasEffects) {
+      const effect = document.createElement("button");
+      effect.type = "button";
+      effect.textContent = "効果";
+      effect.addEventListener("click", () => {
+        actionMessage.textContent = "効果を選択しました。効果の対象選択・処理は次の段階で実装するよ。";
+        actionButtons.querySelectorAll("button").forEach((button) => button.disabled = true);
+      });
+      actionButtons.appendChild(effect);
+    }
+    const detail = document.createElement("div");
+    detail.className = "battle-card-full-detail";
+    detail.textContent = [card.condition ? "使用条件：" + card.condition : "", card.costText ? "消費：" + card.costText : "", card.description || "", ...((card.effects || []).map((item) => item.name + "： " + item.description))].filter(Boolean).join("\n");
+    actionInfo.appendChild(detail);
+    cardActionOverlay.hidden = false;
+  }
+
+  function deployHandCard(handIndex, slotIndex) {
+    const entry = handCards[handIndex];
+    if (!entry || fieldCards[slotIndex]) return false;
+    const card = characterCardData[entry.id] || skillCardData[entry.id];
+    if (!card || card.type === "skill") return false;
+    fieldCards[slotIndex] = entry;
+    handCards.splice(handIndex, 1);
+    closeBattleCardActions();
+    renderBattleCards();
+    return true;
+  }
+
+  playerFieldArea.querySelectorAll(".card-slot").forEach((slot, slotIndex) => {
+    slot.addEventListener("click", () => {
+      if (pendingAction === "deploy" && selectedHandIndex !== null) {
+        if (!deployHandCard(selectedHandIndex, slotIndex)) {
+          actionMessage.textContent = "その枠には参戦できないよ。";
+          cardActionOverlay.hidden = false;
+        }
+      }
+    });
+    slot.addEventListener("dragover", (event) => {
+      if (fieldCards[slotIndex] || !playerFieldArea.classList.contains("drop-ready")) return;
+      event.preventDefault();
+      slot.classList.add("slot-target");
+    });
+    slot.addEventListener("dragleave", () => slot.classList.remove("slot-target"));
+    slot.addEventListener("drop", (event) => {
+      event.preventDefault();
+      const index = Number(event.dataTransfer.getData("text/plain"));
+      deployHandCard(index, slotIndex);
+    });
+  });
+  cardActionOverlay.querySelector(".battle-card-action-close").addEventListener("click", closeBattleCardActions);
+  cardActionOverlay.addEventListener("click", (event) => {
+    if (event.target === cardActionOverlay) closeBattleCardActions();
+  });
+  renderBattleCards();
+
   const overlay = game.querySelector(".card-detail-overlay");
   const closeButton = game.querySelector(".card-detail-close");
   const detailTitle = game.querySelector(".base-card-title");
@@ -3410,12 +3570,17 @@ function showBattleScreen() {
     if (base) {
       showBaseDetails(base.dataset.owner);
     } else if (card) {
-      detailTitle.textContent = "カード詳細";
-      detailDurability.textContent = "";
-      effectList.innerHTML = '<p class="base-effect-empty">カード情報未設定</p>';
-      statusMessage.textContent = "";
-      activateButton.hidden = true;
-      overlay.hidden = false;
+      const handCard = card.closest(".battle-hand-card");
+      const fieldCard = card.closest(".game-card");
+      if (handCard) showBattleCardActions(Number(handCard.dataset.handIndex));
+      else if (fieldCard) {
+        statusMessage.textContent = "フィールド上のカード詳細は次の段階で実装するよ。";
+        detailTitle.textContent = fieldCard.textContent;
+        detailDurability.textContent = "";
+        effectList.innerHTML = "";
+        activateButton.hidden = true;
+        overlay.hidden = false;
+      }
     }
   });
 
