@@ -1443,3 +1443,129 @@ body {
 .menu-note {
   text-align: center;
 }
+
+
+/* ターン・フェイズ進行 */
+.turn-indicator {
+  min-width: 118px;
+  min-height: 120px;
+  justify-content: flex-start;
+  gap: 5px;
+}
+.turn-number {
+  padding: 3px 9px;
+  border-radius: 5px;
+  transition: color .2s, text-shadow .2s;
+}
+.turn-indicator[data-turn="player"] .turn-number {
+  color: #65b7ff;
+  text-shadow: 0 0 5px #168cff, 0 0 12px #168cff;
+}
+.turn-indicator[data-turn="opponent"] .turn-number {
+  color: #ff7777;
+  text-shadow: 0 0 5px #ff2020, 0 0 12px #ff2020;
+}
+.turn-phase-list {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+}
+.phase-item {
+  color: #f4f6fa;
+  font-size: 10px;
+  line-height: 14px;
+  white-space: nowrap;
+}
+.phase-item.active {
+  color: #fff;
+  font-weight: bold;
+  text-shadow: 0 0 5px #fff;
+}
+.phase-item.completed {
+  color: #59616c;
+  text-shadow: none;
+}
+.phase-arrow {
+  color: #aeb8c5;
+  font-size: 8px;
+  line-height: 8px;
+}
+.battle-progress {
+  margin-top: 3px;
+  padding: 3px 12px;
+  border: 1px solid #9eb8d5;
+  border-radius: 4px;
+  background: #304b68;
+  color: #fff;
+  font-size: 10px;
+  cursor: pointer;
+}
+.battle-progress:disabled {
+  opacity: .35;
+  cursor: default;
+}
+.battle-confirm-overlay {
+  position: absolute;
+  inset: 0;
+  z-index: 90;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(0,0,0,.65);
+}
+.battle-confirm-panel {
+  min-width: 260px;
+  max-width: 80%;
+  padding: 20px;
+  border: 1px solid #c5a76b;
+  border-radius: 7px;
+  background: #1b293a;
+  color: #fff;
+  text-align: center;
+  box-shadow: 0 8px 30px #0009;
+}
+.battle-confirm-panel p {
+  margin: 0 0 18px;
+  font-size: 14px;
+}
+.battle-confirm-panel div {
+  display: flex;
+  justify-content: center;
+  gap: 12px;
+}
+.battle-confirm-panel button {
+  min-width: 72px;
+  padding: 8px 15px;
+  border: 1px solid #8799ad;
+  border-radius: 4px;
+  background: #354b63;
+  color: white;
+  cursor: pointer;
+}
+.battle-confirm-panel .confirm-yes {
+  border-color: #d6b56d;
+  background: #665638;
+}
+.turn-change-cutin {
+  position: absolute;
+  inset: 0;
+  z-index: 100;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(0,0,0,.78);
+  color: #fff;
+  font-size: clamp(28px, 6vw, 64px);
+  font-weight: 900;
+  letter-spacing: .14em;
+  text-shadow: 0 0 12px #75baff, 0 0 28px #287dff;
+  animation: turnChangeFlash 1.1s ease both;
+  pointer-events: none;
+}
+@keyframes turnChangeFlash {
+  0% { opacity: 0; transform: scale(1.16); }
+  18% { opacity: 1; transform: scale(1); }
+  78% { opacity: 1; }
+  100% { opacity: 0; transform: scale(.96); }
+}
