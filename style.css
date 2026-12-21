@@ -1206,8 +1206,16 @@ body {
 /* カード一覧の詳細・追加操作 */
 .card-pool-item {
   min-height: 54px;
-  grid-template-columns: minmax(0,1fr) 34px 78px;
+  grid-template-columns: 42px minmax(0,1fr) 34px 78px;
   cursor: default;
+}
+.pool-card-art-placeholder {
+  width: 40px;
+  height: 40px;
+  box-sizing: border-box;
+  border: 1px solid #74849a;
+  border-radius: 4px;
+  background: transparent;
 }
 .pool-card-info {
   min-width: 0;
