@@ -2876,10 +2876,10 @@ body {
   gap: 20px;
 }
 #game .card-detail-panel .card-detail-art-placeholder {
-  flex: 0 0 230px;
-  width: 230px;
-  height: 230px;
-  min-height: 230px;
+  flex: 0 0 250px;
+  width: 250px;
+  height: 250px;
+  min-height: 250px;
 }
 #game .card-detail-panel .card-detail-text {
   display: block;
