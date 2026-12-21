@@ -2861,7 +2861,7 @@ function showDeckBuilder(deckId) {
     overlay.remove();
   }
 
-  function renderDetailText(target, value, rubyEntries = [], enableSearchLinks = false) {
+  function renderDetailText(target, value, rubyEntries = [], enableSearchLinks = false, onSearch = null) {
     const source = String(value ?? "");
     const entries = rubyEntries
       .filter((entry) => entry && entry.text && entry.reading)
@@ -2873,6 +2873,10 @@ function showDeckBuilder(deckId) {
       button.textContent = label;
       button.addEventListener("click", (event) => {
         event.stopPropagation();
+        if (typeof onSearch === "function") {
+          onSearch(term);
+          return;
+        }
         const overlay = target.closest(".card-detail-overlay");
         if (overlay) searchForDetailTerm(term, overlay);
       });
@@ -4114,47 +4118,13 @@ function showBattleScreen() {
   };
 
   function renderBattleDetailText(target, value, rubyEntries = [], enableSearchLinks = false, sourceView = "original") {
-    const source = String(value ?? "");
-    const entries = rubyEntries.filter((entry) => entry && entry.text && entry.reading).sort((a, b) => b.text.length - a.text.length);
-    const appendSearchButton = (label, term) => {
-      const button = document.createElement("button");
-      button.type = "button";
-      button.className = "detail-search-link";
-      button.textContent = label;
-      button.addEventListener("click", (event) => {
-        event.stopPropagation();
-        battleSearchForTerm(term, sourceView);
-      });
-      target.appendChild(button);
-    };
-    let index = 0;
-    while (index < source.length) {
-      if (enableSearchLinks && ["【", "『", "《"].includes(source[index])) {
-        const open = source[index];
-        const close = open === "【" ? "】" : (open === "『" ? "』" : "》");
-        const end = source.indexOf(close, index + 1);
-        if (end > index + 1) {
-          target.appendChild(document.createTextNode(open));
-          const content = source.slice(index + 1, end);
-          if (open === "【") content.split(/(／|、|,)/).forEach((part) => {
-            if (!part) return;
-            if (/^(／|、|,)$/.test(part)) target.appendChild(document.createTextNode(part));
-            else appendSearchButton(part, part);
-          });
-          else appendSearchButton(content, content);
-          target.appendChild(document.createTextNode(close));
-          index = end + 1;
-          continue;
-        }
-      }
-      const match = entries.find((entry) => source.startsWith(entry.text, index));
-      if (!match) { target.appendChild(document.createTextNode(source[index++])); continue; }
-      const ruby = document.createElement("span");
-      ruby.className = "detail-ruby";
-      const base = document.createElement("span"); base.className = "detail-ruby-base"; base.textContent = match.text;
-      const reading = document.createElement("span"); reading.className = "detail-ruby-reading"; reading.textContent = match.reading;
-      ruby.append(base, reading); target.appendChild(ruby); index += match.text.length;
-    }
+    renderDetailText(
+      target,
+      value,
+      rubyEntries,
+      enableSearchLinks,
+      (term) => battleSearchForTerm(term, sourceView)
+    );
   }
 
   function showBattleSearchCard(id, card) {
@@ -4211,7 +4181,15 @@ function showBattleScreen() {
     const rubyForCard = cardRubyDataForBattle[id] || {};
     actionInfo.querySelectorAll("[data-ruby-key]").forEach((element) => {
       const key = element.dataset.rubyKey;
-      renderBattleDetailText(element, richValues[key], rubyForCard[key] || getRubyEntriesForText(richValues[key]), ["groups", "growthCondition", "condition", "description"].includes(key) || (key.startsWith("effects.") && (key.endsWith(".condition") || key.endsWith(".description"))), "original");
+      const value = richValues[key];
+      try {
+        renderBattleDetailText(element, value, rubyForCard[key] || getRubyEntriesForText(value), ["groups", "growthCondition", "condition", "description"].includes(key) || (key.startsWith("effects.") && (key.endsWith(".condition") || key.endsWith(".description"))), "original");
+      } catch (error) {
+        element.textContent = String(value ?? "");
+      }
+      if (value && !element.textContent) {
+        element.textContent = String(value);
+      }
     });
     fitRubyReadings(actionInfo);
   }
