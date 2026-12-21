@@ -3441,7 +3441,7 @@ function showBattleScreen() {
   const cardActionOverlay = document.createElement("div");
   cardActionOverlay.className = "battle-card-action-overlay";
   cardActionOverlay.hidden = true;
-  cardActionOverlay.innerHTML = '<div class="battle-card-action-panel" role="dialog" aria-modal="true"><button type="button" class="battle-card-action-close">閉じる ×</button><div class="battle-card-detail-layout"><div class="battle-card-art-placeholder" aria-hidden="true"></div><div class="battle-card-detail-content"><div class="battle-card-action-type"></div><h2 class="battle-card-action-name"></h2><div class="battle-card-action-info"></div><div class="battle-card-action-buttons"></div><p class="battle-card-action-message"></p></div></div><div class="battle-card-search-view" hidden><div class="battle-search-toolbar"><button type="button" class="battle-search-back">戻る</button></div><div class="battle-search-results"></div></div><div class="battle-search-card-view" hidden><button type="button" class="battle-search-card-back">戻る</button><div class="battle-search-card-layout"></div></div></div>';
+  cardActionOverlay.innerHTML = '<div class="battle-card-action-panel" role="dialog" aria-modal="true"><button type="button" class="battle-card-action-close">閉じる ×</button><div class="battle-card-detail-layout"><div class="battle-card-art-placeholder" aria-hidden="true"></div><div class="battle-card-detail-content"><div class="battle-card-action-type"></div><h2 class="battle-card-action-name"></h2><div class="battle-card-action-info"></div><div class="battle-card-action-buttons"></div><p class="battle-card-action-message"></p></div></div><div class="battle-card-search-view" hidden><div class="battle-search-results"></div></div><div class="battle-search-card-view" hidden><div class="battle-search-card-layout"></div></div></div>';
   game.appendChild(cardActionOverlay);
   const actionName = cardActionOverlay.querySelector(".battle-card-action-name");
   const actionType = cardActionOverlay.querySelector(".battle-card-action-type");
@@ -4197,20 +4197,6 @@ function showBattleScreen() {
     battleSearchCardView.hidden = false;
     renderBattleSearchDetail(battleSearchCardView.querySelector(".battle-search-card-layout") || battleSearchCardView, id, card);
   }
-
-  cardActionOverlay.querySelector(".battle-search-back").addEventListener("click", () => {
-    battleSearchView.hidden = true;
-    if (battleSearchReturnView === "search-card") {
-      battleSearchCardView.hidden = false;
-    } else {
-      battleSearchCardView.hidden = true;
-      cardActionOverlay.querySelector(".battle-card-detail-layout").hidden = false;
-    }
-  });
-  cardActionOverlay.querySelector(".battle-search-card-back").addEventListener("click", () => {
-    battleSearchCardView.hidden = true;
-    battleSearchView.hidden = false;
-  });
 
   function renderBattleCardInfo(card, entry = null, id = null) {
     actionInfo.innerHTML = "";
