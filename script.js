@@ -3350,6 +3350,8 @@ function showBattleScreen() {
   // 対戦用の手札・フィールド（まずはカード移動の基本操作を実装）
   const playerHandArea = game.querySelector(".player-hand");
   const playerFieldArea = game.querySelector(".player-field");
+  const opponentFieldArea = game.querySelector(".opponent-field");
+  const opponentRetireArea = game.querySelector(".opponent-retire");
   const playerDeckArea = game.querySelector(".player-deck");
   const opponentHandArea = game.querySelector(".opponent-hand");
   const opponentDeckArea = game.querySelector(".opponent-deck");
@@ -3359,6 +3361,11 @@ function showBattleScreen() {
   let opponentDeckCount = 35;
   let opponentHandCount = 5;
   const fieldCards = [null, null, null, null, null];
+  const opponentFieldCards = [null, null, null, null, null];
+  let opponentRetireCount = 0;
+  let playerRetireCount = 0;
+  const testEnemyId = Object.keys(characterCardData)[0];
+  if (testEnemyId) opponentFieldCards[2] = { id: testEnemyId, currentHealth: characterCardData[testEnemyId].health, testEnemy: true };
   let drawReturnMode = false;
   let initialMulliganMode = false;
   let drawOverlay = null;
@@ -3614,6 +3621,25 @@ function showBattleScreen() {
       button.addEventListener("pointercancel", finishPointerDrag);
       playerHandArea.appendChild(button);
     });
+    [...opponentFieldArea.querySelectorAll(".card-slot")].forEach((slot, index) => {
+      slot.innerHTML = "";
+      slot.classList.toggle("occupied", !!opponentFieldCards[index]);
+      if (opponentFieldCards[index]) {
+        const enemy = opponentFieldCards[index];
+        const card = characterCardData[enemy.id] || {};
+        const placed = document.createElement("button");
+        placed.type = "button";
+        placed.className = "game-card";
+        placed.textContent = (card.name || "テスト敵") + "\\n" + "●".repeat(enemy.currentHealth ?? card.health ?? 0);
+        placed.addEventListener("click", (event) => {
+          event.stopPropagation();
+          if (pendingAction === "attack-target" && selectedFieldIndex !== null) {
+            resolveNormalAttack(index);
+          }
+        });
+        slot.appendChild(placed);
+      }
+    });
     [...playerFieldArea.querySelectorAll(".card-slot")].forEach((slot, index) => {
       slot.innerHTML = "";
       slot.classList.toggle("occupied", !!fieldCards[index]);
@@ -3632,6 +3658,77 @@ function showBattleScreen() {
     });
   }
 
+
+  function updateRetireCounts() {
+    if (opponentRetireArea) opponentRetireArea.textContent = "リタイア " + opponentRetireCount;
+    const playerRetireArea = game.querySelector(".player-retire");
+    if (playerRetireArea) playerRetireArea.textContent = "リタイア " + playerRetireCount;
+  }
+
+  async function useSkillFromHand(handIndex) {
+    if (pendingAction !== "attack-target" || selectedFieldIndex === null) return;
+    const user = fieldCards[selectedFieldIndex];
+    const skillEntry = handCards[handIndex];
+    const skill = skillEntry && skillCardData[skillEntry.id];
+    if (!user || user.attackUsed || !skill) return;
+    const source = playerHandArea.querySelector(`.battle-hand-card[data-hand-index="${handIndex}"]`)?.getBoundingClientRect();
+    const targetSlot = playerFieldArea.querySelectorAll(".card-slot")[selectedFieldIndex];
+    const target = targetSlot?.getBoundingClientRect();
+    user.attackUsed = true;
+    handCards.splice(handIndex, 1);
+    closeBattleCardActions();
+    renderBattleCards();
+    if (source && target) {
+      const overlay = document.createElement("div");
+      overlay.className = "battle-skill-overlay-card";
+      overlay.textContent = skill.name;
+      overlay.style.left = target.left + "px";
+      overlay.style.top = target.top + "px";
+      overlay.style.width = target.width + "px";
+      overlay.style.height = target.height + "px";
+      game.querySelector(".battle-board").appendChild(overlay);
+      await waitForDrawMotion(700);
+      overlay.remove();
+    }
+    playerRetireCount++;
+    updateRetireCounts();
+    renderBattleCards();
+    actionType.textContent = "SKILL RESOLVED";
+    actionName.textContent = skill.name;
+    actionInfo.textContent = skill.description || "技の効果処理";
+    actionButtons.innerHTML = "";
+    actionMessage.textContent = "効果処理完了。技カードはリタイアへ。攻撃権を1つ消費したよ。";
+    cardActionOverlay.hidden = false;
+  }
+
+  function resolveNormalAttack(enemyIndex) {
+    const attacker = fieldCards[selectedFieldIndex];
+    const enemy = opponentFieldCards[enemyIndex];
+    if (!attacker || attacker.attackUsed || !enemy) return;
+    const attackerCard = characterCardData[attacker.id] || {};
+    const defenderCard = characterCardData[enemy.id] || {};
+    const defense = defenderCard.defense || 0;
+    const damage = defense > 0 && attackerCard.attack > defense ? Math.floor(attackerCard.attack / defense) : 0;
+    attacker.attackUsed = true;
+    enemy.currentHealth = Math.max(0, (enemy.currentHealth ?? defenderCard.health ?? 0) - damage);
+    pendingAction = null;
+    selectedFieldIndex = null;
+    playerHandArea.classList.remove("attack-skill-selecting");
+    playerHandArea.querySelectorAll(".battle-hand-card").forEach((button) => button.classList.remove("attack-skill-target"));
+    if (enemy.currentHealth <= 0) {
+      opponentFieldCards[enemyIndex] = null;
+      opponentRetireCount++;
+      updateRetireCounts();
+    }
+    renderBattleCards();
+    actionType.textContent = "ATTACK";
+    actionName.textContent = attackerCard.name || "攻撃";
+    actionInfo.textContent = "攻撃力：" + (attackerCard.attack || 0) + "／敵の防御力：" + defense + "／ダメージ：" + damage;
+    actionButtons.innerHTML = "";
+    actionMessage.textContent = "攻撃権を1つ消費したよ。";
+    cardActionOverlay.hidden = false;
+  }
+
   function closeBattleCardActions() {
     cardActionOverlay.classList.remove("initial-mulligan-detail");
     cardActionOverlay.hidden = true;
@@ -3639,6 +3736,7 @@ function showBattleScreen() {
     selectedFieldIndex = null;
     pendingAction = null;
     playerHandArea.classList.remove("attack-skill-selecting");
+    playerHandArea.querySelectorAll(".battle-hand-card").forEach((button) => button.classList.remove("attack-skill-target"));
     playerFieldArea.classList.remove("drop-ready", "selecting-slot");
     playerFieldArea.querySelectorAll(".card-slot").forEach((slot) => slot.classList.remove("slot-target"));
   }
@@ -3668,7 +3766,11 @@ function showBattleScreen() {
         selectedFieldIndex = index;
         cardActionOverlay.hidden = true;
         playerHandArea.classList.add("attack-skill-selecting");
-        actionButtons.querySelectorAll("button").forEach((button) => button.disabled = true);
+        playerHandArea.querySelectorAll(".battle-hand-card").forEach((button) => {
+          const handEntry = handCards[Number(button.dataset.handIndex)];
+          const handCard = handEntry && skillCardData[handEntry.id];
+          button.classList.toggle("attack-skill-target", !!handCard);
+        });
       });
       actionButtons.appendChild(attack);
     }
@@ -3714,8 +3816,7 @@ function showBattleScreen() {
       use.type = "button";
       use.textContent = "使用";
       use.addEventListener("click", () => {
-        actionMessage.textContent = "この技を使用する選択をしたよ。技の効果処理は次の段階で実装するね。";
-        use.disabled = true;
+        useSkillFromHand(index);
       });
       actionButtons.appendChild(use);
     } else if (isCharacter) {
