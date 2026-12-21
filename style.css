@@ -1927,20 +1927,25 @@ body {
 .battle-skill-overlay-card {
   position: fixed;
   z-index: 30;
-  display: flex;
-  align-items: center;
-  justify-content: center;
   box-sizing: border-box;
-  padding: 5px;
-  border: 2px solid #e5c77f;
+  padding: 0;
+  border: 0;
   border-radius: 5px;
-  background: rgba(35, 53, 75, .96);
-  color: #fff;
-  font-size: 11px;
-  text-align: center;
+  background: transparent;
   pointer-events: none;
-  box-shadow: 0 0 14px rgba(229, 199, 127, .65);
+  box-shadow: none;
   animation: battle-skill-flash .7s ease-in-out;
+}
+.battle-skill-overlay-card > .battle-card-face {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  box-sizing: border-box;
+  padding: 1px;
+  border-width: 1px;
+  border-radius: 4px;
+  gap: 1px;
 }
 @keyframes battle-skill-flash {
   0% { opacity: 0; transform: scale(.7); }
