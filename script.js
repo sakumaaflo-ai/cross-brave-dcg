@@ -2979,7 +2979,7 @@ function showDeckBuilder(deckId) {
       const conditionText = card.growthCondition || card.entryCondition || "";
       const isGrowthCharacter = card.type !== "skill" && /に重ねる/.test(conditionText);
       const typeLabel = category === "skill" ? "SKILL" : (isGrowthCharacter ? "GROW UP CHARACTER" : "CHARACTER");
-      item.innerHTML = `<div class="pool-card-info"><span class="pool-card-type"></span><span class="pool-card-name"></span><span class="pool-card-groups"></span></div><span class="pool-card-count"></span><div class="pool-card-actions"><button type="button" class="pool-detail-button">詳細</button><button type="button" class="pool-add-button">＋</button></div>`;
+      item.innerHTML = `<div class="pool-card-art-placeholder" aria-hidden="true"></div><div class="pool-card-info"><span class="pool-card-type"></span><span class="pool-card-name"></span><span class="pool-card-groups"></span></div><span class="pool-card-count"></span><div class="pool-card-actions"><button type="button" class="pool-detail-button">詳細</button><button type="button" class="pool-add-button">＋</button></div>`;
       item.querySelector(".pool-card-type").textContent = typeLabel;
       item.querySelector(".pool-card-name").textContent = card.name;
       item.querySelector(".pool-card-groups").textContent = (card.groups || []).join("／");
