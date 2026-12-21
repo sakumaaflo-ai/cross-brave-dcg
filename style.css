@@ -1669,3 +1669,41 @@ body {
   font-size: 10px;
   line-height: 1;
 }
+
+/* 手札をデッキ下へ戻すカード選択中の案内 */
+.draw-return-prompt {
+  position: absolute;
+  top: 8px;
+  left: 50%;
+  z-index: 95;
+  transform: translateX(-50%);
+  pointer-events: none;
+  background: transparent;
+}
+.draw-return-prompt-panel {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  padding: 8px 12px;
+  border: 1px solid #c5a76b;
+  border-radius: 6px;
+  background: #1b293a;
+  color: #fff;
+  white-space: nowrap;
+  box-shadow: 0 4px 16px #0009;
+  pointer-events: none;
+}
+.draw-return-prompt-panel p {
+  margin: 0;
+  font-size: 12px;
+}
+.draw-return-prompt-panel button {
+  padding: 6px 10px;
+  border: 1px solid #8799ad;
+  border-radius: 4px;
+  background: #354b63;
+  color: #fff;
+  pointer-events: auto;
+  cursor: pointer;
+}
