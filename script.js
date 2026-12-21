@@ -3363,6 +3363,7 @@ function showBattleScreen() {
   let initialMulliganMode = false;
   let drawOverlay = null;
   let selectedHandIndex = null;
+  let selectedFieldIndex = null;
   let pendingAction = null;
   let normalDeployUsed = false;
   let pointerDrag = null;
@@ -3621,6 +3622,10 @@ function showBattleScreen() {
         placed.type = "button";
         placed.className = "game-card";
         placed.textContent = card.name || "カード";
+        placed.addEventListener("click", (event) => {
+          event.stopPropagation();
+          showFieldCardActions(index);
+        });
         slot.appendChild(placed);
       }
     });
@@ -3634,6 +3639,41 @@ function showBattleScreen() {
     playerFieldArea.classList.remove("drop-ready", "selecting-slot");
     playerFieldArea.querySelectorAll(".card-slot").forEach((slot) => slot.classList.remove("slot-target"));
   }
+  function showFieldCardActions(index) {
+    const entry = fieldCards[index];
+    if (!entry) return;
+    const card = characterCardData[entry.id] || {};
+    selectedFieldIndex = index;
+    selectedHandIndex = null;
+    pendingAction = null;
+    actionType.textContent = "FIELD CHARACTER";
+    actionName.textContent = card.name || "キャラクター";
+    actionInfo.textContent = [
+      "体力 " + "●".repeat(entry.currentHealth ?? card.health ?? 0),
+      card.attack != null ? "攻 " + card.attack : "",
+      card.defense != null ? "防 " + card.defense : "",
+      entry.attackUsed ? "攻撃権：使用済み" : "攻撃権：未使用"
+    ].filter(Boolean).join("　");
+    actionButtons.innerHTML = "";
+    actionMessage.textContent = "";
+    if (owner === "player" && phase === "battle" && !entry.attackUsed) {
+      const attack = document.createElement("button");
+      attack.type = "button";
+      attack.textContent = "攻撃";
+      attack.addEventListener("click", () => {
+        pendingAction = "attack-target";
+        actionButtons.querySelectorAll("button").forEach((button) => button.disabled = true);
+        actionMessage.textContent = "攻撃対象を選択する準備ができたよ。";
+      });
+      actionButtons.appendChild(attack);
+    }
+    const detail = document.createElement("div");
+    detail.className = "battle-card-full-detail";
+    detail.textContent = (card.effects || []).map((item) => item.name + "：" + item.description).join("\\n");
+    actionInfo.appendChild(detail);
+    cardActionOverlay.hidden = false;
+  }
+
 
   function showBattleCardActions(index) {
     const entry = handCards[index];
@@ -3904,6 +3944,7 @@ function showBattleScreen() {
 
   function beginPlayerTurn() {
     owner = "player";
+    fieldCards.forEach((entry) => { if (entry) entry.attackUsed = false; });
     normalDeployUsed = false;
     phase = "draw";
     completed = [];
