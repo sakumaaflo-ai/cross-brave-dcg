@@ -2386,12 +2386,14 @@ body {
   border-radius: 4px;
   gap: 1px;
 }
-/* イラストは通常の縦並びに置き、攻／防など他の表示を隠さない */
-.battle-card-face > .battle-card-illustration {
-  position: static;
-  transform: none;
-  align-self: center;
-  flex: 0 0 auto;
+/* イラストはキャラ・スキル共通の固定位置に配置 */
+.player-field .game-card .battle-card-face > .battle-card-illustration,
+.opponent-field .game-card .battle-card-face > .battle-card-illustration {
+  position: absolute;
+  top: 23px;
+  left: 50%;
+  transform: translateX(-50%);
+  flex: none;
   box-sizing: border-box;
 }
 .player-field .game-card .battle-card-illustration,
@@ -2505,12 +2507,12 @@ body {
   width: max-content;
   max-width: 100%;
   min-height: 8px;
-  padding: 1px 3px;
+  padding: 0;
   gap: 2px;
-  border: 1px solid rgba(245, 250, 255, .9);
-  border-radius: 5px;
-  background: rgba(8, 17, 29, .88);
-  box-shadow: 0 1px 3px rgba(0,0,0,.9), 0 0 2px #fff;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
   transform: translateX(-50%);
   pointer-events: none;
 }
@@ -2524,14 +2526,19 @@ body {
 }
 .player-field .card-slot .health-pip,
 .opponent-field .card-slot .health-pip {
-  width: 6px;
-  height: 6px;
-  flex: 0 0 6px;
-  border: 1px solid #e9f6ff;
-  box-shadow: 0 0 0 1px #07111d, 0 0 3px rgba(53,170,255,.85);
+  width: 7px;
+  height: 7px;
+  flex: 0 0 7px;
+  box-sizing: border-box;
+  border: 1px solid #f4f6f8;
+  border-radius: 50%;
+  background: transparent;
+  box-shadow: none;
 }
 .player-field .card-slot .health-pip.is-lost,
 .opponent-field .card-slot .health-pip.is-lost {
-  border-color: #718091;
-  box-shadow: 0 0 0 1px #07111d;
+  border-color: #f4f6f8;
+  background: transparent;
+  opacity: .45;
+  box-shadow: none;
 }
