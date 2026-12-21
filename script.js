@@ -3662,11 +3662,8 @@ function showBattleScreen() {
         placed.type = "button";
         placed.className = "game-card";
         placed.textContent = card.name || "カード";
-        placed.addEventListener("click", (event) => {
-          event.stopPropagation();
-          showFieldCardActions(index);
-        });
         slot.appendChild(placed);
+        slot.onclick = () => showFieldCardActions(index);
       }
     });
   }
@@ -3696,7 +3693,7 @@ function showBattleScreen() {
       overlay.className = "battle-skill-overlay-card";
       overlay.textContent = skill.name;
       overlay.style.left = target.left + "px";
-      overlay.style.top = target.top + "px";
+      overlay.style.top = (target.top - target.height * 0.55) + "px";
       overlay.style.width = target.width + "px";
       overlay.style.height = target.height + "px";
       game.querySelector(".battle-board").appendChild(overlay);
