@@ -3355,6 +3355,9 @@ function showBattleScreen() {
   const fieldCards = [null, null, null, null, null];
   let selectedHandIndex = null;
   let pendingAction = null;
+  let normalDeployUsed = false;
+  let pointerDrag = null;
+  let suppressNextHandClick = false;
 
   const cardActionOverlay = document.createElement("div");
   cardActionOverlay.className = "battle-card-action-overlay";
@@ -3379,9 +3382,15 @@ function showBattleScreen() {
       button.dataset.handIndex = String(index);
       button.textContent = card.name;
       button.title = card.name;
-      button.addEventListener("click", () => showBattleCardActions(index));
+      button.addEventListener("click", () => {
+        if (suppressNextHandClick) {
+          suppressNextHandClick = false;
+          return;
+        }
+        showBattleCardActions(index);
+      });
       button.addEventListener("dragstart", (event) => {
-        if (card.type === "skill") {
+        if (card.type === "skill" || normalDeployUsed) {
           event.preventDefault();
           return;
         }
@@ -3391,6 +3400,41 @@ function showBattleScreen() {
         playerFieldArea.classList.add("drop-ready");
       });
       button.addEventListener("dragend", () => playerFieldArea.classList.remove("drop-ready"));
+      button.addEventListener("pointerdown", (event) => {
+        if (card.type === "skill" || normalDeployUsed || event.button !== 0) return;
+        pointerDrag = { index, pointerId: event.pointerId, startX: event.clientX, startY: event.clientY, dragging: false };
+      });
+      button.addEventListener("pointermove", (event) => {
+        if (!pointerDrag || pointerDrag.pointerId !== event.pointerId) return;
+        const dx = event.clientX - pointerDrag.startX;
+        const dy = event.clientY - pointerDrag.startY;
+        if (!pointerDrag.dragging && Math.hypot(dx, dy) > 9) {
+          pointerDrag.dragging = true;
+          selectedHandIndex = pointerDrag.index;
+          playerFieldArea.classList.add("drop-ready");
+        }
+        if (pointerDrag.dragging) {
+          event.preventDefault();
+          const target = document.elementFromPoint(event.clientX, event.clientY)?.closest(".player-field .card-slot");
+          playerFieldArea.querySelectorAll(".card-slot").forEach((slot) => slot.classList.toggle("slot-target", slot === target && !slot.classList.contains("occupied")));
+        }
+      });
+      const finishPointerDrag = (event) => {
+        if (!pointerDrag || pointerDrag.pointerId !== event.pointerId) return;
+        const drag = pointerDrag;
+        pointerDrag = null;
+        if (!drag.dragging) return;
+        suppressNextHandClick = true;
+        const target = document.elementFromPoint(event.clientX, event.clientY)?.closest(".player-field .card-slot");
+        const slots = [...playerFieldArea.querySelectorAll(".card-slot")];
+        const targetIndex = slots.indexOf(target);
+        playerFieldArea.classList.remove("drop-ready");
+        slots.forEach((slot) => slot.classList.remove("slot-target"));
+        if (targetIndex >= 0) deployHandCard(drag.index, targetIndex);
+        window.setTimeout(() => { suppressNextHandClick = false; }, 0);
+      };
+      button.addEventListener("pointerup", finishPointerDrag);
+      button.addEventListener("pointercancel", finishPointerDrag);
       playerHandArea.appendChild(button);
     });
     [...playerFieldArea.querySelectorAll(".card-slot")].forEach((slot, index) => {
@@ -3440,7 +3484,12 @@ function showBattleScreen() {
       const deploy = document.createElement("button");
       deploy.type = "button";
       deploy.textContent = "参戦";
+      deploy.disabled = normalDeployUsed;
       deploy.addEventListener("click", () => {
+        if (normalDeployUsed) {
+          actionMessage.textContent = "通常の参戦は1ターンに1回までだよ。";
+          return;
+        }
         pendingAction = "deploy";
         cardActionOverlay.hidden = true;
         playerFieldArea.classList.add("selecting-slot");
@@ -3470,11 +3519,12 @@ function showBattleScreen() {
 
   function deployHandCard(handIndex, slotIndex) {
     const entry = handCards[handIndex];
-    if (!entry || fieldCards[slotIndex]) return false;
+    if (!entry || fieldCards[slotIndex] || normalDeployUsed) return false;
     const card = characterCardData[entry.id] || skillCardData[entry.id];
     if (!card || card.type === "skill") return false;
     fieldCards[slotIndex] = entry;
     handCards.splice(handIndex, 1);
+    normalDeployUsed = true;
     closeBattleCardActions();
     renderBattleCards();
     return true;
@@ -3650,6 +3700,7 @@ function showBattleScreen() {
 
   function beginPlayerTurn() {
     owner = "player";
+    normalDeployUsed = false;
     phase = "draw";
     completed = [];
     renderTurn();
