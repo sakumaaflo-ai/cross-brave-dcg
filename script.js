@@ -4183,7 +4183,7 @@ function showBattleScreen() {
       const key = element.dataset.rubyKey;
       const value = richValues[key];
       try {
-        renderBattleDetailText(element, value, rubyForCard[key] || getRubyEntriesForText(value), ["groups", "growthCondition", "condition", "description"].includes(key) || (key.startsWith("effects.") && (key.endsWith(".condition") || key.endsWith(".description"))), "original");
+        renderBattleDetailText(element, value, rubyForCard[key] || getRubyEntriesForText(value), true, "original");
       } catch (error) {
         element.textContent = String(value ?? "");
       }
