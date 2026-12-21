@@ -2530,14 +2530,14 @@ body {
   height: 7px;
   flex: 0 0 7px;
   box-sizing: border-box;
-  border: 1px solid #f4f6f8;
+  border: 1px solid #35aaff;
   border-radius: 50%;
   background: transparent;
   box-shadow: none;
 }
 .player-field .card-slot .health-pip.is-lost,
 .opponent-field .card-slot .health-pip.is-lost {
-  border-color: #f4f6f8;
+  border-color: #35aaff;
   background: transparent;
   opacity: .45;
   box-shadow: none;
