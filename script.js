@@ -3727,17 +3727,13 @@ function showBattleScreen() {
     playerHandArea.classList.remove("attack-skill-selecting");
     playerHandArea.querySelectorAll(".battle-hand-card").forEach((button) => button.classList.remove("attack-skill-target"));
     await playAttackMotion(attackerIndex, null, attackerCard.name, true);
-    await playDamageFlash(opponentBaseArea);
     opponentBaseDurability = Math.max(0, opponentBaseDurability - 1);
     const durabilityDisplay = opponentBaseArea?.querySelector(".opponent-base-durability");
     if (durabilityDisplay) durabilityDisplay.textContent = "●".repeat(opponentBaseDurability);
+    const baseAttackBanner = opponentFieldArea.querySelector(".base-attack-banner");
+    showDamageNumber(baseAttackBanner, 1);
+    await playDamageFlash(baseAttackBanner);
     renderBattleCards();
-    actionType.textContent = "BASE ATTACK";
-    actionName.textContent = attackerCard.name || "攻撃";
-    actionInfo.textContent = "敵フィールドにキャラがいないため、相手ベースへ直接攻撃！";
-    actionButtons.innerHTML = "";
-    actionMessage.textContent = "ベース耐久を1減らしたよ。残り耐久：" + opponentBaseDurability + (opponentBaseDurability === 0 ? "／勝利！" : "") + "　攻撃権を1つ消費したよ。";
-    cardActionOverlay.hidden = false;
   }
 
   async function playAttackMotion(attackerIndex, targetElement, cardName, straightForward = false) {
@@ -3773,12 +3769,24 @@ function showBattleScreen() {
     card.remove();
   }
 
+  function showDamageNumber(targetElement, damage) {
+    if (!targetElement || damage <= 0) return;
+    const rect = targetElement.getBoundingClientRect();
+    const number = document.createElement("div");
+    number.className = "damage-number-popup";
+    number.textContent = "-" + damage;
+    number.style.left = (rect.left + rect.width / 2) + "px";
+    number.style.top = (rect.top + rect.height * 0.28) + "px";
+    document.body.appendChild(number);
+    window.setTimeout(() => number.remove(), 950);
+  }
+
   async function playDamageFlash(element) {
     if (!element) return;
     element.classList.remove("damage-flash");
     void element.offsetWidth;
     element.classList.add("damage-flash");
-    await waitForDrawMotion(520);
+    await waitForDrawMotion(1040);
     element.classList.remove("damage-flash");
   }
 
@@ -3797,20 +3805,16 @@ function showBattleScreen() {
     playerHandArea.classList.remove("attack-skill-selecting");
     playerHandArea.querySelectorAll(".battle-hand-card").forEach((button) => button.classList.remove("attack-skill-target"));
     await playAttackMotion(attackerIndex, opponentFieldArea.querySelectorAll(".card-slot")[enemyIndex]?.querySelector(".game-card"), attackerCard.name);
+    const damagedSlot = opponentFieldArea.querySelectorAll(".card-slot")[enemyIndex];
     enemy.currentHealth = Math.max(0, (enemy.currentHealth ?? defenderCard.health ?? 0) - damage);
-    await playDamageFlash(opponentFieldArea.querySelectorAll(".card-slot")[enemyIndex]);
+    if (damage > 0) showDamageNumber(damagedSlot, damage);
+    await playDamageFlash(damagedSlot);
     if (enemy.currentHealth <= 0) {
       opponentFieldCards[enemyIndex] = null;
       opponentRetireCount++;
       updateRetireCounts();
     }
     renderBattleCards();
-    actionType.textContent = "ATTACK";
-    actionName.textContent = attackerCard.name || "攻撃";
-    actionInfo.textContent = "攻撃力：" + (attackerCard.attack || 0) + "／敵の防御力：" + defense + "／ダメージ：" + damage;
-    actionButtons.innerHTML = "";
-    actionMessage.textContent = "攻撃権を1つ消費したよ。";
-    cardActionOverlay.hidden = false;
   }
 
   opponentFieldArea.addEventListener("click", (event) => {
