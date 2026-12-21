@@ -1918,10 +1918,11 @@ body {
 
 /* バトル中の技カード選択・重ね表示 */
 .player-hand.attack-skill-selecting .battle-hand-card.attack-skill-target {
-  outline: 3px solid #35aaff;
-  outline-offset: 2px;
-  filter: brightness(1.25);
-  box-shadow: 0 0 12px rgba(35, 160, 255, .9);
+  outline: none;
+  filter: brightness(1.2);
+  box-shadow: 0 0 6px 2px rgba(53, 170, 255, .95),
+              0 0 14px 5px rgba(53, 170, 255, .72),
+              0 0 24px 8px rgba(53, 170, 255, .42);
 }
 .battle-skill-overlay-card {
   position: fixed;
@@ -3196,14 +3197,16 @@ body {
 }
 
 
-/* 攻撃フェイズ：TURN表示のような淡い発光 */
+/* 攻撃フェイズ：フィールドと手札を同じ強さの柔らかな発光に統一 */
 .player-field .card-slot.attack-available {
   outline: none;
-  box-shadow: 0 0 4px 1px rgba(53, 170, 255, .65),
-              0 0 8px 2px rgba(53, 170, 255, .4);
+  box-shadow: 0 0 6px 2px rgba(53, 170, 255, .95),
+              0 0 14px 5px rgba(53, 170, 255, .72),
+              0 0 24px 8px rgba(53, 170, 255, .42);
 }
 .opponent-field .card-slot.attack-target {
   outline: none;
-  box-shadow: 0 0 4px 1px rgba(255, 59, 59, .65),
-              0 0 8px 2px rgba(255, 59, 59, .4);
+  box-shadow: 0 0 6px 2px rgba(255, 59, 59, .95),
+              0 0 14px 5px rgba(255, 59, 59, .72),
+              0 0 24px 8px rgba(255, 59, 59, .42);
 }
