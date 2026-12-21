@@ -4223,6 +4223,7 @@ function showBattleScreen() {
   }
 
   function showOpponentFieldCardDetails(index) {
+    cardActionOverlay.hidden = false;
     resetBattleDetailViews();
     const entry = opponentFieldCards[index];
     if (!entry) return;
@@ -4239,6 +4240,7 @@ function showBattleScreen() {
   }
 
   function showFieldCardActions(index) {
+    cardActionOverlay.hidden = false;
     resetBattleDetailViews();
     const entry = fieldCards[index];
     if (!entry) return;
@@ -4274,6 +4276,7 @@ function showBattleScreen() {
 
 
   function showBattleCardActions(index) {
+    cardActionOverlay.hidden = false;
     resetBattleDetailViews();
     const entry = handCards[index];
     if (!entry) return;
