@@ -1708,3 +1708,17 @@ body {
   pointer-events: auto;
   cursor: pointer;
 }
+
+/* 対戦中の操作ボタンをタッチしやすい大きさに統一 */
+.battle-confirm-panel button { min-width: 92px; min-height: 44px; padding: 10px 20px; font-size: 15px; }
+.battle-card-action-buttons button { min-width: 120px; min-height: 44px; padding: 11px 20px; font-size: 15px; }
+.battle-card-action-close { min-height: 40px; padding: 8px 14px; font-size: 14px; }
+.battle-progress { min-height: 40px; padding: 7px 16px; font-size: 13px; }
+.draw-return-prompt-panel button { min-height: 40px; padding: 8px 14px; font-size: 14px; }
+.base-effect-option { min-height: 48px; padding: 12px 14px; }
+.base-activate { min-height: 44px; padding: 9px 18px; font-size: 14px; }
+.card-detail-close { min-height: 40px; padding: 8px 14px; font-size: 14px; }
+
+/* サイドのベースカードを中央フィールドに隠さずクリック可能にする */
+.side-panel { z-index: 4; pointer-events: none; }
+.side-panel .base-zone { position: relative; z-index: 1; pointer-events: auto; }
