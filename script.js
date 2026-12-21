@@ -3496,9 +3496,15 @@ function showBattleScreen() {
       showGameStart();
     };
     mulliganOverlay.querySelector(".confirm-yes").addEventListener("click", async () => {
-      const returnedIds = handCards.map((entry) => entry.id);
-      handCards.splice(0, handCards.length);
-      battleDeck.push(...returnedIds);
+      mulliganOverlay.remove();
+      while (handCards.length) {
+        const sourceRect = playerHandArea.querySelector('.battle-hand-card[data-hand-index="0"]')?.getBoundingClientRect();
+        const returned = handCards.shift();
+        battleDeck.push(returned.id);
+        renderBattleCards();
+        renderDeckCounts();
+        await animateCardTransfer(sourceRect, playerDeckArea.getBoundingClientRect(), "CARD", { faceDown: true });
+      }
       shuffleDeck(battleDeck);
       renderDeckCounts();
       await animateDeckShuffle();
