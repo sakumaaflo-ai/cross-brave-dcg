@@ -2470,20 +2470,7 @@ body {
   font-size: 4.8px;
 }
 
-/* イラストはキャラ・スキル共通で正方形の同じサイズに固定 */
-.battle-card-face .battle-card-illustration {
-  width: min(100%, 56px) !important;
-  height: auto !important;
-  aspect-ratio: 1 / 1;
-  flex: 0 0 auto !important;
-  max-width: 56px;
-  min-height: 0;
-}
-.battle-hand-card .battle-card-face .battle-card-illustration {
-  width: min(100%, 31px) !important;
-  max-width: 31px;
-}
-
+/* イラストはカード面の空き領域いっぱいに表示（キャラ・スキル共通） */
 /* 体力はカード枠の外側に独立表示 */
 .player-field .card-slot,
 .opponent-field .card-slot {
