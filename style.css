@@ -1642,6 +1642,13 @@ body {
   background: rgba(0, 0, 0, .82);
 }
 .battle-card-action-overlay[hidden] { display: none; }
+.battle-card-action-overlay.initial-mulligan-detail {
+  background: transparent;
+  pointer-events: none;
+}
+.battle-card-action-overlay.initial-mulligan-detail .battle-card-action-panel {
+  pointer-events: auto;
+}
 .battle-card-action-panel {
   width: min(420px, 94%);
   max-height: 90%;
