@@ -3440,7 +3440,7 @@ function showBattleScreen() {
   cardActionOverlay.className = "battle-card-action-overlay";
   cardActionOverlay.hidden = true;
   cardActionOverlay.innerHTML = '<div class="battle-card-action-panel" role="dialog" aria-modal="true"><button type="button" class="battle-card-action-close">閉じる ×</button><div class="battle-card-detail-layout"><div class="battle-card-art-placeholder" aria-hidden="true"></div><div class="battle-card-detail-content"><div class="battle-card-action-type"></div><h2 class="battle-card-action-name"></h2><div class="battle-card-action-info"></div><div class="battle-card-action-buttons"></div><p class="battle-card-action-message"></p></div></div><div class="battle-card-search-view" hidden><div class="battle-search-toolbar"><button type="button" class="battle-search-back">戻る</button><input class="battle-search-input" type="search" placeholder="カード名・分類・効果で検索"></div><div class="battle-search-results"></div></div><div class="battle-search-card-view" hidden><button type="button" class="battle-search-card-back">検索結果へ戻る</button><div class="battle-search-card-layout"></div></div></div>';
-  game.querySelector(".battle-board").appendChild(cardActionOverlay);
+  game.appendChild(cardActionOverlay);
   const actionName = cardActionOverlay.querySelector(".battle-card-action-name");
   const actionType = cardActionOverlay.querySelector(".battle-card-action-type");
   const actionInfo = cardActionOverlay.querySelector(".battle-card-action-info");
