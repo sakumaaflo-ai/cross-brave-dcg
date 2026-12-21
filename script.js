@@ -3650,14 +3650,19 @@ function showBattleScreen() {
       button.addEventListener("pointerdown", (event) => {
         if (card.type === "skill" || normalDeployUsed || drawReturnMode || event.button !== 0) return;
         pointerDrag = { index, pointerId: event.pointerId, startX: event.clientX, startY: event.clientY, dragging: false };
-        button.setPointerCapture(event.pointerId);
       });
       button.addEventListener("pointermove", (event) => {
         if (!pointerDrag || pointerDrag.pointerId !== event.pointerId) return;
         const dx = event.clientX - pointerDrag.startX;
         const dy = event.clientY - pointerDrag.startY;
         if (!pointerDrag.dragging && Math.hypot(dx, dy) > 9) {
+          // 横方向は手札スクロールに任せ、縦方向だけカード移動として扱う
+          if (Math.abs(dx) > Math.abs(dy)) {
+            pointerDrag = null;
+            return;
+          }
           pointerDrag.dragging = true;
+          button.setPointerCapture(event.pointerId);
           selectedHandIndex = pointerDrag.index;
           playerFieldArea.classList.add("drop-ready");
         }
