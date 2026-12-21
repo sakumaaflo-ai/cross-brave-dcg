@@ -1955,3 +1955,9 @@ body {
 .opponent-field.base-attack-ready .card-slot {
   visibility: hidden;
 }
+
+
+/* フィールド上部を覆うターン情報帯がカード操作を遮らないようにする */
+.battle-status { pointer-events: none !important; }
+.battle-status .turn-indicator,
+.battle-status .battle-progress { pointer-events: auto !important; }
