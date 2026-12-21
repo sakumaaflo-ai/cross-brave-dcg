@@ -2124,7 +2124,7 @@ body {
 }
 .resource-separator {
   padding: 0 1px;
-  color: #c5d0dc;
+  color: inherit;
 }
 .battle-hand-card {
   display: flex;
