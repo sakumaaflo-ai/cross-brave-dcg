@@ -3485,6 +3485,18 @@ function showBattleScreen() {
     }, 1100);
   }
 
+  function beginPlayerTurn() {
+    owner = "player";
+    phase = "draw";
+    completed = [];
+    renderTurn();
+    window.setTimeout(() => {
+      completed = ["draw"];
+      phase = "main";
+      renderTurn();
+    }, 650);
+  }
+
   function beginCpuTurn() {
     owner = "opponent";
     phase = "draw";
@@ -3500,6 +3512,7 @@ function showBattleScreen() {
         renderTurn();
         window.setTimeout(() => {
           showTurnChange("player", turn + 1);
+        window.setTimeout(beginPlayerTurn, 1150);
         }, 650);
       }, 650);
     }, 650);
@@ -3517,7 +3530,7 @@ function showBattleScreen() {
       askProgress("ターンを終了しますか？", () => {
         completed = ["draw", "main", "battle"];
         renderTurn();
-        showTurnChange("opponent", turn);
+        showTurnChange("opponent", turn + 1);
         window.setTimeout(beginCpuTurn, 1150);
       });
     }
