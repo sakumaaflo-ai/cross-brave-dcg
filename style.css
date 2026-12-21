@@ -3124,6 +3124,10 @@ body {
   width: min(572px, 100%);
   touch-action: pan-x;
 }
+/* カード側の touch-action:none が親の横スクロールを妨げないよう上書き */
+.player-hand.has-overflow .battle-hand-card {
+  touch-action: pan-x;
+}
 .opponent-hand.has-overflow {
   width: min(572px, 100%);
 }
