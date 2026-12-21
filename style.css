@@ -1767,3 +1767,66 @@ body {
 /* サイドのベースカードを中央フィールドに隠さずクリック可能にする */
 .side-panel { z-index: 4; pointer-events: none; }
 .side-panel .base-zone { position: relative; z-index: 1; pointer-events: auto; }
+
+
+/* カード移動・参戦・シャッフル演出 */
+.battle-moving-card {
+  position: fixed;
+  z-index: 220;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  padding: 4px;
+  border: 2px solid #d9bd78;
+  border-radius: 5px;
+  background: linear-gradient(145deg, #36516f, #142236);
+  color: #fff;
+  font-size: 10px;
+  font-weight: 800;
+  line-height: 1.2;
+  text-align: center;
+  overflow-wrap: anywhere;
+  box-shadow: 0 7px 20px #0009;
+  pointer-events: none;
+  transform: translate(0, 0) scale(1);
+  transition: transform .26s cubic-bezier(.2,.75,.25,1), opacity .26s ease;
+}
+.battle-moving-card-active {
+  transform: translate(var(--move-x), var(--move-y)) scale(.72);
+  opacity: .15;
+}
+.battle-moving-card-face {
+  transition: transform .16s ease;
+  backface-visibility: hidden;
+}
+.battle-moving-card-face-down .battle-moving-card-face {
+  transform: rotateY(180deg);
+  opacity: .12;
+}
+.battle-moving-card-face-down {
+  background: repeating-linear-gradient(45deg, #253d5b, #253d5b 5px, #17283e 5px, #17283e 10px);
+}
+.battle-moving-card-slam { transition: none; }
+.battle-moving-card-slam.battle-moving-card-active {
+  animation: battle-card-slam .42s cubic-bezier(.16,.8,.25,1) both;
+  opacity: 1;
+}
+@keyframes battle-card-slam {
+  0% { transform: translate(0,0) scale(.72) rotate(-8deg); }
+  62% { transform: translate(var(--move-x),var(--move-y)) scale(1.18) rotate(3deg); }
+  78% { transform: translate(var(--move-x),var(--move-y)) scale(.94) rotate(-1deg); }
+  100% { transform: translate(var(--move-x),var(--move-y)) scale(1) rotate(0); }
+}
+.player-deck.deck-shuffling {
+  animation: deck-shuffle-motion .52s ease-in-out;
+  transform-origin: center;
+}
+@keyframes deck-shuffle-motion {
+  0%,100% { transform: translateX(0) rotate(0) scale(1); filter: brightness(1); }
+  15% { transform: translateX(-5px) rotate(-4deg) scale(1.04); filter: brightness(1.35); }
+  30% { transform: translateX(5px) rotate(4deg) scale(.98); }
+  45% { transform: translateX(-4px) rotate(-3deg) scale(1.03); }
+  60% { transform: translateX(4px) rotate(3deg) scale(.99); }
+  78% { transform: translateX(-2px) rotate(-1deg) scale(1.01); }
+}
