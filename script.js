@@ -4581,7 +4581,7 @@ function showBattleScreen() {
     if (cutin) cutin.remove();
     cutin = document.createElement("div");
     cutin.className = "turn-change-cutin";
-    cutin.textContent = "GAME START";
+    cutin.innerHTML = "<span>GAME START</span>";
     game.querySelector(".battle-board").appendChild(cutin);
     window.setTimeout(() => {
       if (cutin) cutin.remove();
@@ -4593,7 +4593,7 @@ function showBattleScreen() {
     if (cutin) cutin.remove();
     cutin = document.createElement("div");
     cutin.className = "turn-change-cutin";
-    cutin.textContent = "TURN CHANGE";
+    cutin.innerHTML = "<span>TURN CHANGE</span>";
     game.querySelector(".battle-board").appendChild(cutin);
     window.setTimeout(() => {
       if (cutin) cutin.remove();
