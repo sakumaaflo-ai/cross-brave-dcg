@@ -1818,15 +1818,46 @@ body {
   78% { transform: translate(var(--move-x),var(--move-y)) scale(.94) rotate(-1deg); }
   100% { transform: translate(var(--move-x),var(--move-y)) scale(1) rotate(0); }
 }
-.player-deck.deck-shuffling {
-  animation: deck-shuffle-motion .52s ease-in-out;
-  transform-origin: center;
+.player-deck {
+  position: relative;
+  isolation: isolate;
 }
-@keyframes deck-shuffle-motion {
-  0%,100% { transform: translateX(0) rotate(0) scale(1); filter: brightness(1); }
-  15% { transform: translateX(-5px) rotate(-4deg) scale(1.04); filter: brightness(1.35); }
-  30% { transform: translateX(5px) rotate(4deg) scale(.98); }
-  45% { transform: translateX(-4px) rotate(-3deg) scale(1.03); }
-  60% { transform: translateX(4px) rotate(3deg) scale(.99); }
-  78% { transform: translateX(-2px) rotate(-1deg) scale(1.01); }
+.player-deck.deck-shuffling {
+  animation: none;
+}
+.player-deck.deck-shuffling::before,
+.player-deck.deck-shuffling::after {
+  content: "";
+  position: absolute;
+  left: 2px;
+  width: calc(100% - 4px);
+  height: 43%;
+  border: 2px solid #9aabc0;
+  border-radius: 3px;
+  background: repeating-linear-gradient(45deg, #263e61, #263e61 5px, #192c49 5px, #192c49 10px);
+  box-shadow: 0 2px 4px #0009;
+  pointer-events: none;
+  z-index: 2;
+}
+.player-deck.deck-shuffling::before {
+  top: 2px;
+  transform-origin: center bottom;
+  animation: deck-shuffle-upper 1.05s ease-in-out;
+}
+.player-deck.deck-shuffling::after {
+  bottom: 2px;
+  transform-origin: center top;
+  animation: deck-shuffle-lower 1.05s ease-in-out;
+}
+@keyframes deck-shuffle-upper {
+  0%, 100% { transform: translateY(0); opacity: 0; }
+  8%, 25%, 42%, 59%, 76%, 93% { opacity: 1; }
+  14%, 48%, 82% { transform: translate(-5px, -5px); }
+  20%, 54%, 88% { transform: translate(0, 0); }
+}
+@keyframes deck-shuffle-lower {
+  0%, 100% { transform: translateY(0); opacity: 0; }
+  8%, 25%, 42%, 59%, 76%, 93% { opacity: 1; }
+  14%, 48%, 82% { transform: translate(5px, 5px); }
+  20%, 54%, 88% { transform: translate(0, -38px); }
 }
