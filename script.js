@@ -3360,6 +3360,7 @@ function showBattleScreen() {
   let opponentHandCount = 5;
   const fieldCards = [null, null, null, null, null];
   let drawReturnMode = false;
+  let initialMulliganMode = false;
   let drawOverlay = null;
   let selectedHandIndex = null;
   let pendingAction = null;
@@ -3419,10 +3420,14 @@ function showBattleScreen() {
   }
 
   function showInitialMulligan() {
+    initialMulliganMode = true;
     const mulliganOverlay = document.createElement("div");
-    mulliganOverlay.className = "battle-confirm-overlay";
+    mulliganOverlay.className = "battle-confirm-overlay initial-mulligan-overlay";
     mulliganOverlay.innerHTML = '<div class="battle-confirm-panel"><p>開始時の手札5枚を引き直しますか？</p><div><button type="button" class="confirm-yes">引き直す</button><button type="button" class="confirm-no">そのまま始める</button></div></div>';
-    const finish = () => mulliganOverlay.remove();
+    const finish = () => {
+      initialMulliganMode = false;
+      mulliganOverlay.remove();
+    };
     mulliganOverlay.querySelector(".confirm-yes").addEventListener("click", () => {
       const returnedIds = handCards.map((entry) => entry.id);
       handCards.splice(0, handCards.length);
@@ -3575,7 +3580,9 @@ function showBattleScreen() {
     ].filter(Boolean).join("　");
     actionButtons.innerHTML = "";
     actionMessage.textContent = "";
-    if (drawReturnMode) {
+    if (initialMulliganMode) {
+      // 引き直し確認中はカード詳細の閲覧のみ可能にする。
+    } else if (drawReturnMode) {
       const returnButton = document.createElement("button");
       returnButton.type = "button";
       returnButton.textContent = "デッキに戻す";
@@ -3783,6 +3790,19 @@ function showBattleScreen() {
     game.querySelector(".battle-board").appendChild(confirmOverlay);
   }
 
+  function showGameStart() {
+    if (cutin) cutin.remove();
+    cutin = document.createElement("div");
+    cutin.className = "turn-change-cutin";
+    cutin.textContent = "GAME START";
+    game.querySelector(".battle-board").appendChild(cutin);
+    window.setTimeout(() => {
+      if (cutin) cutin.remove();
+      cutin = null;
+      showInitialMulligan();
+    }, 1100);
+  }
+
   function showTurnChange(nextOwner, nextTurn) {
     if (cutin) cutin.remove();
     cutin = document.createElement("div");
@@ -3861,7 +3881,7 @@ function showBattleScreen() {
   });
 
   renderTurn();
-  showInitialMulligan();
+  showGameStart();
 
 
   overlay.addEventListener("click", (event) => {
