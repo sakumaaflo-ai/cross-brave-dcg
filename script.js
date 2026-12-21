@@ -3297,7 +3297,7 @@ function showBattleScreen() {
           <div class="turn-indicator" data-turn="player">
             <span class="turn-arrow turn-opponent">△</span>
             <div class="turn-number">TURN 1</div>
-            <div class="turn-phase">メインフェイズ</div>
+            <div class="turn-phase-list"><div class="phase-item" data-phase="draw">ドローフェイズ</div><span class="phase-arrow">▼</span><div class="phase-item active" data-phase="main">メインフェイズ</div><span class="phase-arrow">▼</span><div class="phase-item" data-phase="battle">バトルフェイズ</div><button type="button" class="battle-progress">進行</button></div>
             <span class="turn-arrow turn-player">▼</span>
           </div>
           <div class="battle-timer">
@@ -3424,6 +3424,107 @@ function showBattleScreen() {
   closeButton.addEventListener("click", () => {
     overlay.hidden = true;
   });
+  const turnIndicator = game.querySelector(".turn-indicator");
+  const turnNumber = game.querySelector(".turn-number");
+  const phaseItems = [...game.querySelectorAll(".phase-item")];
+  const progressButton = game.querySelector(".battle-progress");
+  let turn = 1;
+  let owner = "player";
+  let phase = "main";
+  let completed = [];
+  let confirmOverlay = null;
+  let cutin = null;
+
+  function renderTurn() {
+    turnIndicator.dataset.turn = owner;
+    turnNumber.textContent = "TURN " + turn;
+    phaseItems.forEach((item) => {
+      const key = item.dataset.phase;
+      item.classList.toggle("active", key === phase);
+      item.classList.toggle("completed", completed.includes(key));
+    });
+    progressButton.disabled = owner !== "player";
+  }
+
+  function closeConfirm() {
+    if (confirmOverlay) confirmOverlay.remove();
+    confirmOverlay = null;
+  }
+
+  function askProgress(message, action) {
+    closeConfirm();
+    confirmOverlay = document.createElement("div");
+    confirmOverlay.className = "battle-confirm-overlay";
+    confirmOverlay.innerHTML = '<div class="battle-confirm-panel"><p></p><div><button type="button" class="confirm-yes">はい</button><button type="button" class="confirm-no">いいえ</button></div></div>';
+    confirmOverlay.querySelector("p").textContent = message;
+    confirmOverlay.querySelector(".confirm-yes").addEventListener("click", () => {
+      closeConfirm();
+      action();
+    });
+    confirmOverlay.querySelector(".confirm-no").addEventListener("click", closeConfirm);
+    confirmOverlay.addEventListener("click", (event) => {
+      if (event.target === confirmOverlay) closeConfirm();
+    });
+    game.querySelector(".battle-board").appendChild(confirmOverlay);
+  }
+
+  function showTurnChange(nextOwner, nextTurn) {
+    if (cutin) cutin.remove();
+    cutin = document.createElement("div");
+    cutin.className = "turn-change-cutin";
+    cutin.textContent = "TURN CHANGE";
+    game.querySelector(".battle-board").appendChild(cutin);
+    window.setTimeout(() => {
+      if (cutin) cutin.remove();
+      cutin = null;
+      owner = nextOwner;
+      turn = nextTurn;
+      completed = [];
+      phase = "main";
+      renderTurn();
+    }, 1100);
+  }
+
+  function beginCpuTurn() {
+    owner = "opponent";
+    phase = "draw";
+    completed = [];
+    renderTurn();
+    window.setTimeout(() => {
+      completed = ["draw"];
+      phase = "main";
+      renderTurn();
+      window.setTimeout(() => {
+        completed = ["draw", "main"];
+        phase = "battle";
+        renderTurn();
+        window.setTimeout(() => {
+          showTurnChange("player", turn + 1);
+        }, 650);
+      }, 650);
+    }, 650);
+  }
+
+  progressButton.addEventListener("click", () => {
+    if (owner !== "player") return;
+    if (phase === "main") {
+      askProgress("メインフェイズを終わりバトルフェイズに移行しますか？", () => {
+        completed = ["draw", "main"];
+        phase = "battle";
+        renderTurn();
+      });
+    } else if (phase === "battle") {
+      askProgress("ターンを終了しますか？", () => {
+        completed = ["draw", "main", "battle"];
+        renderTurn();
+        showTurnChange("opponent", turn);
+        window.setTimeout(beginCpuTurn, 1150);
+      });
+    }
+  });
+
+  renderTurn();
+
 
   overlay.addEventListener("click", (event) => {
     if (event.target === overlay) overlay.hidden = true;
