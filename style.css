@@ -1569,3 +1569,10 @@ body {
   78% { opacity: 1; }
   100% { opacity: 0; transform: scale(.96); }
 }
+
+/* フェイズ操作領域はステータス帯の pointer-events 制限から除外 */
+.turn-indicator { pointer-events: auto; }
+.turn-phase-list { gap: 6px; }
+.phase-item { line-height: 17px; }
+.phase-arrow { line-height: 11px; }
+.battle-progress:disabled { opacity: .22; filter: grayscale(1); border-color: #59616c; background: #27313d; color: #77818e; pointer-events: none; }
