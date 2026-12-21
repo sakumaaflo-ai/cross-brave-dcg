@@ -1983,3 +1983,34 @@ body {
   pointer-events: auto;
   cursor: pointer;
 }
+
+
+/* 攻撃時のカード突進と被ダメージ点滅 */
+.attack-motion-card {
+  position: fixed;
+  z-index: 260;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  padding: 4px;
+  border: 2px solid #f3d47f;
+  border-radius: 5px;
+  background: linear-gradient(145deg, #526b88, #17283e);
+  color: #fff;
+  font-size: 10px;
+  font-weight: 900;
+  line-height: 1.2;
+  text-align: center;
+  overflow-wrap: anywhere;
+  box-shadow: 0 0 14px rgba(255, 220, 130, .8), 0 6px 18px #000b;
+  pointer-events: none;
+  transition: transform .24s cubic-bezier(.2,.8,.25,1);
+}
+.damage-flash {
+  animation: damage-flash-twice .52s steps(2, end) 2;
+}
+@keyframes damage-flash-twice {
+  0%, 100% { filter: brightness(1); opacity: 1; }
+  50% { filter: brightness(2.8); opacity: .2; }
+}
