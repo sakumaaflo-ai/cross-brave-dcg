@@ -3441,7 +3441,7 @@ function showBattleScreen() {
   const cardActionOverlay = document.createElement("div");
   cardActionOverlay.className = "battle-card-action-overlay";
   cardActionOverlay.hidden = true;
-  cardActionOverlay.innerHTML = '<div class="battle-card-action-panel" role="dialog" aria-modal="true"><button type="button" class="battle-card-action-close">閉じる ×</button><div class="battle-card-detail-layout"><div class="battle-card-art-placeholder" aria-hidden="true"></div><div class="battle-card-detail-content"><div class="battle-card-action-type"></div><h2 class="battle-card-action-name"></h2><div class="battle-card-action-info"></div><div class="battle-card-action-buttons"></div><p class="battle-card-action-message"></p></div></div><div class="battle-card-search-view" hidden><div class="battle-search-toolbar"><button type="button" class="battle-search-back">戻る</button><input class="battle-search-input" type="search" placeholder="カード名・分類・効果で検索"></div><div class="battle-search-results"></div></div><div class="battle-search-card-view" hidden><button type="button" class="battle-search-card-back">検索結果へ戻る</button><div class="battle-search-card-layout"></div></div></div>';
+  cardActionOverlay.innerHTML = '<div class="battle-card-action-panel" role="dialog" aria-modal="true"><button type="button" class="battle-card-action-close">閉じる ×</button><div class="battle-card-detail-layout"><div class="battle-card-art-placeholder" aria-hidden="true"></div><div class="battle-card-detail-content"><div class="battle-card-action-type"></div><h2 class="battle-card-action-name"></h2><div class="battle-card-action-info"></div><div class="battle-card-action-buttons"></div><p class="battle-card-action-message"></p></div></div><div class="battle-card-search-view" hidden><div class="battle-search-toolbar"><button type="button" class="battle-search-back">戻る</button></div><div class="battle-search-results"></div></div><div class="battle-search-card-view" hidden><button type="button" class="battle-search-card-back">検索結果へ戻る</button><div class="battle-search-card-layout"></div></div></div>';
   game.appendChild(cardActionOverlay);
   const actionName = cardActionOverlay.querySelector(".battle-card-action-name");
   const actionType = cardActionOverlay.querySelector(".battle-card-action-type");
@@ -4034,27 +4034,25 @@ function showBattleScreen() {
   ];
   const battleSearchView = cardActionOverlay.querySelector(".battle-card-search-view");
   const battleSearchCardView = cardActionOverlay.querySelector(".battle-search-card-view");
-  const battleSearchInput = cardActionOverlay.querySelector(".battle-search-input");
+  let battleSearchQuery = "";
   const battleSearchResults = cardActionOverlay.querySelector(".battle-search-results");
   let battleSearchReturnView = "original";
 
   function battleSearchForTerm(term, sourceView = "original") {
     battleSearchReturnView = sourceView;
-    battleSearchInput.value = term || "";
+    battleSearchQuery = String(term || "").trim();
     renderBattleSearchResults();
     cardActionOverlay.querySelector(".battle-card-detail-layout").hidden = true;
     battleSearchCardView.hidden = true;
     battleSearchView.hidden = false;
-    battleSearchInput.focus();
   }
 
   function renderBattleSearchResults() {
-    const query = battleSearchInput.value.trim().toLowerCase();
-    const visible = battleAllCards.filter(({ card }) => {
-      const effects = (card.effects || []).flatMap((effect) => [effect.name || "", effect.condition || "", effect.description || "", effect.costText || ""]);
-      const text = [card.name || "", ...(card.groups || []), card.condition || "", card.entryCondition || "", card.growthCondition || "", card.description || "", card.costText || "", ...effects].join(" ").toLowerCase();
-      return !query || text.includes(query);
-    });
+    const query = battleSearchQuery;
+    const groupMatches = battleAllCards.filter(({ card }) => (card.groups || []).includes(query));
+    const visible = groupMatches.length
+      ? groupMatches
+      : battleAllCards.filter(({ card }) => (card.name || "") === query);
     battleSearchResults.innerHTML = "";
     visible.forEach(({ id, card, category }) => {
       const item = document.createElement("button");
@@ -4200,7 +4198,6 @@ function showBattleScreen() {
     renderBattleSearchDetail(battleSearchCardView.querySelector(".battle-search-card-layout") || battleSearchCardView, id, card);
   }
 
-  battleSearchInput.addEventListener("input", renderBattleSearchResults);
   cardActionOverlay.querySelector(".battle-search-back").addEventListener("click", () => {
     battleSearchView.hidden = true;
     if (battleSearchReturnView === "search-card") {
