@@ -3663,7 +3663,6 @@ function showBattleScreen() {
         placed.className = "game-card";
         placed.textContent = card.name || "カード";
         slot.appendChild(placed);
-        slot.onclick = () => showFieldCardActions(index);
       }
     });
   }
@@ -3911,18 +3910,24 @@ function showBattleScreen() {
     return true;
   }
 
+  playerFieldArea.addEventListener("click", (event) => {
+    const slot = event.target.closest(".card-slot");
+    if (!slot || !playerFieldArea.contains(slot)) return;
+    const slotIndex = [...playerFieldArea.querySelectorAll(".card-slot")].indexOf(slot);
+    if (slotIndex < 0) return;
+    if (pendingAction === "deploy" && selectedHandIndex !== null) {
+      const handIndex = selectedHandIndex;
+      deployHandCard(handIndex, slotIndex).then((deployed) => {
+        if (!deployed) {
+          actionMessage.textContent = "その枠には参戦できないよ。";
+          cardActionOverlay.hidden = false;
+        }
+      });
+      return;
+    }
+    if (fieldCards[slotIndex]) showFieldCardActions(slotIndex);
+  });
   playerFieldArea.querySelectorAll(".card-slot").forEach((slot, slotIndex) => {
-    slot.addEventListener("click", () => {
-      if (pendingAction === "deploy" && selectedHandIndex !== null) {
-        const handIndex = selectedHandIndex;
-        deployHandCard(handIndex, slotIndex).then((deployed) => {
-          if (!deployed) {
-            actionMessage.textContent = "その枠には参戦できないよ。";
-            cardActionOverlay.hidden = false;
-          }
-        });
-      }
-    });
     slot.addEventListener("dragover", (event) => {
       if (fieldCards[slotIndex] || !playerFieldArea.classList.contains("drop-ready")) return;
       event.preventDefault();
@@ -4008,14 +4013,7 @@ function showBattleScreen() {
       const handCard = card.closest(".battle-hand-card");
       const fieldCard = card.closest(".game-card");
       if (handCard) showBattleCardActions(Number(handCard.dataset.handIndex));
-      else if (fieldCard) {
-        statusMessage.textContent = "フィールド上のカード詳細は次の段階で実装するよ。";
-        detailTitle.textContent = fieldCard.textContent;
-        detailDurability.textContent = "";
-        effectList.innerHTML = "";
-        activateButton.hidden = true;
-        overlay.hidden = false;
-      }
+
     }
   });
 
