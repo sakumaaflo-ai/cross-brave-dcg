@@ -3553,6 +3553,7 @@ function showBattleScreen() {
   }
 
   function closeBattleCardActions() {
+    cardActionOverlay.classList.remove("initial-mulligan-detail");
     cardActionOverlay.hidden = true;
     selectedHandIndex = null;
     pendingAction = null;
@@ -3623,6 +3624,7 @@ function showBattleScreen() {
     detail.className = "battle-card-full-detail";
     detail.textContent = [card.condition ? "使用条件：" + card.condition : "", card.costText ? "消費：" + card.costText : "", card.description || "", ...((card.effects || []).map((item) => item.name + "： " + item.description))].filter(Boolean).join("\n");
     actionInfo.appendChild(detail);
+    cardActionOverlay.classList.toggle("initial-mulligan-detail", initialMulliganMode);
     cardActionOverlay.hidden = false;
   }
 
