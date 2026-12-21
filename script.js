@@ -2931,7 +2931,7 @@ function showDeckBuilder(deckId) {
         <button type="button" class="card-detail-close">閉じる ×</button>
         <div class="card-detail-layout">
           <div class="card-detail-art-placeholder" aria-hidden="true"></div>
-          <div class="card-detail-content">
+          <div class="card-detail-text">
             <div class="detail-card-type">${category}</div>
             <h2 class="detail-card-name" data-ruby-key="name"></h2>
             <div class="detail-card-groups" data-ruby-key="groups"></div>
@@ -3973,6 +3973,33 @@ function showBattleScreen() {
     playerFieldArea.classList.remove("drop-ready", "selecting-slot");
     playerFieldArea.querySelectorAll(".card-slot").forEach((slot) => slot.classList.remove("slot-target"));
   }
+  function renderBattleCardInfo(card, entry = null) {
+    actionInfo.innerHTML = "";
+    const summary = document.createElement("div");
+    summary.className = "battle-card-summary";
+    const health = entry?.currentHealth ?? card.health;
+    summary.textContent = [
+      (card.groups || []).join("／"),
+      health != null ? "体力 " + "●".repeat(health) : "",
+      card.attack != null ? "攻 " + card.attack : "",
+      card.defense != null ? "防 " + card.defense : ""
+    ].filter(Boolean).join("　");
+    actionInfo.appendChild(summary);
+    const details = [
+      card.growthCondition || card.entryCondition ? "成長条件：" + (card.growthCondition || card.entryCondition) : "",
+      card.condition ? "使用条件：" + card.condition : "",
+      card.costText ? "消費：" + card.costText : "",
+      card.description || "",
+      ...((card.effects || []).map((effect) => [effect.name, effect.condition ? "条件：" + effect.condition : "", effect.costText ? "消費：" + effect.costText : "", effect.description || ""].filter(Boolean).join("\n")))
+    ].filter(Boolean);
+    if (details.length) {
+      const detail = document.createElement("div");
+      detail.className = "battle-card-full-detail";
+      detail.textContent = details.join("\n\n");
+      actionInfo.appendChild(detail);
+    }
+  }
+
   function showOpponentFieldCardDetails(index) {
     const entry = opponentFieldCards[index];
     if (!entry) return;
@@ -3982,17 +4009,9 @@ function showBattleScreen() {
     pendingAction = null;
     actionType.textContent = "OPPONENT FIELD";
     actionName.textContent = card.name || "キャラクター";
-    actionInfo.textContent = [
-      "体力 " + "●".repeat(entry.currentHealth ?? card.health ?? 0),
-      card.attack != null ? "攻 " + card.attack : "",
-      card.defense != null ? "防 " + card.defense : ""
-    ].filter(Boolean).join("　");
+    renderBattleCardInfo(card, entry);
     actionButtons.innerHTML = "";
     actionMessage.textContent = "";
-    const detail = document.createElement("div");
-    detail.className = "battle-card-full-detail";
-    detail.textContent = (card.effects || []).map((item) => item.name + "：" + item.description).join("\\n");
-    actionInfo.appendChild(detail);
     cardActionOverlay.hidden = false;
   }
 
@@ -4005,11 +4024,7 @@ function showBattleScreen() {
     pendingAction = null;
     actionType.textContent = "FIELD CHARACTER";
     actionName.textContent = card.name || "キャラクター";
-    actionInfo.textContent = [
-      "体力 " + "●".repeat(entry.currentHealth ?? card.health ?? 0),
-      card.attack != null ? "攻 " + card.attack : "",
-      card.defense != null ? "防 " + card.defense : ""
-    ].filter(Boolean).join("　");
+    renderBattleCardInfo(card, entry);
     actionButtons.innerHTML = "";
     actionMessage.textContent = "";
     if (owner === "player" && phase === "battle" && !entry.attackUsed) {
@@ -4030,10 +4045,6 @@ function showBattleScreen() {
       });
       actionButtons.appendChild(attack);
     }
-    const detail = document.createElement("div");
-    detail.className = "battle-card-full-detail";
-    detail.textContent = (card.effects || []).map((item) => item.name + "：" + item.description).join("\\n");
-    actionInfo.appendChild(detail);
     cardActionOverlay.hidden = false;
   }
 
@@ -4048,15 +4059,7 @@ function showBattleScreen() {
     const hasEffects = Array.isArray(card.effects) && card.effects.length > 0;
     actionType.textContent = isCharacter ? "CHARACTER" : "SKILL";
     actionName.textContent = card.name;
-    actionInfo.textContent = [
-      (card.groups || []).join("／"),
-      card.health ? "体力 " + "●".repeat(card.health) : "",
-      card.attack != null ? "攻 " + card.attack : "",
-      card.defense != null ? "防 " + card.defense : "",
-      card.condition ? "条件：" + card.condition : "",
-      card.costText ? "消費：" + card.costText : "",
-      card.description || ""
-    ].filter(Boolean).join("　");
+    renderBattleCardInfo(card);
     actionButtons.innerHTML = "";
     actionMessage.textContent = "";
     if (initialMulliganMode) {
@@ -4105,10 +4108,6 @@ function showBattleScreen() {
       });
       actionButtons.appendChild(effect);
     }
-    const detail = document.createElement("div");
-    detail.className = "battle-card-full-detail";
-    detail.textContent = [card.condition ? "使用条件：" + card.condition : "", card.costText ? "消費：" + card.costText : "", card.description || "", ...((card.effects || []).map((item) => item.name + "： " + item.description))].filter(Boolean).join("\n");
-    actionInfo.appendChild(detail);
     cardActionOverlay.classList.toggle("initial-mulligan-detail", initialMulliganMode);
     cardActionOverlay.hidden = false;
   }
