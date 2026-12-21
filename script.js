@@ -3455,6 +3455,7 @@ function showBattleScreen() {
     opponentDeckArea.innerHTML = 'デッキ<span class="deck-count"></span>';
     opponentDeckArea.querySelector(".deck-count").textContent = String(opponentDeckCount);
     opponentHandArea.innerHTML = "";
+    opponentHandArea.classList.toggle("has-overflow", opponentHandCount > 8);
     for (let i = 0; i < opponentHandCount; i++) {
       const card = document.createElement("div");
       card.className = "hand-card";
@@ -3684,6 +3685,7 @@ function showBattleScreen() {
       button.addEventListener("pointercancel", finishPointerDrag);
       playerHandArea.appendChild(button);
     });
+    playerHandArea.classList.toggle("has-overflow", handCards.length > 8);
     opponentFieldArea.querySelector(".base-attack-banner")?.remove();
     const canShowBaseAttack = pendingAction === "attack-target" && !opponentFieldCards.some(Boolean);
     opponentFieldArea.classList.toggle("base-attack-ready", canShowBaseAttack);
