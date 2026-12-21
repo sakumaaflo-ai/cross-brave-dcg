@@ -1651,3 +1651,8 @@ body {
 .battle-card-action-buttons { display: flex; justify-content: center; gap: 12px; margin-top: 16px; }
 .battle-card-action-buttons button { min-width: 100px; padding: 9px 18px; }
 .battle-card-action-message { min-height: 1.5em; margin: 12px 0 0; color: #f0d18c; font-size: 13px; }
+
+
+/* マウス・タッチ共通のドラッグ操作 */
+.battle-hand-card { touch-action: none; user-select: none; -webkit-user-select: none; }
+.player-field .card-slot { touch-action: none; }
