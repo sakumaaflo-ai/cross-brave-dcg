@@ -3776,11 +3776,11 @@ function showBattleScreen() {
 
   const resourceShortNames = { magic: "魔", heaven: "天", nether: "冥", imagination: "想" };
 
-  function showChangeNumber(targetElement, amount, kind = "damage") {
+  function showChangeNumber(targetElement, amount, kind = "damage", compact = false) {
     if (!targetElement || !amount) return;
     const rect = targetElement.getBoundingClientRect();
     const number = document.createElement("div");
-    number.className = "damage-number-popup " + (kind === "gain" ? "is-gain" : "is-loss");
+    number.className = "damage-number-popup " + (kind === "gain" ? "is-gain" : "is-loss") + (compact ? " is-compact" : "");
     number.textContent = (amount > 0 ? "+" : "") + amount;
     number.style.left = (rect.left + rect.width / 2) + "px";
     number.style.top = (rect.top + rect.height * 0.2) + "px";
@@ -3795,9 +3795,48 @@ function showBattleScreen() {
   function showResourceChange(cardElement, resourceKey, amount) {
     const resourceArea = cardElement?.querySelector(".battle-card-resources");
     if (!resourceArea || !amount) return;
-    const label = resourceShortNames[resourceKey] || resourceKey;
     const target = [...resourceArea.querySelectorAll("[data-resource]")].find((item) => item.dataset.resource === resourceKey);
-    showChangeNumber(target || resourceArea, amount, amount > 0 ? "gain" : "damage");
+    showChangeNumber(target || resourceArea, amount, amount > 0 ? "gain" : "damage", true);
+  }
+
+  function applyResourceChange(entry, card, cardElement, resourceKey, amount) {
+    if (!entry || !card || !amount) return;
+    entry.resources = { ...(entry.resources || card.resources || {}) };
+    const previous = Number(entry.resources[resourceKey] ?? 0);
+    const next = Math.max(0, previous + amount);
+    if (next === previous) return;
+    entry.resources[resourceKey] = next;
+    let resourceArea = cardElement?.querySelector(".battle-card-resources");
+    if (resourceArea) {
+      let value = resourceArea.querySelector('[data-resource="' + resourceKey + '"]');
+      if (!value) {
+        if (!resourceArea.childElementCount) resourceArea.textContent = "";
+        else {
+          const separator = document.createElement("span");
+          separator.className = "resource-separator";
+          separator.textContent = "/";
+          resourceArea.appendChild(separator);
+        }
+        value = document.createElement("span");
+        value.dataset.resource = resourceKey;
+        resourceArea.appendChild(value);
+      }
+      value.textContent = (resourceShortNames[resourceKey] || resourceKey) + next;
+      showResourceChange(cardElement, resourceKey, next - previous);
+    }
+  }
+
+  function applyHealthChange(entry, card, cardElement, amount) {
+    if (!entry || !card || !amount || card.health == null) return;
+    const previous = entry.currentHealth ?? card.health;
+    const next = Math.max(0, Math.min(card.health, previous + amount));
+    if (next === previous) return;
+    entry.currentHealth = next;
+    const healthArea = cardElement?.querySelector(".battle-card-health");
+    if (healthArea) {
+      [...healthArea.children].forEach((pip, index) => pip.classList.toggle("is-lost", index >= next));
+      showChangeNumber(healthArea, next - previous, next > previous ? "gain" : "damage");
+    }
   }
 
   function createBattleCardFace(card, entry = {}, options = {}) {
