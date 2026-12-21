@@ -2490,7 +2490,105 @@ function buildDeck(cardIds) {
   return [...cardIds];
 }
 
-function showDeckBuilder() {
+function getSavedDecks() {
+  try {
+    const savedDecks = JSON.parse(localStorage.getItem("crossBraveDecks") || "null");
+    if (Array.isArray(savedDecks)) return savedDecks;
+    const legacy = JSON.parse(localStorage.getItem("crossBraveDeck") || "null");
+    if (legacy && Array.isArray(legacy.cardIds)) {
+      const migrated = [{ id: "deck-main", name: "デッキ1", cardIds: legacy.cardIds, baseId: legacy.baseId || "" }];
+      localStorage.setItem("crossBraveDecks", JSON.stringify(migrated));
+      return migrated;
+    }
+  } catch (error) {
+    console.warn("保存デッキを読み込めませんでした。", error);
+  }
+  return [];
+}
+
+function showHomeScreen() {
+  const game = document.getElementById("game");
+  game.innerHTML = `
+    <div class="menu-screen">
+      <h1>ホーム</h1>
+      <p>創星のクロスブレイヴ DCG</p>
+      <div class="menu-button-list">
+        <button type="button" id="open-decks">デッキ</button>
+        <button type="button" id="open-match">対戦</button>
+      </div>
+    </div>`;
+  game.querySelector("#open-decks").addEventListener("click", showDeckList);
+  game.querySelector("#open-match").addEventListener("click", showMatchMode);
+}
+
+function showDeckList() {
+  const game = document.getElementById("game");
+  const decks = getSavedDecks();
+  game.innerHTML = `
+    <div class="menu-screen deck-list-screen">
+      <h1>デッキ一覧</h1>
+      <div class="deck-list-items"></div>
+      <div class="menu-button-list">
+        <button type="button" id="create-deck">＋ 新しいデッキ</button>
+        <button type="button" id="deck-list-home">ホームへ戻る</button>
+      </div>
+    </div>`;
+  const list = game.querySelector(".deck-list-items");
+  if (!decks.length) list.innerHTML = '<p class="menu-note">デッキはまだありません。新しいデッキを作成してね。</p>';
+  decks.forEach((deck, index) => {
+    const button = document.createElement("button");
+    button.type = "button";
+    button.className = "deck-list-item";
+    const count = Array.isArray(deck.cardIds) ? deck.cardIds.length : 0;
+    button.innerHTML = '<strong></strong><span></span>';
+    button.querySelector("strong").textContent = deck.name || `デッキ${index+1}`;
+    button.querySelector("span").textContent = `${count} / ${DECK_SIZE}枚`;
+    button.addEventListener("click", () => showDeckBuilder(deck.id));
+    list.appendChild(button);
+  });
+  game.querySelector("#create-deck").addEventListener("click", () => {
+    const current = getSavedDecks();
+    const id = "deck-" + Date.now();
+    const deck = { id, name: "デッキ" + (current.length + 1), cardIds: [], baseId: Object.keys(baseCardData)[0] || "" };
+    current.push(deck);
+    localStorage.setItem("crossBraveDecks", JSON.stringify(current));
+    showDeckBuilder(id);
+  });
+  game.querySelector("#deck-list-home").addEventListener("click", showHomeScreen);
+}
+
+function showMatchMode() {
+  const game = document.getElementById("game");
+  game.innerHTML = `
+    <div class="menu-screen">
+      <h1>対戦</h1>
+      <div class="menu-button-list">
+        <button type="button" id="online-match">オンライン対戦</button>
+        <button type="button" id="cpu-match">CPU対戦</button>
+        <button type="button" id="match-home">ホームへ戻る</button>
+      </div>
+    </div>`;
+  const start = (mode) => {
+    const decks = getSavedDecks();
+    const selected = decks.find((deck) => Array.isArray(deck.cardIds) && deck.cardIds.length === DECK_SIZE);
+    if (!selected) {
+      showDeckList();
+      const note = document.createElement("p");
+      note.className = "menu-note";
+      note.textContent = "対戦するには40枚のデッキを保存してね。";
+      document.querySelector(".deck-list-screen .menu-screen, .deck-list-screen")?.prepend(note);
+      return;
+    }
+    localStorage.setItem("crossBraveActiveDeckId", selected.id);
+    localStorage.setItem("crossBraveBattleMode", mode);
+    showBattleScreen();
+  };
+  game.querySelector("#online-match").addEventListener("click", () => start("online"));
+  game.querySelector("#cpu-match").addEventListener("click", () => start("cpu"));
+  game.querySelector("#match-home").addEventListener("click", showHomeScreen);
+}
+
+function showDeckBuilder(deckId) {
   const game = document.getElementById("game");
   const allCards = [
     ...Object.entries(characterCardData).map(([id, card]) => ({ id, card, category: "character" })),
@@ -2502,14 +2600,10 @@ function showDeckBuilder() {
   let filter = "all";
   let keyword = "";
 
-  try {
-    const saved = JSON.parse(localStorage.getItem("crossBraveDeck") || "null");
-    if (saved && Array.isArray(saved.cardIds)) {
-      deck = saved.cardIds.filter((id) => characterCardData[id] || skillCardData[id]).slice(0, DECK_SIZE);
-      if (saved.baseId && baseCardData[saved.baseId]) selectedBase = saved.baseId;
-    }
-  } catch (error) {
-    console.warn("保存デッキを読み込めませんでした。", error);
+  const savedDeck = getSavedDecks().find((item) => item.id === deckId);
+  if (savedDeck && Array.isArray(savedDeck.cardIds)) {
+    deck = savedDeck.cardIds.filter((id) => characterCardData[id] || skillCardData[id]).slice(0, DECK_SIZE);
+    if (savedDeck.baseId && baseCardData[savedDeck.baseId]) selectedBase = savedDeck.baseId;
   }
 
   game.innerHTML = `
@@ -2986,15 +3080,19 @@ function showDeckBuilder() {
   game.querySelector("#save-deck").addEventListener("click", () => {
     try {
       const validDeck = buildDeck(deck);
-      localStorage.setItem("crossBraveDeck", JSON.stringify({ cardIds: validDeck, baseId: selectedBase }));
-      showBattleScreen();
+      const decks = getSavedDecks();
+      const target = decks.find((item) => item.id === deckId);
+      if (!target) throw new Error("保存先のデッキが見つかりません。");
+      target.cardIds = validDeck;
+      target.baseId = selectedBase;
+      localStorage.setItem("crossBraveDecks", JSON.stringify(decks));
+      showDeckList();
     } catch (error) {
       message.textContent = error.message;
     }
   });
-  game.querySelector("#back-title").addEventListener("click", () => {
-    location.reload();
-  });
+  game.querySelector("#back-title").textContent = "デッキ一覧へ戻る";
+  game.querySelector("#back-title").addEventListener("click", showDeckList);
 
   render();
 }
@@ -3243,12 +3341,9 @@ function showBattleScreen() {
   `;
 
   const playerBase = game.querySelector(".player-base");
-  let savedDeck = null;
-  try {
-    savedDeck = JSON.parse(localStorage.getItem("crossBraveDeck") || "null");
-  } catch (error) {
-    console.warn("保存デッキを読み込めませんでした。", error);
-  }
+  const decks = getSavedDecks();
+  const activeDeckId = localStorage.getItem("crossBraveActiveDeckId");
+  const savedDeck = decks.find((item) => item.id === activeDeckId) || decks.find((item) => item.cardIds?.length === DECK_SIZE);
   const playerCard = baseCardData[savedDeck?.baseId] || baseCardData.worldAllianceHQ;
   playerBase.querySelector(".base-name").textContent = playerCard.name;
   playerBase.querySelector(".base-durability").textContent =
@@ -3336,5 +3431,5 @@ function showBattleScreen() {
 }
 
 startButton.addEventListener("click", () => {
-  showDeckBuilder();
+  showHomeScreen();
 });
