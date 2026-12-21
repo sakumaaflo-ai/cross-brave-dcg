@@ -3394,6 +3394,37 @@ function showBattleScreen() {
 
   const waitForDrawMotion = (ms) => new Promise((resolve) => window.setTimeout(resolve, ms));
 
+  async function animateCardTransfer(sourceRect, destinationRect, label, options = {}) {
+    if (!sourceRect || !destinationRect) return;
+    const moving = document.createElement("div");
+    moving.className = "battle-moving-card";
+    const face = document.createElement("div");
+    face.className = "battle-moving-card-face";
+    face.textContent = label || "CARD";
+    moving.appendChild(face);
+    moving.style.left = sourceRect.left + "px";
+    moving.style.top = sourceRect.top + "px";
+    moving.style.width = Math.max(28, sourceRect.width) + "px";
+    moving.style.height = Math.max(42, sourceRect.height) + "px";
+    moving.style.setProperty("--move-x", (destinationRect.left + destinationRect.width / 2 - sourceRect.left - sourceRect.width / 2) + "px");
+    moving.style.setProperty("--move-y", (destinationRect.top + destinationRect.height / 2 - sourceRect.top - sourceRect.height / 2) + "px");
+    if (options.faceDown) moving.classList.add("battle-moving-card-face-down");
+    if (options.slam) moving.classList.add("battle-moving-card-slam");
+    game.querySelector(".battle-board").appendChild(moving);
+    await new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+    moving.classList.add("battle-moving-card-active");
+    await waitForDrawMotion(options.slam ? 420 : 260);
+    moving.remove();
+  }
+
+  async function animateDeckShuffle() {
+    playerDeckArea.classList.remove("deck-shuffling");
+    void playerDeckArea.offsetWidth;
+    playerDeckArea.classList.add("deck-shuffling");
+    await waitForDrawMotion(520);
+    playerDeckArea.classList.remove("deck-shuffling");
+  }
+
   async function addCardsToHand(cardIds) {
     for (const id of cardIds) {
       if (!id) continue;
@@ -3444,8 +3475,13 @@ function showBattleScreen() {
   async function returnHandCardForDraw(index) {
     if (!drawReturnMode || !handCards[index]) return;
     closeBattleCardActions();
+    const sourceRect = playerHandArea.querySelector(`.battle-hand-card[data-hand-index="${index}"]`)?.getBoundingClientRect();
     const returned = handCards.splice(index, 1)[0];
     battleDeck.push(returned.id);
+    renderBattleCards();
+    renderDeckCounts();
+    await animateCardTransfer(sourceRect, playerDeckArea.getBoundingClientRect(), "CARD", { faceDown: true });
+    await animateDeckShuffle();
     await drawPlayerCards(2);
     finishPlayerDraw();
   }
@@ -3465,6 +3501,8 @@ function showBattleScreen() {
       handCards.splice(0, handCards.length);
       battleDeck.push(...returnedIds);
       shuffleDeck(battleDeck);
+      renderDeckCounts();
+      await animateDeckShuffle();
       await drawPlayerCards(5);
       finish();
     });
@@ -3551,7 +3589,7 @@ function showBattleScreen() {
           playerFieldArea.querySelectorAll(".card-slot").forEach((slot) => slot.classList.toggle("slot-target", slot === target && !slot.classList.contains("occupied")));
         }
       });
-      const finishPointerDrag = (event) => {
+      const finishPointerDrag = async (event) => {
         if (!pointerDrag || pointerDrag.pointerId !== event.pointerId) return;
         const drag = pointerDrag;
         pointerDrag = null;
@@ -3562,7 +3600,7 @@ function showBattleScreen() {
         const targetIndex = slots.indexOf(target);
         playerFieldArea.classList.remove("drop-ready");
         slots.forEach((slot) => slot.classList.remove("slot-target"));
-        if (targetIndex >= 0) deployHandCard(drag.index, targetIndex);
+        if (targetIndex >= 0) await deployHandCard(drag.index, targetIndex);
         window.setTimeout(() => { suppressNextHandClick = false; }, 0);
       };
       button.addEventListener("pointerup", finishPointerDrag);
@@ -3659,26 +3697,32 @@ function showBattleScreen() {
     cardActionOverlay.hidden = false;
   }
 
-  function deployHandCard(handIndex, slotIndex) {
+  async function deployHandCard(handIndex, slotIndex) {
     const entry = handCards[handIndex];
     if (!entry || fieldCards[slotIndex] || normalDeployUsed) return false;
     const card = characterCardData[entry.id] || skillCardData[entry.id];
     if (!card || card.type === "skill") return false;
+    const sourceRect = playerHandArea.querySelector(`.battle-hand-card[data-hand-index="${handIndex}"]`)?.getBoundingClientRect();
     fieldCards[slotIndex] = entry;
     handCards.splice(handIndex, 1);
     normalDeployUsed = true;
     closeBattleCardActions();
     renderBattleCards();
+    const destination = playerFieldArea.querySelectorAll(".card-slot")[slotIndex];
+    await animateCardTransfer(sourceRect, destination?.getBoundingClientRect(), card.name, { slam: true });
     return true;
   }
 
   playerFieldArea.querySelectorAll(".card-slot").forEach((slot, slotIndex) => {
     slot.addEventListener("click", () => {
       if (pendingAction === "deploy" && selectedHandIndex !== null) {
-        if (!deployHandCard(selectedHandIndex, slotIndex)) {
-          actionMessage.textContent = "その枠には参戦できないよ。";
-          cardActionOverlay.hidden = false;
-        }
+        const handIndex = selectedHandIndex;
+        deployHandCard(handIndex, slotIndex).then((deployed) => {
+          if (!deployed) {
+            actionMessage.textContent = "その枠には参戦できないよ。";
+            cardActionOverlay.hidden = false;
+          }
+        });
       }
     });
     slot.addEventListener("dragover", (event) => {
