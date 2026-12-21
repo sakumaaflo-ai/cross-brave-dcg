@@ -2996,7 +2996,7 @@ function showDeckBuilder(deckId) {
     const rubyForCard = cardRubyData[id] || {};
     overlay.querySelectorAll("[data-ruby-key]").forEach((element) => {
       const key = element.dataset.rubyKey;
-      renderDetailText(element, richValues[key], rubyForCard[key] || getRubyEntriesForText(richValues[key]), key === "description" || (key.startsWith("effects.") && key.endsWith(".description")));
+      renderDetailText(element, richValues[key], rubyForCard[key] || getRubyEntriesForText(richValues[key]), ["groups", "growthCondition", "condition", "description"].includes(key) || (key.startsWith("effects.") && (key.endsWith(".condition") || key.endsWith(".description"))));
     });
     overlay.querySelector(".card-detail-close").addEventListener("click", () => overlay.remove());
     overlay.addEventListener("click", (event) => {
