@@ -2474,6 +2474,27 @@ body {
   flex: 0 0 54px;
 }
 
+/* イラストの固定位置を維持したまま、攻防・リソースを前面に表示 */
+.battle-hand-card .battle-card-stats,
+.battle-hand-card .battle-card-resources {
+  position: absolute;
+  left: 50%;
+  z-index: 2;
+  box-sizing: border-box;
+  width: max-content;
+  max-width: calc(100% - 4px);
+  padding: 1px 3px;
+  border-radius: 2px;
+  background: rgba(245, 232, 210, .94);
+  transform: translateX(-50%);
+}
+.battle-hand-card .battle-card-stats {
+  bottom: 8px;
+}
+.battle-hand-card .battle-card-resources {
+  bottom: 1px;
+}
+
 /* ベース公開中は相手側もこちら向き。背景化した後だけ相手側を反転 */
 .base-reveal-card.opponent {
   transform: none;
