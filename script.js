@@ -3613,6 +3613,13 @@ function showBattleScreen() {
     game.querySelector(".battle-board").appendChild(drawOverlay);
   }
 
+  let turn = 1;
+  let owner = "player";
+  let phase = "main";
+  let completed = [];
+  let confirmOverlay = null;
+  let cutin = null;
+
   function renderBattleCards() {
     playerHandArea.innerHTML = "";
     handCards.forEach((entry, index) => {
@@ -4503,13 +4510,6 @@ function showBattleScreen() {
   const turnNumber = game.querySelector(".turn-number");
   const phaseItems = [...game.querySelectorAll(".phase-item")];
   const progressButton = game.querySelector(".battle-progress");
-  let turn = 1;
-  let owner = "player";
-  let phase = "main";
-  let completed = [];
-  let confirmOverlay = null;
-  let cutin = null;
-
   function renderTurn() {
     turnIndicator.dataset.turn = owner;
     turnNumber.textContent = "TURN " + turn;
