@@ -3022,11 +3022,17 @@ body {
   gap: 10px;
   margin: 0 0 12px;
 }
-.battle-search-toolbar button,
-.battle-search-card-back {
+.battle-search-toolbar button {
   flex: 0 0 auto;
   min-height: 40px;
   padding: 8px 14px;
+}
+.battle-search-card-back {
+  align-self: flex-start;
+  flex: 0 0 auto;
+  min-height: 0;
+  padding: 2px 4px;
+  font-size: 12px;
 }
 .battle-search-input {
   flex: 1 1 0;
