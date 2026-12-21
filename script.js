@@ -3792,8 +3792,7 @@ function showBattleScreen() {
     actionInfo.textContent = [
       "体力 " + "●".repeat(entry.currentHealth ?? card.health ?? 0),
       card.attack != null ? "攻 " + card.attack : "",
-      card.defense != null ? "防 " + card.defense : "",
-      entry.attackUsed ? "攻撃権：使用済み" : "攻撃権：未使用"
+      card.defense != null ? "防 " + card.defense : ""
     ].filter(Boolean).join("　");
     actionButtons.innerHTML = "";
     actionMessage.textContent = "";
