@@ -2380,16 +2380,18 @@ body {
   border-radius: 4px;
   gap: 1px;
 }
-.player-field .card-slot,
-.opponent-field .card-slot {
-  overflow: hidden;
-}
+/* キャラ・技の種類や文字量に左右されず、イラスト枠を同じ正方形に固定 */
 .player-field .game-card .battle-card-illustration,
 .opponent-field .game-card .battle-card-illustration {
-  width: 100%;
-  max-width: none;
-  flex: 1 1 0;
-  min-height: 0;
+  width: 80px;
+  height: 80px;
+  min-width: 80px;
+  min-height: 80px;
+  max-width: 80px;
+  max-height: 80px;
+  flex: 0 0 80px;
+  aspect-ratio: 1 / 1;
+  box-sizing: border-box;
 }
 
 /* ベースカードは通常カードを横向きにした比率（7:5） */
@@ -2444,11 +2446,14 @@ body {
   gap: 1px;
 }
 .battle-hand-card .battle-card-illustration {
-  width: 100%;
-  max-width: none;
-  flex: 1 1 0;
-  min-height: 0;
-  aspect-ratio: auto;
+  width: 54px;
+  height: 54px;
+  min-width: 54px;
+  min-height: 54px;
+  max-width: 54px;
+  max-height: 54px;
+  flex: 0 0 54px;
+  aspect-ratio: 1 / 1;
 }
 
 /* ベース公開中は相手側もこちら向き。背景化した後だけ相手側を反転 */
