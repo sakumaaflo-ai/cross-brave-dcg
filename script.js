@@ -3418,6 +3418,23 @@ function showBattleScreen() {
     finishPlayerDraw();
   }
 
+  function showInitialMulligan() {
+    const mulliganOverlay = document.createElement("div");
+    mulliganOverlay.className = "battle-confirm-overlay";
+    mulliganOverlay.innerHTML = '<div class="battle-confirm-panel"><p>開始時の手札5枚を引き直しますか？</p><div><button type="button" class="confirm-yes">引き直す</button><button type="button" class="confirm-no">そのまま始める</button></div></div>';
+    const finish = () => mulliganOverlay.remove();
+    mulliganOverlay.querySelector(".confirm-yes").addEventListener("click", () => {
+      const returnedIds = handCards.map((entry) => entry.id);
+      handCards.splice(0, handCards.length);
+      battleDeck.push(...returnedIds);
+      shuffleDeck(battleDeck);
+      drawPlayerCards(5);
+      finish();
+    });
+    mulliganOverlay.querySelector(".confirm-no").addEventListener("click", finish);
+    game.querySelector(".battle-board").appendChild(mulliganOverlay);
+  }
+
   function showDrawChoice() {
     if (drawOverlay) drawOverlay.remove();
     drawOverlay = document.createElement("div");
@@ -3844,6 +3861,7 @@ function showBattleScreen() {
   });
 
   renderTurn();
+  showInitialMulligan();
 
 
   overlay.addEventListener("click", (event) => {
