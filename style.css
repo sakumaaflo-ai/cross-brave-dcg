@@ -1830,8 +1830,9 @@ body {
   content: "";
   position: absolute;
   left: 2px;
+  top: 2px;
   width: calc(100% - 4px);
-  height: 43%;
+  height: calc(100% - 4px);
   border: 2px solid #9aabc0;
   border-radius: 3px;
   background: repeating-linear-gradient(45deg, #263e61, #263e61 5px, #192c49 5px, #192c49 10px);
@@ -1840,12 +1841,10 @@ body {
   z-index: 2;
 }
 .player-deck.deck-shuffling::before {
-  top: 2px;
   transform-origin: center bottom;
   animation: deck-shuffle-upper 1.05s ease-in-out;
 }
 .player-deck.deck-shuffling::after {
-  bottom: 2px;
   transform-origin: center top;
   animation: deck-shuffle-lower 1.05s ease-in-out;
 }
