@@ -3562,6 +3562,7 @@ function showBattleScreen() {
           suppressNextHandClick = false;
           return;
         }
+        if (pendingAction === "attack-target" && card.type !== "skill") return;
         showBattleCardActions(index);
       });
       button.addEventListener("dragstart", (event) => {
@@ -3635,7 +3636,9 @@ function showBattleScreen() {
     cardActionOverlay.classList.remove("initial-mulligan-detail");
     cardActionOverlay.hidden = true;
     selectedHandIndex = null;
+    selectedFieldIndex = null;
     pendingAction = null;
+    playerHandArea.classList.remove("attack-skill-selecting");
     playerFieldArea.classList.remove("drop-ready", "selecting-slot");
     playerFieldArea.querySelectorAll(".card-slot").forEach((slot) => slot.classList.remove("slot-target"));
   }
@@ -3662,8 +3665,10 @@ function showBattleScreen() {
       attack.textContent = "攻撃";
       attack.addEventListener("click", () => {
         pendingAction = "attack-target";
+        selectedFieldIndex = index;
+        cardActionOverlay.hidden = true;
+        playerHandArea.classList.add("attack-skill-selecting");
         actionButtons.querySelectorAll("button").forEach((button) => button.disabled = true);
-        actionMessage.textContent = "攻撃対象を選択する準備ができたよ。";
       });
       actionButtons.appendChild(attack);
     }
@@ -3704,12 +3709,12 @@ function showBattleScreen() {
       returnButton.textContent = "デッキに戻す";
       returnButton.addEventListener("click", () => returnHandCardForDraw(index));
       actionButtons.appendChild(returnButton);
-    } else if (!isCharacter && owner === "player" && phase === "battle") {
+    } else if (!isCharacter && pendingAction === "attack-target" && owner === "player" && phase === "battle") {
       const use = document.createElement("button");
       use.type = "button";
       use.textContent = "使用";
       use.addEventListener("click", () => {
-        actionMessage.textContent = "技の使用を選択したよ。使用するキャラの攻撃権を消費する処理は次の段階で実装するね。";
+        actionMessage.textContent = "この技を使用する選択をしたよ。技の効果処理は次の段階で実装するね。";
         use.disabled = true;
       });
       actionButtons.appendChild(use);
