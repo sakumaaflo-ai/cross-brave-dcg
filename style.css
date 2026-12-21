@@ -1588,3 +1588,66 @@ body {
 /* 左側サイドパネルよりターン操作帯を前面に出す */
 .battle-center { z-index: 3; }
 .battle-status { z-index: 5; }
+
+
+/* 手札カードの参戦・ドラッグ操作 */
+.battle-hand-card {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 3px;
+  overflow: hidden;
+  color: #fff;
+  font-size: 9px;
+  line-height: 1.2;
+  text-align: center;
+  overflow-wrap: anywhere;
+  cursor: grab;
+}
+.battle-hand-card:active { cursor: grabbing; }
+.card-slot.occupied { border-style: solid; border-color: #c5a76b; background: rgba(45, 62, 82, .8); }
+.card-slot.slot-target { border: 2px solid #e5c77f; background: rgba(229, 199, 127, .22); }
+.player-field.selecting-slot .card-slot:not(.occupied) { cursor: pointer; }
+.player-field.drop-ready .card-slot:not(.occupied) { border-color: #e5c77f; }
+.game-card {
+  width: 100%;
+  height: 100%;
+  padding: 4px;
+  border: 0;
+  border-radius: 3px;
+  background: #344b65;
+  color: #fff;
+  font-size: 10px;
+  line-height: 1.2;
+  overflow-wrap: anywhere;
+  cursor: pointer;
+}
+.battle-card-action-overlay {
+  position: absolute;
+  inset: 0;
+  z-index: 20;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 14px;
+  background: rgba(0, 0, 0, .82);
+}
+.battle-card-action-overlay[hidden] { display: none; }
+.battle-card-action-panel {
+  width: min(420px, 94%);
+  max-height: 90%;
+  overflow-y: auto;
+  padding: 16px;
+  border: 2px solid #c5a76b;
+  border-radius: 8px;
+  background: #27364a;
+  color: #f5f5f5;
+}
+.battle-card-action-close { display: block; margin-left: auto; }
+.battle-card-action-type { color: #e5c77f; font-size: 11px; }
+.battle-card-action-name { margin: 8px 0; font-size: 20px; }
+.battle-card-action-info { white-space: pre-wrap; line-height: 1.6; font-size: 13px; }
+.battle-card-full-detail { margin-top: 10px; white-space: pre-wrap; line-height: 1.6; }
+.battle-card-action-buttons { display: flex; justify-content: center; gap: 12px; margin-top: 16px; }
+.battle-card-action-buttons button { min-width: 100px; padding: 9px 18px; }
+.battle-card-action-message { min-height: 1.5em; margin: 12px 0 0; color: #f0d18c; font-size: 13px; }
