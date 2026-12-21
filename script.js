@@ -2929,16 +2929,21 @@ function showDeckBuilder(deckId) {
     overlay.innerHTML = `
       <div class="card-detail-panel" role="dialog" aria-modal="true">
         <button type="button" class="card-detail-close">閉じる ×</button>
-        <div class="detail-card-type">${category}</div>
-        <h2 class="detail-card-name" data-ruby-key="name"></h2>
-        <div class="detail-card-groups" data-ruby-key="groups"></div>
-        ${addField("体力", richValues.health, "health")}
-        ${addField("成長条件", richValues.growthCondition, "growthCondition")}
-        ${addField("使用条件", richValues.condition, "condition")}
-        ${addField("消費", richValues.cost, "cost")}
-        ${addField("効果", richValues.description, "description")}
-        ${addField("ステータス", richValues.stats, "stats")}
-        ${effectMarkup}
+        <div class="card-detail-layout">
+          <div class="card-detail-art-placeholder" aria-hidden="true"></div>
+          <div class="card-detail-content">
+            <div class="detail-card-type">${category}</div>
+            <h2 class="detail-card-name" data-ruby-key="name"></h2>
+            <div class="detail-card-groups" data-ruby-key="groups"></div>
+            ${addField("体力", richValues.health, "health")}
+            ${addField("成長条件", richValues.growthCondition, "growthCondition")}
+            ${addField("使用条件", richValues.condition, "condition")}
+            ${addField("消費", richValues.cost, "cost")}
+            ${addField("効果", richValues.description, "description")}
+            ${addField("ステータス", richValues.stats, "stats")}
+            ${effectMarkup}
+          </div>
+        </div>
       </div>
     `;
     const rubyForCard = cardRubyData[id] || {};
@@ -3384,7 +3389,7 @@ function showBattleScreen() {
   const cardActionOverlay = document.createElement("div");
   cardActionOverlay.className = "battle-card-action-overlay";
   cardActionOverlay.hidden = true;
-  cardActionOverlay.innerHTML = '<div class="battle-card-action-panel" role="dialog" aria-modal="true"><button type="button" class="battle-card-action-close">閉じる ×</button><div class="battle-card-action-type"></div><h2 class="battle-card-action-name"></h2><div class="battle-card-action-info"></div><div class="battle-card-action-buttons"></div><p class="battle-card-action-message"></p></div>';
+  cardActionOverlay.innerHTML = '<div class="battle-card-action-panel" role="dialog" aria-modal="true"><button type="button" class="battle-card-action-close">閉じる ×</button><div class="battle-card-detail-layout"><div class="battle-card-art-placeholder" aria-hidden="true"></div><div class="battle-card-detail-content"><div class="battle-card-action-type"></div><h2 class="battle-card-action-name"></h2><div class="battle-card-action-info"></div><div class="battle-card-action-buttons"></div><p class="battle-card-action-message"></p></div></div></div>';
   game.querySelector(".battle-board").appendChild(cardActionOverlay);
   const actionName = cardActionOverlay.querySelector(".battle-card-action-name");
   const actionType = cardActionOverlay.querySelector(".battle-card-action-type");
