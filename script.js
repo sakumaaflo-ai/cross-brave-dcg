@@ -3766,7 +3766,7 @@ function showBattleScreen() {
     if (source && target) {
       const overlay = document.createElement("div");
       overlay.className = "battle-skill-overlay-card";
-      overlay.textContent = skill.name;
+      overlay.appendChild(createBattleCardFace(skill, {}));
       overlay.style.left = target.left + "px";
       overlay.style.top = (target.top - target.height * 0.55) + "px";
       overlay.style.width = target.width + "px";
