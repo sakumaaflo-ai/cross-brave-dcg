@@ -3421,7 +3421,7 @@ function showBattleScreen() {
     playerDeckArea.classList.remove("deck-shuffling");
     void playerDeckArea.offsetWidth;
     playerDeckArea.classList.add("deck-shuffling");
-    await waitForDrawMotion(520);
+    await waitForDrawMotion(1100);
     playerDeckArea.classList.remove("deck-shuffling");
   }
 
