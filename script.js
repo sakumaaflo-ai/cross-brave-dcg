@@ -3625,13 +3625,13 @@ function showBattleScreen() {
       playerHandArea.appendChild(button);
     });
     opponentFieldArea.querySelector(".base-attack-banner")?.remove();
-    opponentFieldArea.classList.toggle("base-attack-ready", !opponentFieldCards.some(Boolean));
-    if (!opponentFieldCards.some(Boolean)) {
+    const canShowBaseAttack = pendingAction === "attack-target" && !opponentFieldCards.some(Boolean);
+    opponentFieldArea.classList.toggle("base-attack-ready", canShowBaseAttack);
+    if (canShowBaseAttack) {
       const banner = document.createElement("button");
       banner.type = "button";
       banner.className = "base-attack-banner";
       banner.textContent = "BASE ATTACK!!";
-      banner.disabled = pendingAction !== "attack-target";
       opponentFieldArea.appendChild(banner);
     }
     [...opponentFieldArea.querySelectorAll(".card-slot")].forEach((slot, index) => {
