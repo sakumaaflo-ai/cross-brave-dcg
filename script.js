@@ -3411,6 +3411,7 @@ function showBattleScreen() {
 
   function returnHandCardForDraw(index) {
     if (!drawReturnMode || !handCards[index]) return;
+    closeBattleCardActions();
     const returned = handCards.splice(index, 1)[0];
     battleDeck.push(returned.id);
     drawPlayerCards(2);
