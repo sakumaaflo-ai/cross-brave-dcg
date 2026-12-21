@@ -3352,6 +3352,7 @@ function showBattleScreen() {
   const playerFieldArea = game.querySelector(".player-field");
   const opponentFieldArea = game.querySelector(".opponent-field");
   const opponentRetireArea = game.querySelector(".opponent-retire");
+  const opponentBaseArea = game.querySelector(".opponent-base");
   const playerDeckArea = game.querySelector(".player-deck");
   const opponentHandArea = game.querySelector(".opponent-hand");
   const opponentDeckArea = game.querySelector(".opponent-deck");
@@ -3364,6 +3365,8 @@ function showBattleScreen() {
   const opponentFieldCards = [null, null, null, null, null];
   let opponentRetireCount = 0;
   let playerRetireCount = 0;
+  let opponentBaseDurability = 5;
+  if (opponentBaseArea) opponentBaseArea.innerHTML = '<span>テスト用ベース</span><span class="opponent-base-durability">' + "●".repeat(opponentBaseDurability) + '</span>';
   const testEnemyId = Object.keys(characterCardData)[0];
   if (testEnemyId) opponentFieldCards[2] = { id: testEnemyId, currentHealth: characterCardData[testEnemyId].health, testEnemy: true };
   let drawReturnMode = false;
@@ -3701,6 +3704,27 @@ function showBattleScreen() {
     cardActionOverlay.hidden = false;
   }
 
+  function resolveBaseAttack() {
+    const attacker = fieldCards[selectedFieldIndex];
+    if (!attacker || attacker.attackUsed || opponentFieldCards.some(Boolean) || phase !== "battle") return;
+    const attackerCard = characterCardData[attacker.id] || {};
+    attacker.attackUsed = true;
+    opponentBaseDurability = Math.max(0, opponentBaseDurability - 1);
+    const durabilityDisplay = opponentBaseArea?.querySelector(".opponent-base-durability");
+    if (durabilityDisplay) durabilityDisplay.textContent = "●".repeat(opponentBaseDurability);
+    pendingAction = null;
+    selectedFieldIndex = null;
+    playerHandArea.classList.remove("attack-skill-selecting");
+    playerHandArea.querySelectorAll(".battle-hand-card").forEach((button) => button.classList.remove("attack-skill-target"));
+    renderBattleCards();
+    actionType.textContent = "BASE ATTACK";
+    actionName.textContent = attackerCard.name || "攻撃";
+    actionInfo.textContent = "敵フィールドにキャラがいないため、相手ベースへ直接攻撃！";
+    actionButtons.innerHTML = "";
+    actionMessage.textContent = "ベース耐久を1減らしたよ。残り耐久：" + opponentBaseDurability + (opponentBaseDurability === 0 ? "／勝利！" : "") + "　攻撃権を1つ消費したよ。";
+    cardActionOverlay.hidden = false;
+  }
+
   function resolveNormalAttack(enemyIndex) {
     const attacker = fieldCards[selectedFieldIndex];
     const enemy = opponentFieldCards[enemyIndex];
@@ -3727,6 +3751,12 @@ function showBattleScreen() {
     actionButtons.innerHTML = "";
     actionMessage.textContent = "攻撃権を1つ消費したよ。";
     cardActionOverlay.hidden = false;
+  }
+
+  if (opponentBaseArea) {
+    opponentBaseArea.addEventListener("click", () => {
+      if (pendingAction === "attack-target" && selectedFieldIndex !== null && !opponentFieldCards.some(Boolean)) resolveBaseAttack();
+    });
   }
 
   function closeBattleCardActions() {
