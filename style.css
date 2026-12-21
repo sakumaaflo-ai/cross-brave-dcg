@@ -2386,11 +2386,11 @@ body {
   border-radius: 4px;
   gap: 1px;
 }
-/* イラストはキャラ・スキル共通の固定位置に配置 */
+/* フィールドのイラストは手札と同じ位置・サイズに統一 */
 .player-field .game-card .battle-card-face > .battle-card-illustration,
 .opponent-field .game-card .battle-card-face > .battle-card-illustration {
   position: absolute;
-  top: 16px;
+  top: 15px;
   left: 50%;
   transform: translateX(-50%);
   flex: none;
@@ -2398,17 +2398,17 @@ body {
 }
 .player-field .game-card .battle-card-illustration,
 .opponent-field .game-card .battle-card-illustration {
-  width: 72px;
-  height: 72px;
-  min-width: 72px;
-  min-height: 72px;
-  max-width: 72px;
-  max-height: 72px;
+  width: 54px;
+  height: 54px;
+  min-width: 54px;
+  min-height: 54px;
+  max-width: 54px;
+  max-height: 54px;
   aspect-ratio: 1 / 1;
-  flex: 0 0 72px;
+  flex: 0 0 54px;
 }
 
-/* フィールドの攻防・リソースはイラストより手前に表示 */
+/* 攻防・リソースをイラスト直下に詰めて配置 */
 .player-field .game-card .battle-card-stats,
 .opponent-field .game-card .battle-card-stats,
 .player-field .game-card .battle-card-resources,
@@ -2422,11 +2422,13 @@ body {
 }
 .player-field .game-card .battle-card-stats,
 .opponent-field .game-card .battle-card-stats {
-  bottom: 17px;
+  top: 71px;
+  bottom: auto;
 }
 .player-field .game-card .battle-card-resources,
 .opponent-field .game-card .battle-card-resources {
-  bottom: 3px;
+  top: 84px;
+  bottom: auto;
 }
 
 /* ベースカードは通常カードを横向きにした比率（7:5） */
