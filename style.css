@@ -1796,6 +1796,10 @@ body {
   transform: translate(var(--move-x), var(--move-y)) scale(.72);
   opacity: .15;
 }
+.battle-moving-card-face-down.battle-moving-card-active {
+  opacity: 1;
+  transform: translate(var(--move-x), var(--move-y)) scale(1);
+}
 .battle-moving-card-face {
   transition: transform .16s ease;
   backface-visibility: hidden;
@@ -1857,7 +1861,7 @@ body {
 @keyframes deck-shuffle-lower {
   0%, 100% { transform: translateY(0); opacity: 0; }
   8%, 25%, 42%, 59%, 76%, 93% { opacity: 1; transform: translateY(0); }
-  14%, 48%, 82% { transform: translateY(18px); }
+  14%, 48%, 82% { transform: translateY(32px); }
   20%, 54%, 88% { transform: translateY(0); }
 }
 
