@@ -2333,14 +2333,14 @@ const skillCardData = {
   },
   "cardfae2e0e6": {
     "type": "skill",
-    "name": "嵐槍",
+    "name": "槍嵐",
     "groups": [
       "天技"
     ],
     "condition": "【天使】",
     "costText": "天力2",
     "description": "敵2体に1ダメージを与える。このスキルで敵をリタイアさせた数だけ自分はドローできる。",
-    "sourceText": "skill\n\n**嵐槍**\n\n【天技】\n\nイラスト（正方形のフレーム）\n\n条件：【天使】\n\n消費：天力2\n\n効果：敵2体に1ダメージを与える。このスキルで敵をリタイアさせた数だけ自分はドローできる。"
+    "sourceText": "skill\n\n**槍嵐**\n\n【天技】\n\nイラスト（正方形のフレーム）\n\n条件：【天使】\n\n消費：天力2\n\n効果：敵2体に1ダメージを与える。このスキルで敵をリタイアさせた数だけ自分はドローできる。"
   },
   "cardb4b0c928": {
     "type": "skill",
@@ -2623,7 +2623,9 @@ function showDeckBuilder() {
     ["紅炎流", "こうえんりゅう"],
     ["白炎流", "はくえんりゅう"],
     ["X-TUBER", "エックスチューバー"],
-    ["ガルンビカイナ", "エスクトゥ"],
+    ["筋肉大膨張砲", "スーパーパンプアップ・キャノン"],
+    ["零煩", "れいぼん"],
+    ["黄金の星果", "フォス・クリュソス"],
     ["神の塔", "テオンピルゴス"],
     ["神兵隊", "ストラティオーティス"],
     ["大神官", "メガレシノディア"],
@@ -2775,7 +2777,7 @@ function showDeckBuilder() {
       health: card.health ? "●".repeat(card.health) : "",
       growthCondition: card.growthCondition || card.entryCondition || "",
       condition: card.condition || "",
-      cost: card.costText || "",
+      cost: (card.costText || "").replace(/\b(magic|heaven|nether|imagination)(?=\d|$)/gi, (key) => ({ magic: "魔力", heaven: "天力", nether: "冥力", imagination: "想像力" }[key.toLowerCase()] || key)),
       description: card.description || "",
       stats: [card.attack != null ? "攻" + card.attack : "", card.defense != null ? "防" + card.defense : "", card.resources ? Object.entries(card.resources).map(([key,value]) => ({ magic: "魔力", heaven: "天力", nether: "冥力", imagination: "想像力" }[key] || key) + value).join(" ") : ""].filter(Boolean).join("　")
     };
@@ -2788,7 +2790,7 @@ function showDeckBuilder() {
       richValues[prefix + "name"] = effect.name || "効果";
       richValues[prefix + "condition"] = effect.condition || "なし";
       const resourceNames = { magic: "魔力", heaven: "天力", nether: "冥力", imagination: "想像力" };
-      const costText = effect.costText || (effect.cost ? Object.entries(effect.cost).map(([key,value]) => (resourceNames[key] || key) + value).join("／") : "");
+      const costText = effect.costText || (effect.cost ? Object.entries(effect.cost).map(([key,value]) => (resourceNames[key.toLowerCase()] || key) + value).join("／") : "");
       richValues[prefix + "cost"] = costText.replace(/\b(magic|heaven|nether|imagination)(?=\d|$)/gi, (key) => resourceNames[key.toLowerCase()] || key);
       richValues[prefix + "description"] = effect.description || "";
       return `
