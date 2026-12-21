@@ -1921,15 +1921,15 @@ body {
   inset: 0;
   z-index: 2;
   width: 100%;
-  border: 2px dashed #d6b45f;
+  border: 2px dashed #e34b4b;
   border-radius: 6px;
-  background: rgba(20, 29, 43, 0.92);
-  color: #f5d77e;
+  background: rgba(35, 12, 18, 0.94);
+  color: #ff3b3b;
   font-size: clamp(22px, 4vw, 36px);
   font-weight: 900;
   letter-spacing: 2px;
-  text-shadow: 0 0 10px rgba(245, 215, 126, 0.55);
-  cursor: default;
+  text-shadow: 0 0 12px rgba(255, 45, 45, 0.75);
+  cursor: pointer;
 }
 
 .base-attack-banner:disabled {
