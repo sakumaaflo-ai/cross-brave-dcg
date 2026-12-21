@@ -2588,6 +2588,141 @@ function showMatchMode() {
   game.querySelector("#match-home").addEventListener("click", showHomeScreen);
 }
 
+const rubyReadingDictionary = [
+  ["氷結連弾", "ガトリングフリーズ"],
+  ["刻銘", "ネームド"],
+  ["第二の契約者", "セカンドファミリア"],
+  ["第三の契約者", "サードファミリア"],
+  ["第十の契約者", "クロスファミリア"],
+  ["究極紅蓮拳", "きゅうきょくぐれんけん"],
+  ["激烈紅蓮拳", "げきれつぐれんけん"],
+  ["紅蓮拳", "ぐれんけん"],
+  ["天技", "てんぎ"],
+  ["蒼い三日月", "クレセントブルー"],
+  ["紅炎流", "こうえんりゅう"],
+  ["白炎流", "はくえんりゅう"],
+  ["X-TUBER", "エックスチューバー"],
+  ["筋肉大膨張砲", "スーパーパンプアップ・キャノン"],
+  ["零煩", "れいぼん"],
+  ["死霊の進軍", "インティファード・アルワーフ"],
+  ["霊魂", "スピリット"],
+  ["召喚", "サモン"],
+  ["黄金の星果", "フォス・クリュソス"],
+  ["神の塔", "テオンピルゴス"],
+  ["神兵隊", "ストラティオーティス"],
+  ["大神官", "メガレシノディア"],
+  ["神官", "シノディア"],
+  ["娑卍那組", "サバンナぐみ"],
+  ["七落閻", "ドミネイトセヴン"],
+  ["双魔統", "ツインルーラー"],
+  ["四鎋戦犯", "しかつせんぱん"],
+  ["五国大戦", "ごこくたいせん"],
+  ["三牙鬼", "トライデント"],
+  ["神域", "しんいき"],
+  ["六柱神", "ヘキサスヒエロス"],
+  ["筋肉大膨張号X", "スーパーパンプアップ・エックス"],
+  ["神の杖", "ラヴドス"],
+  ["星船", "イサルオンツィ"],
+  ["魔力吸収角輪", "マジックアブソープションリング"],
+  ["自動修復テープ", "オートリペアテープ"],
+  ["魔法薬", "ポーション"],
+  ["夢想の絵筆", "アメツァレン・ピンツェラ"],
+  ["友好の腕輪", "フレンドシップリング"],
+  ["封印帯", "シールベルト"],
+  ["魔力吸引機", "マジックバキューマー"],
+  ["封印黒鎖", "シールチェイン"],
+  ["治癒カプセル", "カプスラ・イアーシス"],
+  ["千里鏡", "カフレフティス"],
+  ["虚像", "イーツァル"],
+  ["箱", "ガルツェル"],
+  ["槍嵐", "ティエラ"],
+  ["反転大鏡", "アンチミラー"],
+  ["反射", "ミラー"],
+  ["拡大", "エクスパンド"],
+  ["複製", "コピー"],
+  ["選定", "セレクト"],
+  ["遮断", "アイソレイト"],
+  ["動力維持", "パワーキープ"],
+  ["追尾", "トラック"],
+  ["強制睡眠", "フォールアスリープ"],
+  ["浮遊", "フロート"],
+  ["光縄", "ライトロープ"],
+  ["分裂", "ダブル"],
+  ["甲空", "エアシールド"],
+  ["斬空", "エアブレード"],
+  ["魔力遮断壁", "アイソレイトバリア"],
+  ["魔獣の召喚", "サモン"],
+  ["使い魔", "ファミリア"],
+  ["召喚獣", "サーヴァントビースト"],
+  ["浮遊移動", "フロートムーヴ"],
+  ["超移動", "ちょうムーヴ"],
+  ["鎌鼬", "デスゲイル"],
+  ["上昇気流", "アップドラフト"],
+  ["雷地雷", "サンダーマイン"],
+  ["灰燼光", "インシネレイター"],
+  ["全てを断ち切る聖剣", "クシフォス・パンテムノン"],
+  ["咬み千切る光輪", "ハロス・ダクヌーサ"],
+  ["壊乱紅蓮拳", "かいらんぐれんけん"],
+  ["起牙丸", "きがまる"],
+  ["不可視の拳", "パンチャー"],
+  ["竜憑共鳴", "ルナ・モタナー"],
+  ["竜憑依", "ルナ・ゴラド"],
+  ["悪魔の囁き", "デビルズコール"],
+  ["運命の遊戯", "ルアバ・アル・マシール"],
+  ["決定結界", "サンクチュアリ"],
+  ["浄化", "カタルシス"],
+  ["氷結", "フリージング"],
+  ["残骸穿荊", "デブリスティンガー"],
+  ["甲氷層", "アイスシールド"],
+  ["大氷壁", "アイスウォール"],
+  ["死体操術", "ネクロマンシー"],
+  ["死体人形の舞踏会", "ボール・オブ・ドールズ"],
+  ["紫炎流", "しえんりゅう"],
+  ["紅蓮壁", "ぐれんへき"],
+  ["爆薬魔拳", "ばくやくまけん"],
+  ["白の世界の最果て", "ホワイト・エンド"],
+  ["叢雲渦", "むらくものうず"],
+  ["叢雲雨", "むらくものあめ"],
+  ["杭打ち", "イルツェア"],
+  ["断罪落刃", "ギロティナ"],
+  ["魔力分解", "デセギテ"],
+  ["異空検出", "アナザーセンス"],
+  ["魔力連結", "マジックコネクト"],
+  ["完全追尾", "パーフェクトトラック"],
+  ["心肺停止", "ストップオブライフ"],
+  ["蒼炎流", "そうえんりゅう"],
+  ["纒衣紅蓮拳", "てんいぐれんけん"],
+  ["紅蓮白壁", "ぐれんはくへき"],
+  ["紅蓮ノ大白蛇", "クリムゾン・ホワイトスネーク"],
+  ["叢雲梯子", "むらくものはしご"],
+  ["第十使い魔", "クロスファミリア"]
+];
+
+function getRubyEntriesForText(value) {
+  const source = String(value ?? "");
+  return rubyReadingDictionary
+    .filter(([text]) => source.includes(text))
+    .map(([text, reading]) => ({ text, reading }));
+}
+
+function getRubyEntriesForText(value) {
+  const source = String(value ?? "");
+  return rubyReadingDictionary.filter(([text]) => source.includes(text)).map(([text, reading]) => ({ text, reading }));
+}
+
+function fitRubyReadings(root) {
+  root.querySelectorAll(".detail-ruby").forEach((ruby) => {
+    const base = ruby.querySelector(".detail-ruby-base");
+    const reading = ruby.querySelector(".detail-ruby-reading");
+    if (!base || !reading) return;
+    const baseWidth = base.getBoundingClientRect().width;
+    const readingWidth = reading.getBoundingClientRect().width;
+    const maxWidth = baseWidth * 0.96;
+    const scale = readingWidth > 0 ? Math.min(1, maxWidth / readingWidth) : 1;
+    reading.style.transform = `translateX(-50%) scaleX(${scale})`;
+  });
+}
+
 function showDeckBuilder(deckId) {
   const game = document.getElementById("game");
   const allCards = [
@@ -2732,123 +2867,6 @@ function showDeckBuilder(deckId) {
   };
 
   // 作品資料_v1「2. 用語」で読みが明記された語。曖昧な「召喚」「瞬間移動」などは文脈確認まで登録しない。
-  const rubyReadingDictionary = [
-    ["氷結連弾", "ガトリングフリーズ"],
-    ["刻銘", "ネームド"],
-    ["第二の契約者", "セカンドファミリア"],
-    ["第三の契約者", "サードファミリア"],
-    ["第十の契約者", "クロスファミリア"],
-    ["究極紅蓮拳", "きゅうきょくぐれんけん"],
-    ["激烈紅蓮拳", "げきれつぐれんけん"],
-    ["紅蓮拳", "ぐれんけん"],
-    ["天技", "てんぎ"],
-    ["蒼い三日月", "クレセントブルー"],
-    ["紅炎流", "こうえんりゅう"],
-    ["白炎流", "はくえんりゅう"],
-    ["X-TUBER", "エックスチューバー"],
-    ["筋肉大膨張砲", "スーパーパンプアップ・キャノン"],
-    ["零煩", "れいぼん"],
-    ["死霊の進軍", "インティファード・アルワーフ"],
-    ["霊魂", "スピリット"],
-    ["召喚", "サモン"],
-    ["黄金の星果", "フォス・クリュソス"],
-    ["神の塔", "テオンピルゴス"],
-    ["神兵隊", "ストラティオーティス"],
-    ["大神官", "メガレシノディア"],
-    ["神官", "シノディア"],
-    ["娑卍那組", "サバンナぐみ"],
-    ["七落閻", "ドミネイトセヴン"],
-    ["双魔統", "ツインルーラー"],
-    ["四鎋戦犯", "しかつせんぱん"],
-    ["五国大戦", "ごこくたいせん"],
-    ["三牙鬼", "トライデント"],
-    ["神域", "しんいき"],
-    ["六柱神", "ヘキサスヒエロス"],
-    ["筋肉大膨張号X", "スーパーパンプアップ・エックス"],
-    ["神の杖", "ラヴドス"],
-    ["星船", "イサルオンツィ"],
-    ["魔力吸収角輪", "マジックアブソープションリング"],
-    ["自動修復テープ", "オートリペアテープ"],
-    ["魔法薬", "ポーション"],
-    ["夢想の絵筆", "アメツァレン・ピンツェラ"],
-    ["友好の腕輪", "フレンドシップリング"],
-    ["封印帯", "シールベルト"],
-    ["魔力吸引機", "マジックバキューマー"],
-    ["封印黒鎖", "シールチェイン"],
-    ["治癒カプセル", "カプスラ・イアーシス"],
-    ["千里鏡", "カフレフティス"],
-    ["虚像", "イーツァル"],
-    ["箱", "ガルツェル"],
-    ["槍嵐", "ティエラ"],
-    ["反転大鏡", "アンチミラー"],
-    ["反射", "ミラー"],
-    ["拡大", "エクスパンド"],
-    ["複製", "コピー"],
-    ["選定", "セレクト"],
-    ["遮断", "アイソレイト"],
-    ["動力維持", "パワーキープ"],
-    ["追尾", "トラック"],
-    ["強制睡眠", "フォールアスリープ"],
-    ["浮遊", "フロート"],
-    ["光縄", "ライトロープ"],
-    ["分裂", "ダブル"],
-    ["甲空", "エアシールド"],
-    ["斬空", "エアブレード"],
-    ["魔力遮断壁", "アイソレイトバリア"],
-    ["魔獣の召喚", "サモン"],
-    ["使い魔", "ファミリア"],
-    ["召喚獣", "サーヴァントビースト"],
-    ["浮遊移動", "フロートムーヴ"],
-    ["超移動", "ちょうムーヴ"],
-    ["鎌鼬", "デスゲイル"],
-    ["上昇気流", "アップドラフト"],
-    ["雷地雷", "サンダーマイン"],
-    ["灰燼光", "インシネレイター"],
-    ["全てを断ち切る聖剣", "クシフォス・パンテムノン"],
-    ["咬み千切る光輪", "ハロス・ダクヌーサ"],
-    ["壊乱紅蓮拳", "かいらんぐれんけん"],
-    ["起牙丸", "きがまる"],
-    ["不可視の拳", "パンチャー"],
-    ["竜憑共鳴", "ルナ・モタナー"],
-    ["竜憑依", "ルナ・ゴラド"],
-    ["悪魔の囁き", "デビルズコール"],
-    ["運命の遊戯", "ルアバ・アル・マシール"],
-    ["決定結界", "サンクチュアリ"],
-    ["浄化", "カタルシス"],
-    ["氷結", "フリージング"],
-    ["残骸穿荊", "デブリスティンガー"],
-    ["甲氷層", "アイスシールド"],
-    ["大氷壁", "アイスウォール"],
-    ["死体操術", "ネクロマンシー"],
-    ["死体人形の舞踏会", "ボール・オブ・ドールズ"],
-    ["紫炎流", "しえんりゅう"],
-    ["紅蓮壁", "ぐれんへき"],
-    ["爆薬魔拳", "ばくやくまけん"],
-    ["白の世界の最果て", "ホワイト・エンド"],
-    ["叢雲渦", "むらくものうず"],
-    ["叢雲雨", "むらくものあめ"],
-    ["杭打ち", "イルツェア"],
-    ["断罪落刃", "ギロティナ"],
-    ["魔力分解", "デセギテ"],
-    ["異空検出", "アナザーセンス"],
-    ["魔力連結", "マジックコネクト"],
-    ["完全追尾", "パーフェクトトラック"],
-    ["心肺停止", "ストップオブライフ"],
-    ["蒼炎流", "そうえんりゅう"],
-    ["纒衣紅蓮拳", "てんいぐれんけん"],
-    ["紅蓮白壁", "ぐれんはくへき"],
-    ["紅蓮ノ大白蛇", "クリムゾン・ホワイトスネーク"],
-    ["叢雲梯子", "むらくものはしご"],
-    ["第十使い魔", "クロスファミリア"]
-  ];
-
-  function getRubyEntriesForText(value) {
-    const source = String(value ?? "");
-    return rubyReadingDictionary
-      .filter(([text]) => source.includes(text))
-      .map(([text, reading]) => ({ text, reading }));
-  }
-
   function searchForDetailTerm(term, overlay) {
     filter = "all";
     filterSelect.value = "all";
@@ -2923,19 +2941,6 @@ function showDeckBuilder(deckId) {
       target.appendChild(ruby);
       index += match.text.length;
     }
-  }
-
-  function fitRubyReadings(root) {
-    root.querySelectorAll(".detail-ruby").forEach((ruby) => {
-      const base = ruby.querySelector(".detail-ruby-base");
-      const reading = ruby.querySelector(".detail-ruby-reading");
-      if (!base || !reading) return;
-      const baseWidth = base.getBoundingClientRect().width;
-      const readingWidth = reading.getBoundingClientRect().width;
-      const maxWidth = baseWidth * 0.96;
-      const scale = readingWidth > 0 ? Math.min(1, maxWidth / readingWidth) : 1;
-      reading.style.transform = `translateX(-50%) scaleX(${scale})`;
-    });
   }
 
   function showCardDetail(id, card) {
@@ -4122,13 +4127,78 @@ function showBattleScreen() {
   };
 
   function renderBattleDetailText(target, value, rubyEntries = [], enableSearchLinks = false, sourceView = "original") {
-    renderDetailText(
-      target,
-      value,
-      rubyEntries,
-      enableSearchLinks,
-      (term) => battleSearchForTerm(term, sourceView)
-    );
+    const source = String(value ?? "");
+    const entries = (rubyEntries || []).filter((entry) => entry && entry.text && entry.reading).sort((a, b) => b.text.length - a.text.length);
+    const appendRubyText = (parent, text) => {
+      let index = 0;
+      while (index < text.length) {
+        const match = entries.find((entry) => text.startsWith(entry.text, index));
+        if (!match) {
+          parent.appendChild(document.createTextNode(text[index++]));
+          continue;
+        }
+        const ruby = document.createElement("span");
+        ruby.className = "detail-ruby";
+        const base = document.createElement("span");
+        base.className = "detail-ruby-base";
+        base.textContent = match.text;
+        const reading = document.createElement("span");
+        reading.className = "detail-ruby-reading";
+        reading.textContent = match.reading;
+        ruby.append(base, reading);
+        parent.appendChild(ruby);
+        index += match.text.length;
+      }
+    };
+    target.replaceChildren();
+    let index = 0;
+    while (index < source.length) {
+      const opener = source[index];
+      if (enableSearchLinks && (opener === "【" || opener === "『" || opener === "《")) {
+        const closer = opener === "【" ? "】" : opener === "『" ? "』" : "》";
+        const end = source.indexOf(closer, index + 1);
+        if (end > index + 1) {
+          target.appendChild(document.createTextNode(opener));
+          const content = source.slice(index + 1, end);
+          const parts = opener === "【" ? content.split(/(／|、|,)/) : [content];
+          parts.forEach((part) => {
+            if (!part) return;
+            if (/^(／|、|,)$/.test(part)) {
+              target.appendChild(document.createTextNode(part));
+              return;
+            }
+            const button = document.createElement("button");
+            button.type = "button";
+            button.className = "detail-search-link";
+            appendRubyText(button, part);
+            button.addEventListener("click", (event) => {
+              event.stopPropagation();
+              battleSearchForTerm(part, sourceView);
+            });
+            target.appendChild(button);
+          });
+          target.appendChild(document.createTextNode(closer));
+          index = end + 1;
+          continue;
+        }
+      }
+      const match = entries.find((entry) => source.startsWith(entry.text, index));
+      if (!match) {
+        target.appendChild(document.createTextNode(source[index++]));
+        continue;
+      }
+      const ruby = document.createElement("span");
+      ruby.className = "detail-ruby";
+      const base = document.createElement("span");
+      base.className = "detail-ruby-base";
+      base.textContent = match.text;
+      const reading = document.createElement("span");
+      reading.className = "detail-ruby-reading";
+      reading.textContent = match.reading;
+      ruby.append(base, reading);
+      target.appendChild(ruby);
+      index += match.text.length;
+    }
   }
 
   function showBattleSearchCard(id, card) {
