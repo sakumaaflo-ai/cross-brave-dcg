@@ -4216,7 +4216,14 @@ function showBattleScreen() {
     fitRubyReadings(actionInfo);
   }
 
+  function resetBattleDetailViews() {
+    cardActionOverlay.querySelector(".battle-card-detail-layout").hidden = false;
+    battleSearchView.hidden = true;
+    battleSearchCardView.hidden = true;
+  }
+
   function showOpponentFieldCardDetails(index) {
+    resetBattleDetailViews();
     const entry = opponentFieldCards[index];
     if (!entry) return;
     const card = characterCardData[entry.id] || {};
@@ -4232,6 +4239,7 @@ function showBattleScreen() {
   }
 
   function showFieldCardActions(index) {
+    resetBattleDetailViews();
     const entry = fieldCards[index];
     if (!entry) return;
     const card = characterCardData[entry.id] || {};
@@ -4266,6 +4274,7 @@ function showBattleScreen() {
 
 
   function showBattleCardActions(index) {
+    resetBattleDetailViews();
     const entry = handCards[index];
     if (!entry) return;
     const card = characterCardData[entry.id] || skillCardData[entry.id];
