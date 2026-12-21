@@ -2014,3 +2014,25 @@ body {
   0%, 100% { filter: brightness(1); opacity: 1; }
   50% { filter: brightness(2.8); opacity: .2; }
 }
+
+
+/* ダメージ数値の浮き上がり表示 */
+.damage-number-popup {
+  position: fixed;
+  z-index: 280;
+  transform: translate(-50%, -50%);
+  color: #ff3b3b;
+  font-size: clamp(28px, 4vw, 42px);
+  font-weight: 1000;
+  line-height: 1;
+  letter-spacing: 1px;
+  -webkit-text-stroke: 1px #fff;
+  text-shadow: 0 2px 5px #000, 0 0 12px rgba(255, 45, 45, .8);
+  pointer-events: none;
+  animation: damage-number-float .95s ease-out forwards;
+}
+@keyframes damage-number-float {
+  0% { opacity: 0; transform: translate(-50%, 0) scale(.8); }
+  15% { opacity: 1; transform: translate(-50%, -8px) scale(1.08); }
+  100% { opacity: 0; transform: translate(-50%, -48px) scale(1); }
+}
