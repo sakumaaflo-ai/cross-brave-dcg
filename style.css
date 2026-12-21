@@ -1918,8 +1918,10 @@ body {
 
 /* バトル中の技カード選択・重ね表示 */
 .player-hand.attack-skill-selecting .battle-hand-card.attack-skill-target {
-  outline: 3px solid #e5c77f;
+  outline: 3px solid #35aaff;
+  outline-offset: 2px;
   filter: brightness(1.25);
+  box-shadow: 0 0 12px rgba(35, 160, 255, .9);
 }
 .battle-skill-overlay-card {
   position: fixed;
@@ -3191,4 +3193,17 @@ body {
     flex-basis: 34%;
     width: 34%;
   }
+}
+
+
+/* 攻撃フェイズ：攻撃権・攻撃対象を色で表示 */
+.player-field .card-slot.attack-available {
+  outline: 3px solid #35aaff;
+  outline-offset: 2px;
+  box-shadow: 0 0 12px rgba(35, 160, 255, .85);
+}
+.opponent-field .card-slot.attack-target {
+  outline: 3px solid #ff3b3b;
+  outline-offset: 2px;
+  box-shadow: 0 0 12px rgba(255, 45, 45, .9);
 }
