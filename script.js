@@ -3647,6 +3647,8 @@ function showBattleScreen() {
         placed.type = "button";
         placed.className = "game-card";
         placed.appendChild(createBattleCardFace(card, enemy));
+        slot.appendChild(placed);
+        if (card.health != null) slot.appendChild(createHealthPips(card, enemy));
         placed.addEventListener("click", (event) => {
           event.stopPropagation();
           if (pendingAction === "attack-target" && selectedFieldIndex !== null) {
@@ -3655,7 +3657,6 @@ function showBattleScreen() {
             showOpponentFieldCardDetails(index);
           }
         });
-        slot.appendChild(placed);
       }
     });
     [...playerFieldArea.querySelectorAll(".card-slot")].forEach((slot, index) => {
@@ -3667,6 +3668,8 @@ function showBattleScreen() {
         placed.type = "button";
         placed.className = "game-card";
         placed.appendChild(createBattleCardFace(card, fieldCards[index]));
+        slot.appendChild(placed);
+        if (card.health != null) slot.appendChild(createHealthPips(card, fieldCards[index]));
         placed.addEventListener("click", (event) => {
           event.stopPropagation();
           showFieldCardActions(index);
@@ -3838,9 +3841,9 @@ function showBattleScreen() {
     const next = Math.max(0, Math.min(card.health, previous + amount));
     if (next === previous) return;
     entry.currentHealth = next;
-    const healthArea = cardElement?.querySelector(".battle-card-health");
+    const healthArea = cardElement?.parentElement?.querySelector(".battle-card-health");
     if (healthArea) {
-      [...healthArea.children].forEach((pip, index) => pip.classList.toggle("is-lost", index >= next));
+      [...healthArea.children].filter((pip) => pip.classList.contains("health-pip")).forEach((pip, index) => pip.classList.toggle("is-lost", index >= next));
       showChangeNumber(healthArea, next - previous, next > previous ? "gain" : "damage");
     }
   }
@@ -3852,24 +3855,14 @@ function showBattleScreen() {
     const name = document.createElement("div");
     name.className = "battle-card-name";
     let displayName = card.name || "カード";
-    const longNameBreak = displayName.match(/^(.+?)(-[^ー].*)$/);
-    if (displayName.length >= 10 && longNameBreak) displayName = longNameBreak[1] + "\n" + longNameBreak[2];
+    if (Array.from(displayName).length > 12) {
+      const chars = Array.from(displayName);
+      displayName = chars.slice(0, 12).join("") + "\n" + chars.slice(12).join("");
+    }
     name.textContent = displayName;
     name.title = card.name || "";
-    if (displayName.length >= 10) name.classList.add("is-long");
+    if (Array.from(card.name || "").length > 12) name.classList.add("is-long");
     face.appendChild(name);
-
-    if (card.health != null) {
-      const health = document.createElement("div");
-      health.className = "battle-card-health";
-      const current = Math.max(0, Math.min(card.health, entry.currentHealth ?? card.health));
-      for (let i = 0; i < card.health; i++) {
-        const pip = document.createElement("span");
-        pip.className = "health-pip" + (i >= current ? " is-lost" : "");
-        health.appendChild(pip);
-      }
-      face.appendChild(health);
-    }
 
     const illustration = document.createElement("div");
     illustration.className = "battle-card-illustration";
