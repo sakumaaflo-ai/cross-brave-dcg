@@ -2422,12 +2422,12 @@ body {
 }
 .player-field .game-card .battle-card-stats,
 .opponent-field .game-card .battle-card-stats {
-  top: 71px;
+  top: 89px;
   bottom: auto;
 }
 .player-field .game-card .battle-card-resources,
 .opponent-field .game-card .battle-card-resources {
-  top: 84px;
+  top: 101px;
   bottom: auto;
 }
 
