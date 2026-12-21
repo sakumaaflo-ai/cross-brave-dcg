@@ -3343,6 +3343,8 @@ function showBattleScreen() {
   const activeDeckId = localStorage.getItem("crossBraveActiveDeckId");
   const savedDeck = decks.find((item) => item.id === activeDeckId) || decks.find((item) => item.cardIds?.length === DECK_SIZE);
   const playerCard = baseCardData[savedDeck?.baseId] || baseCardData.worldAllianceHQ;
+  const opponentBaseEntry = Object.entries(baseCardData).find(([id]) => id !== (savedDeck?.baseId || "worldAllianceHQ")) || Object.entries(baseCardData)[0];
+  const opponentCard = opponentBaseEntry?.[1] || playerCard;
   playerBase.querySelector(".base-name").textContent = playerCard.name;
   playerBase.querySelector(".base-durability").textContent =
     "●".repeat(playerCard.durability);
@@ -3365,8 +3367,8 @@ function showBattleScreen() {
   const opponentFieldCards = [null, null, null, null, null];
   let opponentRetireCount = 0;
   let playerRetireCount = 0;
-  let opponentBaseDurability = 5;
-  if (opponentBaseArea) opponentBaseArea.innerHTML = '<span>相手ベース</span><span class="opponent-base-durability">' + "●".repeat(opponentBaseDurability) + '</span>';
+  let opponentBaseDurability = opponentCard.durability || 5;
+  if (opponentBaseArea) opponentBaseArea.innerHTML = '<span>' + opponentCard.name + '</span><span class="opponent-base-durability">' + "●".repeat(opponentBaseDurability) + '</span>';
   const testEnemyId = Object.keys(characterCardData)[0];
   if (testEnemyId) opponentFieldCards[2] = { id: testEnemyId, currentHealth: characterCardData[testEnemyId].health, testEnemy: true };
   let drawReturnMode = false;
@@ -3564,12 +3566,8 @@ function showBattleScreen() {
       button.draggable = card.type !== "skill" && !drawReturnMode;
       button.dataset.handIndex = String(index);
       button.title = card.name;
-      if (card.type === "skill") {
-        button.textContent = card.name;
-        button.classList.add("is-skill-card");
-      } else {
-        button.appendChild(createBattleCardFace(card, { currentHealth: card.health }));
-      }
+      button.appendChild(createBattleCardFace(card, { currentHealth: card.health }));
+      if (card.type === "skill") button.classList.add("is-skill-card");
       if (drawReturnMode) button.classList.add("draw-selectable");
       button.addEventListener("click", (event) => {
         event.stopPropagation();
@@ -3850,6 +3848,7 @@ function showBattleScreen() {
   function createBattleCardFace(card, entry = {}, options = {}) {
     const face = document.createElement("div");
     face.className = "battle-card-face";
+    face.classList.add(card.type === "skill" ? "card-frame-skill" : (card.growthCondition || /grow up character/i.test(card.sourceText || "") ? "card-frame-growth" : "card-frame-normal"));
     const name = document.createElement("div");
     name.className = "battle-card-name";
     let displayName = card.name || "カード";
@@ -3875,6 +3874,12 @@ function showBattleScreen() {
     const illustration = document.createElement("div");
     illustration.className = "battle-card-illustration";
     face.appendChild(illustration);
+    if (card.type === "skill") {
+      const skillLabel = document.createElement("div");
+      skillLabel.className = "battle-card-skill-label";
+      skillLabel.textContent = "SKILL";
+      face.appendChild(skillLabel);
+    }
 
     if (card.attack != null || card.defense != null) {
       const stats = document.createElement("div");
@@ -4267,6 +4272,51 @@ function showBattleScreen() {
     game.querySelector(".battle-board").appendChild(confirmOverlay);
   }
 
+  function showBaseReveal() {
+    const board = game.querySelector(".battle-board");
+    const reveal = document.createElement("div");
+    reveal.className = "base-reveal-overlay";
+    const makeBase = (card, side) => {
+      const panel = document.createElement("div");
+      panel.className = "base-reveal-card " + side;
+      const title = document.createElement("strong");
+      title.textContent = card.name;
+      const art = document.createElement("div");
+      art.className = "base-reveal-art";
+      art.textContent = "BASE";
+      const durability = document.createElement("span");
+      durability.textContent = "耐久 " + "●".repeat(card.durability || 0);
+      panel.append(title, art, durability);
+      return panel;
+    };
+    const heading = document.createElement("div");
+    heading.className = "base-reveal-heading";
+    heading.textContent = "BASE SET";
+    const cards = document.createElement("div");
+    cards.className = "base-reveal-cards";
+    cards.append(makeBase(opponentCard, "opponent"), makeBase(playerCard, "player"));
+    const proceed = document.createElement("button");
+    proceed.type = "button";
+    proceed.textContent = "フィールドに展開";
+    proceed.addEventListener("click", () => {
+      const artBackground = (card, side) => {
+        const area = side === "player" ? playerFieldArea : opponentFieldArea;
+        area.classList.add("base-art-background");
+        area.dataset.baseName = card.name;
+        area.style.setProperty("--base-art-tint", side === "player" ? "#245b3c" : "#263d56");
+      };
+      artBackground(playerCard, "player");
+      artBackground(opponentCard, "opponent");
+      reveal.classList.add("base-reveal-dismiss");
+      window.setTimeout(() => {
+        reveal.remove();
+        showInitialMulligan();
+      }, 420);
+    });
+    reveal.append(heading, cards, proceed);
+    board.appendChild(reveal);
+  }
+
   function showGameStart() {
     if (cutin) cutin.remove();
     cutin = document.createElement("div");
@@ -4360,7 +4410,7 @@ function showBattleScreen() {
   renderTurn();
   (async () => {
     await addCardsToHand(battleDeck.splice(0, 5));
-    showInitialMulligan();
+    showBaseReveal();
   })();
 
 
