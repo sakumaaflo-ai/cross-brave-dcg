@@ -3421,7 +3421,7 @@ function showBattleScreen() {
     if (drawOverlay) drawOverlay.remove();
     drawOverlay = document.createElement("div");
     drawOverlay.className = "battle-confirm-overlay";
-    drawOverlay.innerHTML = '<div class="battle-confirm-panel"><p>ドローする枚数を選んでね。</p><div><button type="button" class="confirm-yes">1枚ドロー</button><button type="button" class="confirm-no">手札を戻して2枚ドロー</button></div></div>';
+    drawOverlay.innerHTML = '<div class="battle-confirm-panel"><p>ドローする枚数を選択してください。</p><div><button type="button" class="confirm-yes">1枚ドロー</button><button type="button" class="confirm-no">手札を戻して2枚ドロー</button></div></div>';
     const buttons = drawOverlay.querySelectorAll("button");
     buttons[0].addEventListener("click", () => {
       drawPlayerCards(1);
@@ -3431,7 +3431,7 @@ function showBattleScreen() {
       if (!handCards.length) return;
       drawReturnMode = true;
       drawOverlay.className = "draw-return-prompt";
-      drawOverlay.innerHTML = '<div class="draw-return-prompt-panel"><p>デッキの一番下へ戻す手札を1枚選んでね。</p><button type="button" class="confirm-no">キャンセル</button></div>';
+      drawOverlay.innerHTML = '<div class="draw-return-prompt-panel"><p>デッキの一番下に戻すカードを選択してください。</p><button type="button" class="confirm-no">キャンセル</button></div>';
       drawOverlay.querySelector("button").addEventListener("click", () => {
         drawReturnMode = false;
         if (drawOverlay) drawOverlay.remove();
@@ -3461,10 +3461,6 @@ function showBattleScreen() {
         event.stopPropagation();
         if (suppressNextHandClick) {
           suppressNextHandClick = false;
-          return;
-        }
-        if (drawReturnMode) {
-          returnHandCardForDraw(index);
           return;
         }
         showBattleCardActions(index);
@@ -3561,7 +3557,13 @@ function showBattleScreen() {
     ].filter(Boolean).join("　");
     actionButtons.innerHTML = "";
     actionMessage.textContent = "";
-    if (isCharacter) {
+    if (drawReturnMode) {
+      const returnButton = document.createElement("button");
+      returnButton.type = "button";
+      returnButton.textContent = "デッキに戻す";
+      returnButton.addEventListener("click", () => returnHandCardForDraw(index));
+      actionButtons.appendChild(returnButton);
+    } else if (isCharacter) {
       const deploy = document.createElement("button");
       deploy.type = "button";
       deploy.textContent = "参戦";
@@ -3581,7 +3583,7 @@ function showBattleScreen() {
       });
       actionButtons.appendChild(deploy);
     }
-    if (hasEffects) {
+    if (hasEffects && !drawReturnMode) {
       const effect = document.createElement("button");
       effect.type = "button";
       effect.textContent = "効果";
