@@ -1850,15 +1850,15 @@ body {
 }
 @keyframes deck-shuffle-upper {
   0%, 100% { transform: translateY(0); opacity: 0; }
-  8%, 25%, 42%, 59%, 76%, 93% { opacity: 1; }
-  14%, 48%, 82% { transform: translate(-5px, -5px); }
+  8%, 25%, 42%, 59%, 76%, 93% { opacity: 1; transform: translate(0, 0); }
+  14%, 48%, 82% { transform: translate(0, 0); }
   20%, 54%, 88% { transform: translate(0, 0); }
 }
 @keyframes deck-shuffle-lower {
   0%, 100% { transform: translateY(0); opacity: 0; }
-  8%, 25%, 42%, 59%, 76%, 93% { opacity: 1; }
-  14%, 48%, 82% { transform: translate(5px, 18px); }
-  20%, 54%, 88% { transform: translate(0, -38px); }
+  8%, 25%, 42%, 59%, 76%, 93% { opacity: 1; transform: translateY(0); }
+  14%, 48%, 82% { transform: translateY(18px); }
+  20%, 54%, 88% { transform: translateY(0); }
 }
 
 
