@@ -2086,16 +2086,16 @@ body {
   height: 6px;
   flex: 0 0 6px;
   box-sizing: border-box;
-  border: 1px solid #35aaff;
+  border: 1px solid #111;
   border-radius: 50%;
-  background: transparent;
+  background: #35aaff;
   box-shadow: none;
 }
 .health-pip.is-lost {
-  border-color: #26313d;
+  border-color: #111;
   background: transparent;
   box-shadow: none;
-  opacity: .65;
+  opacity: 1;
 }
 .battle-card-illustration {
   width: min(100%, 56px);
@@ -2390,7 +2390,7 @@ body {
 .player-field .game-card .battle-card-face > .battle-card-illustration,
 .opponent-field .game-card .battle-card-face > .battle-card-illustration {
   position: absolute;
-  top: 23px;
+  top: 14px;
   left: 50%;
   transform: translateX(-50%);
   flex: none;
@@ -2530,9 +2530,9 @@ body {
   height: 7px;
   flex: 0 0 7px;
   box-sizing: border-box;
-  border: 1px solid #35aaff;
+  border: 1px solid #111;
   border-radius: 50%;
-  background: transparent;
+  background: #35aaff;
   box-shadow: none;
 }
 .player-field .card-slot .health-pip.is-lost,
