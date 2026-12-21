@@ -1916,7 +1916,7 @@ body {
   position: relative;
 }
 
-.base-attack-banner {
+#game .base-attack-banner {
   position: absolute;
   left: 0;
   top: 0;
