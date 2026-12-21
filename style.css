@@ -1879,3 +1879,33 @@ body {
 .player-deck.deck-shuffling::after {
   z-index: 20;
 }
+
+
+/* バトル中の技カード選択・重ね表示 */
+.player-hand.attack-skill-selecting .battle-hand-card.attack-skill-target {
+  outline: 3px solid #e5c77f;
+  filter: brightness(1.25);
+}
+.battle-skill-overlay-card {
+  position: fixed;
+  z-index: 30;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  padding: 5px;
+  border: 2px solid #e5c77f;
+  border-radius: 5px;
+  background: rgba(35, 53, 75, .96);
+  color: #fff;
+  font-size: 11px;
+  text-align: center;
+  pointer-events: none;
+  box-shadow: 0 0 14px rgba(229, 199, 127, .65);
+  animation: battle-skill-flash .7s ease-in-out;
+}
+@keyframes battle-skill-flash {
+  0% { opacity: 0; transform: scale(.7); }
+  18%, 75% { opacity: 1; transform: scale(1); }
+  100% { opacity: 0; transform: scale(.92); }
+}
