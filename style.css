@@ -1947,6 +1947,21 @@ body {
   border-radius: 4px;
   gap: 1px;
 }
+.battle-skill-overlay-card .battle-card-illustration {
+  position: absolute;
+  top: 21px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 77px;
+  height: 77px;
+  min-width: 77px;
+  min-height: 77px;
+  max-width: 77px;
+  max-height: 77px;
+  aspect-ratio: 1 / 1;
+  flex: 0 0 77px;
+  box-sizing: border-box;
+}
 @keyframes battle-skill-flash {
   0% { opacity: 0; transform: scale(.7); }
   18%, 75% { opacity: 1; transform: scale(1); }
