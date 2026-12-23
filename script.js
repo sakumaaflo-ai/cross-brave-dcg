@@ -44,7 +44,16 @@ const characterCardData = {
     attack: 500,
     defense: 600,
     resources: { magic: 6 },
-undefined
+    effects: [{
+      name: "召喚のスペシャリスト",
+      condition: "参戦時",
+      search: {
+        zones: ["deck", "retire"],
+        nameIncludes: "召喚",
+        heading: "デッキ・リタイアから手札に加えるカードを選択してください。"
+      },
+      description: "デッキ・リタイアから『召喚』1枚を手札に加える。"
+    }]
   },
   nouzNome: {
     type: "character",
@@ -3579,7 +3588,10 @@ function showBattleScreen() {
     playerDeckArea.classList.remove("deck-shuffling");
   }
 
-undefined
+  async function addCardsToHand(cardIds, sourceArea = playerDeckArea) {
+    for (const id of cardIds) {
+      if (!id) continue;
+      const source = sourceArea.getBoundingClientRect();
       handCards.push({ id, instance: nextCardInstance++ });
       renderBattleCards();
       renderDeckCounts();
