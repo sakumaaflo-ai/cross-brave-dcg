@@ -672,13 +672,17 @@ const characterCardData = {
     "effects": [
       {
         "name": "魔ーきゅん突撃！",
+        "effectId": "cuteSacrificeBeasts",
         "condition": "自分のメインフェイズ時",
+        "cost": { "magic": 1 },
         "costText": "魔力1",
         "description": "【魔獣】の自キャラを任意の数だけリタイアさせる。リタイアさせた数だけ敵1体にダメージを与える。"
       },
       {
         "name": "炎のライブ",
+        "effectId": "increaseAllAlliesAttack200",
         "condition": "攻撃時",
+        "cost": { "magic": 2 },
         "costText": "魔力2",
         "description": "このターン自キャラ全員の攻撃力を+200する。"
       }
@@ -4144,6 +4148,16 @@ function showBattleScreen() {
           return;
         }
 
+        if (effect.effectId === "increaseAllAlliesAttack200") {
+          fieldCards.forEach((ally) => {
+            if (!ally) return;
+            const allyCard = characterCardData[ally.id] || {};
+            ally.currentAttack = (ally.currentAttack ?? allyCard.attack ?? 0) + 200;
+          });
+          renderBattleCards();
+          return;
+        }
+
         if (effect.effectId === "damageAllEnemies1") {
           const targets = opponentFieldCards
             .map((entry, index) => entry ? index : -1)
@@ -5028,6 +5042,16 @@ function showBattleScreen() {
     actionButtons.innerHTML = "";
     actionMessage.textContent = "";
     if (owner === "player") {
+      (card.effects || []).forEach((effect) => {
+        if (effect.effectId !== "cuteSacrificeBeasts" || effect.condition !== "自分のメインフェイズ時") return;
+        const use = document.createElement("button");
+        use.type = "button";
+        use.textContent = "使用";
+        const resources = entry.resources || card.resources || {};
+        use.disabled = phase !== "main" || Number(resources.magic || 0) < Number(effect.cost?.magic || 0);
+        use.addEventListener("click", () => activateCuteSacrificeEffect(index, effect));
+        actionButtons.appendChild(use);
+      });
       actionInfo.querySelectorAll(".detail-effect-use").forEach((button) => {
         button.addEventListener("click", () => {
           const effectIndex = Number(button.dataset.effectIndex);
@@ -5131,6 +5155,108 @@ function showBattleScreen() {
     }
     cardActionOverlay.classList.toggle("initial-mulligan-detail", initialMulliganMode);
     cardActionOverlay.hidden = false;
+  }
+
+  function chooseCuteSacrificeTargets() {
+    const beasts = fieldCards.map((entry, index) => {
+      const card = entry && characterCardData[entry.id];
+      return entry && (card?.groups || []).includes("魔獣") ? { card, index } : null;
+    }).filter(Boolean);
+    const enemies = opponentFieldCards.map((entry, index) => entry ? { card: characterCardData[entry.id] || {}, index } : null).filter(Boolean);
+    if (!beasts.length || !enemies.length) {
+      window.alert(!beasts.length ? "リタイアできる【魔獣】がいないよ。" : "ダメージを与える敵がいないよ。");
+      return Promise.resolve(null);
+    }
+    const board = game.querySelector(".battle-board");
+    const overlay = document.createElement("div");
+    overlay.className = "battle-confirm-overlay cute-target-overlay";
+    const panel = document.createElement("div");
+    panel.className = "battle-confirm-panel cute-target-panel";
+    const title = document.createElement("p");
+    title.textContent = "リタイアさせる【魔獣】と、ダメージを与える敵1体を選択してください。";
+    const beastList = document.createElement("div");
+    beasts.forEach(({ card, index }) => {
+      const label = document.createElement("label");
+      const input = document.createElement("input");
+      input.type = "checkbox";
+      input.value = String(index);
+      label.append(input, document.createTextNode(card.name));
+      beastList.appendChild(label);
+    });
+    const enemyList = document.createElement("div");
+    enemies.forEach(({ card, index }, i) => {
+      const label = document.createElement("label");
+      const input = document.createElement("input");
+      input.type = "radio";
+      input.name = "cute-enemy-target";
+      input.value = String(index);
+      if (i === 0) input.checked = true;
+      label.append(input, document.createTextNode(card.name));
+      enemyList.appendChild(label);
+    });
+    const actions = document.createElement("div");
+    const execute = document.createElement("button");
+    execute.type = "button";
+    execute.textContent = "決定";
+    const cancel = document.createElement("button");
+    cancel.type = "button";
+    cancel.textContent = "戻る";
+    actions.append(execute, cancel);
+    panel.append(title, beastList, document.createElement("hr"), enemyList, actions);
+    overlay.appendChild(panel);
+    board.appendChild(overlay);
+    return new Promise((resolve) => {
+      execute.addEventListener("click", () => {
+        const selectedBeasts = [...beastList.querySelectorAll("input:checked")].map((input) => Number(input.value));
+        const selectedEnemy = enemyList.querySelector("input:checked");
+        if (!selectedEnemy) return;
+        overlay.remove();
+        resolve({ beasts: selectedBeasts, enemy: Number(selectedEnemy.value) });
+      });
+      cancel.addEventListener("click", () => { overlay.remove(); resolve(null); });
+    });
+  }
+
+  async function activateCuteSacrificeEffect(fieldIndex, effect) {
+    const sourceEntry = fieldCards[fieldIndex];
+    const sourceCard = sourceEntry && characterCardData[sourceEntry.id];
+    if (!sourceEntry || !sourceCard || owner !== "player" || phase !== "main") return;
+    const resources = { ...(sourceEntry.resources || sourceCard.resources || {}) };
+    const cost = Number(effect.cost?.magic || 0);
+    if (Number(resources.magic || 0) < cost) return;
+    const sourceElement = playerFieldArea.querySelectorAll(".card-slot")[fieldIndex];
+    actionButtons.querySelectorAll("button").forEach((button) => button.disabled = true);
+    const activated = await activateOptionalEffect(effect, sourceElement, "player", async () => {
+      const choice = await chooseCuteSacrificeTargets();
+      if (!choice || fieldCards[fieldIndex] !== sourceEntry) return;
+      resources.magic = Number(resources.magic || 0) - cost;
+      sourceEntry.resources = resources;
+      const sourceFace = sourceElement?.querySelector(".game-card");
+      const resourceValue = sourceFace?.querySelector('[data-resource="magic"]');
+      if (resourceValue) resourceValue.textContent = "魔" + resources.magic;
+      if (cost) showResourceChange(sourceFace, "magic", -cost);
+      const target = opponentFieldCards[choice.enemy];
+      if (!target) { renderBattleCards(); return; }
+      for (const beastIndex of choice.beasts) {
+        const beast = fieldCards[beastIndex];
+        if (!beast) continue;
+        fieldCards[beastIndex] = null;
+        sendCardToGraveyard("player", "retire", beast);
+      }
+      const targetCard = characterCardData[target.id] || {};
+      const targetSlot = opponentFieldArea.querySelectorAll(".card-slot")[choice.enemy];
+      const damage = choice.beasts.length;
+      target.currentHealth = Math.max(0, (target.currentHealth ?? targetCard.health ?? 0) - damage);
+      showDamageNumber(targetSlot, damage);
+      await playDamageFlash(targetSlot);
+      if (target.currentHealth <= 0 && opponentFieldCards[choice.enemy] === target) {
+        opponentFieldCards[choice.enemy] = null;
+        sendCardToGraveyard("opponent", "retire", target);
+      }
+      updateRetireCounts();
+      renderBattleCards();
+    });
+    if (!activated) actionButtons.querySelectorAll("button").forEach((button) => button.disabled = false);
   }
 
   async function activateOptionalEffect(effect, sourceElement, side, resolveEffect, autoActivate = false) {
