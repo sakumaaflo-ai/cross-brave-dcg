@@ -4248,24 +4248,31 @@ function showBattleScreen() {
       const defender = fieldCards[defenderIndex];
       const attackerCard = characterCardData[attacker.id] || {};
       const defenderCard = characterCardData[defender.id] || {};
-      const damageReduction = await resolveDefenseEffects(defender, defenderCard, defenderIndex, "player");
-      if (gameEnded || fieldCards[defenderIndex] !== defender) continue;
-      const defense = defenderCard.defense || 0;
-      const calculatedDamage = defense > 0 && attackerCard.attack > defense ? Math.floor(attackerCard.attack / defense) : 0;
-      const damage = Math.max(0, calculatedDamage - damageReduction);
-      const targetSlot = playerFieldArea.querySelectorAll(".card-slot")[defenderIndex];
-      const targetCard = targetSlot?.querySelector(".game-card");
-      await playAttackMotion(attackerIndex, targetCard, attackerCard.name, false, opponentFieldArea);
-      attacker.attackUsed = true;
-      defender.currentHealth = Math.max(0, (defender.currentHealth ?? defenderCard.health ?? 0) - damage);
-      showDamageNumber(targetSlot, damage);
-      await playDamageFlash(targetSlot);
-      if (defender.currentHealth <= 0 && fieldCards[defenderIndex] === defender) {
-        fieldCards[defenderIndex] = null;
-        sendCardToGraveyard("player", "retire", defender);
+      const attackerSlot = opponentFieldArea.querySelectorAll(".card-slot")[attackerIndex];
+      const attackerElement = attackerSlot?.querySelector(".game-card");
+      attackerElement?.classList.add("effect-glow-opponent");
+      try {
+        const damageReduction = await resolveDefenseEffects(defender, defenderCard, defenderIndex, "player");
+        if (gameEnded || fieldCards[defenderIndex] !== defender) continue;
+        const defense = defenderCard.defense || 0;
+        const calculatedDamage = defense > 0 && attackerCard.attack > defense ? Math.floor(attackerCard.attack / defense) : 0;
+        const damage = Math.max(0, calculatedDamage - damageReduction);
+        const targetSlot = playerFieldArea.querySelectorAll(".card-slot")[defenderIndex];
+        const targetCard = targetSlot?.querySelector(".game-card");
+        await playAttackMotion(attackerIndex, targetCard, attackerCard.name, false, opponentFieldArea);
+        attacker.attackUsed = true;
+        defender.currentHealth = Math.max(0, (defender.currentHealth ?? defenderCard.health ?? 0) - damage);
+        showDamageNumber(targetSlot, damage);
+        await playDamageFlash(targetSlot);
+        if (defender.currentHealth <= 0 && fieldCards[defenderIndex] === defender) {
+          fieldCards[defenderIndex] = null;
+          sendCardToGraveyard("player", "retire", defender);
+        }
+        renderBattleCards();
+        await waitForDrawMotion(300);
+      } finally {
+        attackerElement?.classList.remove("effect-glow-opponent");
       }
-      renderBattleCards();
-      await waitForDrawMotion(300);
     }
   }
 
@@ -5127,6 +5134,7 @@ function showBattleScreen() {
 
     const sourceCard = sourceElement?.matches(".game-card") ? sourceElement : sourceElement?.querySelector(".game-card");
     const glowClass = side === "opponent" ? "effect-glow-opponent" : "effect-glow-player";
+    const alreadyGlowing = sourceCard?.classList.contains(glowClass) || false;
     sourceCard?.classList.add(glowClass);
     const cutin = document.createElement("div");
     cutin.className = "effect-activation-cutin " + (side === "opponent" ? "opponent" : "player");
@@ -5141,7 +5149,7 @@ function showBattleScreen() {
         cutin.addEventListener("animationend", resolve, { once: true });
         window.setTimeout(resolve, 250);
       });
-      sourceCard?.classList.remove(glowClass);
+      if (!alreadyGlowing) sourceCard?.classList.remove(glowClass);
       cutin.remove();
     }
     return true;
