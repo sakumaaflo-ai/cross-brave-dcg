@@ -4002,7 +4002,7 @@ function showBattleScreen() {
       if (!visible.length) {
         const empty = document.createElement("p");
         empty.className = "deck-empty";
-        empty.textContent = "カードはありません。";
+        empty.textContent = "このゾーンにカードはありません。";
         list.appendChild(empty);
         return;
       }
@@ -4017,17 +4017,11 @@ function showBattleScreen() {
     };
     panel.querySelector(".graveyard-browser-close").addEventListener("click", () => panel.remove());
     renderList();
-    game.querySelector(".battle-board").appendChild(panel);
+    game.appendChild(panel);
   }
 
-  game.querySelectorAll(".graveyard-zone").forEach((zone) => {
-    zone.addEventListener("pointerup", (event) => {
-      if (event.button !== 0) return;
-      event.preventDefault();
-      event.stopPropagation();
-      openGraveyard(zone.dataset.zoneOwner, zone.dataset.zoneType);
-    });
-  });
+  // リタイア・冥府は空でも、敵味方どちらも一覧を開ける。
+  // ゲーム全体のクリック委譲で処理し、他のポインター操作と競合させない。
 
   async function useSkillFromHand(handIndex) {
     if (pendingAction !== "attack-target" || selectedFieldIndex === null) return;
@@ -5149,6 +5143,12 @@ function showBattleScreen() {
   }
 
   game.addEventListener("click", (event) => {
+    const graveyard = event.target.closest(".graveyard-zone");
+    if (graveyard) {
+      event.preventDefault();
+      openGraveyard(graveyard.dataset.zoneOwner, graveyard.dataset.zoneType);
+      return;
+    }
     const base = event.target.closest(".base-zone");
     const card = event.target.closest(".hand-card, .game-card");
     if (base) {
