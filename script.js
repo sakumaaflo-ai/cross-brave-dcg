@@ -4467,10 +4467,11 @@ function showBattleScreen() {
   let murefaPendingChoice = null;
 
   async function activateMurefaSearchEffect(fieldIndex, effect) {
+    if (!fieldCards[fieldIndex] || owner !== "player") return;
+    closeBattleCardActions();
     const sourceElement = playerFieldArea.querySelectorAll(".card-slot")[fieldIndex];
     const sourceCard = sourceElement?.querySelector(".game-card");
     const board = game.querySelector(".battle-board");
-    if (!fieldCards[fieldIndex] || owner !== "player") return;
     sourceCard?.classList.add("effect-glow-player");
     const cutin = document.createElement("div");
     cutin.className = "effect-activation-cutin player";
