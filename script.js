@@ -4169,7 +4169,7 @@ function showBattleScreen() {
       if (defender.effectUseTurns?.[effectIndex] === turn) continue;
       const activated = await activateOptionalEffect(effect, sourceElement, defenderSide, async () => {
         damageReduction += reduction;
-      });
+      }, defenderSide === "opponent");
       if (activated) {
         defender.effectUseTurns = defender.effectUseTurns || {};
         defender.effectUseTurns[effectIndex] = turn;
@@ -5108,28 +5108,31 @@ function showBattleScreen() {
     cardActionOverlay.hidden = false;
   }
 
-  async function activateOptionalEffect(effect, sourceElement, side, resolveEffect) {
+  async function activateOptionalEffect(effect, sourceElement, side, resolveEffect, autoActivate = false) {
     const board = game.querySelector(".battle-board");
-    const prompt = document.createElement("div");
-    prompt.className = "battle-confirm-overlay effect-confirm-overlay";
-    prompt.innerHTML = '<div class="battle-confirm-panel"><p></p><div><button type="button" class="confirm-yes">はい</button><button type="button" class="confirm-no">いいえ</button></div></div>';
-    prompt.querySelector("p").textContent = "「" + effect.name + "」を発動しますか？";
-    board.appendChild(prompt);
-    prompt.addEventListener("click", (event) => event.stopPropagation());
-    prompt.addEventListener("pointerdown", (event) => event.stopPropagation());
-    const activate = await new Promise((resolve) => {
-      prompt.querySelector(".confirm-yes").addEventListener("click", (event) => {
-        event.preventDefault();
-        event.stopPropagation();
-        resolve(true);
+    let activate = autoActivate;
+    if (!autoActivate) {
+      const prompt = document.createElement("div");
+      prompt.className = "battle-confirm-overlay effect-confirm-overlay";
+      prompt.innerHTML = '<div class="battle-confirm-panel"><p></p><div><button type="button" class="confirm-yes">はい</button><button type="button" class="confirm-no">いいえ</button></div></div>';
+      prompt.querySelector("p").textContent = "「" + effect.name + "」を発動しますか？";
+      board.appendChild(prompt);
+      prompt.addEventListener("click", (event) => event.stopPropagation());
+      prompt.addEventListener("pointerdown", (event) => event.stopPropagation());
+      activate = await new Promise((resolve) => {
+        prompt.querySelector(".confirm-yes").addEventListener("click", (event) => {
+          event.preventDefault();
+          event.stopPropagation();
+          resolve(true);
+        });
+        prompt.querySelector(".confirm-no").addEventListener("click", (event) => {
+          event.preventDefault();
+          event.stopPropagation();
+          resolve(false);
+        });
       });
-      prompt.querySelector(".confirm-no").addEventListener("click", (event) => {
-        event.preventDefault();
-        event.stopPropagation();
-        resolve(false);
-      });
-    });
-    prompt.remove();
+      prompt.remove();
+    }
     if (!activate) return false;
 
     const sourceCard = sourceElement?.matches(".game-card") ? sourceElement : sourceElement?.querySelector(".game-card");
