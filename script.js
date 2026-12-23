@@ -5186,32 +5186,55 @@ function showBattleScreen() {
       return Promise.resolve(null);
     }
     const board = game.querySelector(".battle-board");
+    const boardRect = board.getBoundingClientRect();
     const overlay = document.createElement("div");
-    overlay.className = "battle-confirm-overlay cute-target-overlay";
-    const panel = document.createElement("div");
-    panel.className = "battle-confirm-panel cute-target-panel";
+    overlay.className = "cute-target-overlay";
     const title = document.createElement("p");
-    const actions = document.createElement("div");
+    title.className = "cute-target-prompt";
     const execute = document.createElement("button");
     execute.type = "button";
+    execute.className = "cute-target-confirm";
     execute.textContent = "決定";
     const cancel = document.createElement("button");
     cancel.type = "button";
+    cancel.className = "cute-target-cancel";
     cancel.textContent = "戻る";
-    actions.append(execute, cancel);
-    panel.append(title, actions);
-    overlay.appendChild(panel);
+    overlay.append(title, execute, cancel);
     board.appendChild(overlay);
 
     return new Promise((resolve) => {
       cuteTargetSelection = { step: "beasts", beasts: [], enemy: null };
+      const placeButton = (element, rect, center = true) => {
+        element.style.left = (rect.left - boardRect.left + (center ? rect.width / 2 : rect.width / 2)) + "px";
+        element.style.top = (rect.bottom - boardRect.top + 5) + "px";
+      };
       const updatePrompt = () => {
-        title.textContent = cuteTargetSelection.step === "beasts"
+        const selectingBeasts = cuteTargetSelection.step === "beasts";
+        title.textContent = selectingBeasts
           ? "リタイアさせる【魔獣】のキャラを選択してください。"
           : "対象の敵を選択してください。";
-        execute.disabled = cuteTargetSelection.step === "beasts"
-          ? false
+        title.classList.toggle("is-lower", !selectingBeasts);
+        execute.hidden = selectingBeasts
+          ? cuteTargetSelection.beasts.length === 0
           : cuteTargetSelection.enemy === null;
+        if (selectingBeasts) {
+          const handRect = playerHandArea.getBoundingClientRect();
+          placeButton(execute, handRect);
+          placeButton(cancel, handRect);
+          cancel.style.top = (handRect.bottom - boardRect.top + 58) + "px";
+        } else if (cuteTargetSelection.enemy !== null) {
+          const enemySlot = opponentFieldArea.querySelectorAll(".card-slot")[cuteTargetSelection.enemy];
+          if (enemySlot) {
+            const enemyRect = enemySlot.getBoundingClientRect();
+            placeButton(execute, enemyRect);
+            placeButton(cancel, enemyRect);
+            cancel.style.top = (enemyRect.bottom - boardRect.top + 58) + "px";
+          }
+        } else {
+          execute.hidden = true;
+          cancel.style.left = "50%";
+          cancel.style.top = "calc(100% - 54px)";
+        }
         renderCuteTargetHighlights();
       };
       const finish = (value) => {
@@ -5220,17 +5243,21 @@ function showBattleScreen() {
         overlay.remove();
         resolve(value);
       };
-      execute.addEventListener("click", () => {
-        if (cuteTargetSelection.step === "beasts") {
+      execute.addEventListener("click", (event) => {
+        event.stopPropagation();
+        if (cuteTargetSelection.step === "beasts" && cuteTargetSelection.beasts.length) {
           cuteTargetSelection.step = "enemy";
           updatePrompt();
           return;
         }
-        if (cuteTargetSelection.enemy !== null) {
+        if (cuteTargetSelection.step === "enemy" && cuteTargetSelection.enemy !== null) {
           finish({ beasts: [...cuteTargetSelection.beasts], enemy: cuteTargetSelection.enemy });
         }
       });
-      cancel.addEventListener("click", () => finish(null));
+      cancel.addEventListener("click", (event) => {
+        event.stopPropagation();
+        finish(null);
+      });
       updatePrompt();
     });
   }
@@ -5313,16 +5340,19 @@ function showBattleScreen() {
     cutin.textContent = effect.name;
     board.appendChild(cutin);
     try {
-      await resolveEffect();
-      await waitForDrawMotion(350);
-    } finally {
+      // 効果名の表示・退場が完了してから、効果処理を開始する。
+      await new Promise((resolve) => window.setTimeout(resolve, 350));
       cutin.classList.add("is-exiting");
       await new Promise((resolve) => {
         cutin.addEventListener("animationend", resolve, { once: true });
         window.setTimeout(resolve, 250);
       });
-      if (!alreadyGlowing) sourceCard?.classList.remove(glowClass);
       cutin.remove();
+      await resolveEffect();
+      await waitForDrawMotion(350);
+    } finally {
+      cutin.remove();
+      if (!alreadyGlowing) sourceCard?.classList.remove(glowClass);
     }
     return true;
   }
