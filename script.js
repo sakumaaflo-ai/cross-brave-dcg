@@ -4578,14 +4578,11 @@ function showBattleScreen() {
       panel.append(header, art, footer, effects);
       return panel;
     };
-    const heading = document.createElement("div");
-    heading.className = "base-reveal-heading";
-    heading.textContent = "BASE SET";
     const cards = document.createElement("div");
     cards.className = "base-reveal-cards";
     cards.append(makeBase(opponentCard, "opponent"), makeBase(playerCard, "player"));
     cards.classList.add("base-reveal-entering");
-    reveal.append(heading, cards);
+    reveal.append(cards);
     board.appendChild(reveal);
     window.setTimeout(() => {
       const artBackground = (card, side) => {
