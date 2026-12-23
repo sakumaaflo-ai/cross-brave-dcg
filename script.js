@@ -4478,7 +4478,14 @@ function showBattleScreen() {
   let murefaPendingChoice = null;
 
   function getDeckSearchConfig(effect) {
-    if (effect.search && typeof effect.search === "object") return effect.search;
+    if (effect.search && typeof effect.search === "object") {
+      const config = effect.search;
+      // 私立マジポリア魔法学園では、ノウズの効果でキャラとスキルを1枚ずつ選択する。
+      if (effect.name === "千年の魔導士" && playerCard?.name === "私立マジポリア魔法学園") {
+        return { ...config, selectionCount: 2, currentCategoryIndex: 0, selectedIds: [] };
+      }
+      return config;
+    }
     // 既存のムレファは魔法・魔道具スキルを検索し、選択後に専用の魔力コスト割引を付与する。
     if (effect.effectId === "searchMagicToolSkill") {
       return {
@@ -4524,7 +4531,11 @@ function showBattleScreen() {
     cardActionOverlay.classList.add("murefa-effect-active");
     cardActionOverlay.querySelector(".battle-card-action-close").hidden = true;
     const heading = cardActionOverlay.querySelector(".murefa-skill-choice-heading");
-    heading.textContent = config.heading || "デッキからカードを選択してください。";
+    heading.textContent = config.selectionCount === 2
+      ? (config.currentCategoryIndex === 0
+          ? "デッキから【魔導士協会】のキャラを選択してください。"
+          : "続けて、デッキから【魔法】のスキルを選択してください。")
+      : (config.heading || "デッキからカードを選択してください。");
     heading.hidden = false;
     const originalDetail = cardActionOverlay.querySelector(".battle-card-detail-layout");
     originalDetail.hidden = true;
@@ -4541,8 +4552,12 @@ function showBattleScreen() {
       return found ? { ...found, deckIndex } : null;
     }).filter((item) => {
       if (!item) return false;
-      const categoryMatch = Array.isArray(config.categories) && config.categories.length
-        ? config.categories.some((category) =>
+      const categories = Array.isArray(config.categories) ? config.categories : [];
+      const categoryList = Number.isInteger(config.currentCategoryIndex)
+        ? [categories[config.currentCategoryIndex]].filter(Boolean)
+        : categories;
+      const categoryMatch = categoryList.length
+        ? categoryList.some((category) =>
             (!category.cardType || category.cardType === "any" || item.cardType === category.cardType) &&
             (!Array.isArray(category.groups) || !category.groups.length || category.groups.some((group) => (item.card.groups || []).includes(group))) &&
             (!Array.isArray(category.names) || !category.names.length || category.names.includes(item.card.name) || category.names.includes(item.id))
@@ -4591,18 +4606,32 @@ function showBattleScreen() {
           const currentIndex = choice ? battleDeck.indexOf(choice.id) : -1;
           if (!choice || !source || currentIndex < 0) return;
           const selectedId = choice.id;
+          const selectedIds = [...(choice.config.selectedIds || []), selectedId];
+          if (choice.config.selectionCount === 2 && choice.config.currentCategoryIndex === 0) {
+            actions.remove();
+            showDeckSearchChoices(choice.fieldIndex, effect, {
+              ...choice.config,
+              currentCategoryIndex: 1,
+              selectedIds
+            });
+            return;
+          }
           murefaPendingChoice = null;
           actions.remove();
           cardActionOverlay.classList.remove("murefa-effect-active");
           cardActionOverlay.querySelector(".battle-card-action-close").hidden = false;
           closeBattleCardActions();
-          battleDeck.splice(currentIndex, 1);
+          selectedIds
+            .map((id) => battleDeck.indexOf(id))
+            .filter((index) => index >= 0)
+            .sort((a, b) => b - a)
+            .forEach((index) => battleDeck.splice(index, 1));
           if (choice.config.selectionBonus === "skillMagicCostDiscount1" && choice.config.cardType === "skill") {
             source.skillCostDiscounts = source.skillCostDiscounts || {};
             source.skillCostDiscounts[selectedId] = { amount: 1, turn };
           }
           renderDeckCounts();
-          await addCardsToHand([selectedId]);
+          await addCardsToHand(selectedIds);
           const sourceElement = playerFieldArea.querySelectorAll(".card-slot")[choice.fieldIndex];
           const sourceCard = sourceElement?.querySelector(".game-card");
           sourceCard?.classList.add("effect-glow-player");
