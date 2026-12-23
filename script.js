@@ -4687,15 +4687,26 @@ undefined
       ...Object.entries(characterCardData).map(([id, card]) => ({ id, card, cardType: "character" })),
       ...Object.entries(skillCardData).map(([id, card]) => ({ id, card, cardType: "skill" }))
     ];
-    const available = battleDeck.map((id, deckIndex) => {
-      const found = pool.find((entry) => entry.id === id);
-      return found ? { ...found, deckIndex } : null;
-    }).filter((item) => {
-      if (!item) return false;
-      const categories = Array.isArray(config.categories) ? config.categories : [];
-      const categoryList = Number.isInteger(config.currentCategoryIndex)
-        ? [categories[config.currentCategoryIndex]].filter(Boolean)
-        : categories;
+    const zones = Array.isArray(config.zones) ? config.zones : ["deck"];
+    const available = [];
+    if (zones.includes("deck")) {
+      battleDeck.forEach((id, deckIndex) => {
+        const found = pool.find((entry) => entry.id === id);
+        if (found) available.push({ ...found, zone: "deck", deckIndex });
+      });
+    }
+    if (zones.includes("retire")) {
+      playerRetireCards.forEach((entry, retireIndex) => {
+        const found = pool.find((item) => item.id === entry.id);
+        if (found) available.push({ ...found, zone: "retire", retireIndex });
+      });
+    }
+    const categories = Array.isArray(config.categories) ? config.categories : [];
+    const categoryList = Number.isInteger(config.currentCategoryIndex)
+      ? [categories[config.currentCategoryIndex]].filter(Boolean)
+      : categories;
+    const filteredAvailable = available.filter((item) => {
+      if ((config.selectedIds || []).includes(item.id)) return false;
       const categoryMatch = categoryList.length
         ? categoryList.some((category) =>
             (!category.cardType || category.cardType === "any" || item.cardType === category.cardType) &&
@@ -4704,13 +4715,15 @@ undefined
           )
         : true;
       if (!categoryMatch) return false;
+      if (config.nameIncludes && !(item.card.name || "").includes(config.nameIncludes)) return false;
       if (config.cardType && config.cardType !== "any" && item.cardType !== config.cardType) return false;
       if (Array.isArray(config.groups) && config.groups.length && !config.groups.some((group) => (item.card.groups || []).includes(group))) return false;
       if (Array.isArray(config.names) && config.names.length && !config.names.includes(item.card.name) && !config.names.includes(item.id)) return false;
       return typeof config.filter !== "function" || config.filter(item.card, item.id);
     });
 
-undefined
+    filteredAvailable.forEach(({ id, card, zone, deckIndex, retireIndex }) => {
+      const item = document.createElement("button");
       item.type = "button";
       item.className = "hand-card battle-hand-card murefa-skill-choice-card";
       item.title = card.name || "カード";
@@ -4718,7 +4731,7 @@ undefined
       item.addEventListener("click", (event) => {
         event.preventDefault();
         event.stopPropagation();
-undefined
+        murefaPendingChoice = { fieldIndex, id, zone, deckIndex, retireIndex, config };
         showBattleSearchCard(id, card);
         const actions = document.createElement("div");
         actions.className = "murefa-choice-actions";
@@ -4742,8 +4755,8 @@ undefined
         choose.addEventListener("click", async () => {
           const choice = murefaPendingChoice;
           const source = choice && fieldCards[choice.fieldIndex];
-undefined
-          const selectedIds = [...(choice.config.selectedIds || []), selectedId];
+          if (!choice || !source) return;
+          const selectedIds = [...(choice.config.selectedIds || []), choice.id];
           if (choice.config.selectionCount === 2 && choice.config.currentCategoryIndex === 0) {
             actions.remove();
             showDeckSearchChoices(choice.fieldIndex, effect, {
@@ -4753,20 +4766,40 @@ undefined
             });
             return;
           }
+          const deckIndexNow = choice.zone === "deck" ? battleDeck.indexOf(choice.id) : -1;
+          const retireIndexNow = choice.zone === "retire"
+            ? playerRetireCards.findIndex((entry, index) => entry.id === choice.id && index === choice.retireIndex)
+            : -1;
+          if (choice.zone === "deck" && deckIndexNow < 0) return;
+          if (choice.zone === "retire" && retireIndexNow < 0) return;
           murefaPendingChoice = null;
           actions.remove();
           cardActionOverlay.classList.remove("murefa-effect-active");
           cardActionOverlay.querySelector(".battle-card-action-close").hidden = false;
           closeBattleCardActions();
-undefined
+          if (choice.zone === "retire") {
+            playerRetireCards.splice(retireIndexNow, 1);
+            updateRetireCounts();
+          } else {
+            selectedIds
+              .map((selectedId) => battleDeck.indexOf(selectedId))
+              .filter((index) => index >= 0)
+              .sort((a, b) => b - a)
+              .forEach((index) => battleDeck.splice(index, 1));
+          }
+          if (choice.config.selectionBonus === "skillMagicCostDiscount1" && choice.config.cardType === "skill") {
             source.skillCostDiscounts = source.skillCostDiscounts || {};
-            source.skillCostDiscounts[selectedId] = { amount: 1, turn };
+            source.skillCostDiscounts[choice.id] = { amount: 1, turn };
           }
           renderDeckCounts();
-undefined
-          const sourceCard = sourceElement?.querySelector(".game-card");
-          sourceCard?.classList.add("effect-glow-player");
-undefined
+          const originArea = choice.zone === "retire" ? game.querySelector(".player-retire") : playerDeckArea;
+          await addCardsToHand([choice.id], originArea || playerDeckArea);
+          if (choice.zone === "deck") {
+            shuffleDeck(battleDeck);
+            renderDeckCounts();
+            await animateDeckShuffle();
+          }
+          deckSearchGlowFieldIndex = null;
           const currentSourceCard = playerFieldArea.querySelectorAll(".card-slot")[choice.fieldIndex]?.querySelector(".game-card");
           currentSourceCard?.classList.remove("effect-glow-player");
         });
@@ -4776,9 +4809,10 @@ undefined
       battleSearchResults.appendChild(item);
     });
 
-undefined
+    if (!filteredAvailable.length) {
+      const empty = document.createElement("p");
       empty.className = "deck-empty";
-      empty.textContent = "デッキに対象のカードがありません。";
+      empty.textContent = "対象のカードがありません。";
       battleSearchResults.appendChild(empty);
     }
     originalDetail.hidden = true;
