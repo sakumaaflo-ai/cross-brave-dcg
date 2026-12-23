@@ -998,6 +998,7 @@ const characterCardData = {
         "name": "熟練の剣技",
         "condition": "防御時",
         "effectId": "reduceIncomingDamage1",
+        "damageReduction": 1,
         "description": "その攻撃で受けるダメージを−1する。"
       }
     ],
@@ -4159,10 +4160,13 @@ function showBattleScreen() {
     const sourceElement = defenderArea.querySelectorAll(".card-slot")[defenderIndex];
     let damageReduction = 0;
     for (const [effectIndex, effect] of (defenderCard.effects || []).entries()) {
-      if (effect.condition !== "防御時" || effect.effectId !== "reduceIncomingDamage1") continue;
+      if (effect.condition !== "防御時") continue;
+      // damageReductionで軽減量を指定。既存ロットのeffectIdも互換性のため維持する。
+      const reduction = Number(effect.damageReduction ?? (effect.effectId === "reduceIncomingDamage1" ? 1 : 0));
+      if (!(reduction > 0)) continue;
       if (defender.effectUseTurns?.[effectIndex] === turn) continue;
       const activated = await activateOptionalEffect(effect, sourceElement, defenderSide, async () => {
-        damageReduction += 1;
+        damageReduction += reduction;
       });
       if (activated) {
         defender.effectUseTurns = defender.effectUseTurns || {};
