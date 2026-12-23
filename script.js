@@ -381,6 +381,7 @@ const characterCardData = {
     "effects": [
       {
         "name": "謎の情報網",
+        "effectId": "drawOneOnEntry",
         "condition": "参戦時",
         "description": "自分は1枚ドローする。"
       },
@@ -4522,6 +4523,16 @@ function showBattleScreen() {
     cardActionOverlay.hidden = false;
   }
 
+  async function resolveEntryEffects(entry, card) {
+    if (!entry || !card || !Array.isArray(card.effects)) return;
+    for (const effect of card.effects) {
+      if (effect.condition !== "参戦時") continue;
+      if (effect.effectId === "drawOneOnEntry") {
+        await drawPlayerCards(1);
+      }
+    }
+  }
+
   async function deployHandCard(handIndex, slotIndex) {
     const entry = handCards[handIndex];
     if (!entry || fieldCards[slotIndex] || owner !== "player" || phase !== "main" || normalDeployUsed) return false;
@@ -4535,6 +4546,7 @@ function showBattleScreen() {
     renderBattleCards();
     const destination = playerFieldArea.querySelectorAll(".card-slot")[slotIndex];
     await animateCardTransfer(sourceRect, destination?.getBoundingClientRect(), card.name, { slam: true });
+    await resolveEntryEffects(fieldCards[slotIndex], card);
     return true;
   }
 
