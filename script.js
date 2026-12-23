@@ -997,6 +997,7 @@ const characterCardData = {
       {
         "name": "熟練の剣技",
         "condition": "防御時",
+        "effectId": "reduceIncomingDamage1",
         "description": "その攻撃で受けるダメージを−1する。"
       }
     ],
@@ -4156,6 +4157,20 @@ function showBattleScreen() {
     }
   }
 
+  async function resolveDefenseEffects(defender, defenderCard, defenderIndex, incomingDamage) {
+    if (!defender || !defenderCard || incomingDamage <= 0) return incomingDamage;
+    const sourceElement = opponentFieldArea.querySelectorAll(".card-slot")[defenderIndex];
+    let damage = incomingDamage;
+    for (const effect of defenderCard.effects || []) {
+      if (effect.condition !== "防御時" || effect.effectId !== "reduceIncomingDamage1") continue;
+      const activated = await activateOptionalEffect(effect, sourceElement, "opponent", async () => {
+        damage = Math.max(0, damage - 1);
+      });
+      if (!activated) continue;
+    }
+    return damage;
+  }
+
   async function resolveBaseAttack() {
     if (gameEnded) return;
     const attackerIndex = selectedFieldIndex;
@@ -4385,7 +4400,8 @@ function showBattleScreen() {
       return;
     }
     const defense = defenderCard.defense || 0;
-    const damage = defense > 0 && attackerCard.attack > defense ? Math.floor(attackerCard.attack / defense) : 0;
+    let damage = defense > 0 && attackerCard.attack > defense ? Math.floor(attackerCard.attack / defense) : 0;
+    damage = await resolveDefenseEffects(enemy, defenderCard, enemyIndex, damage);
     const defenderHealthBeforeAttack = enemy.currentHealth ?? defenderCard.health ?? 0;
     const breakthrough = damage > defenderHealthBeforeAttack;
     attacker.attackUsed = true;
