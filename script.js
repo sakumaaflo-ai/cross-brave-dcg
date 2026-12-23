@@ -2795,11 +2795,15 @@ function showDeckBuilder(deckId) {
       </section>
     `).join("");
     overlay.innerHTML = `
-      <div class="card-detail-panel" role="dialog" aria-modal="true">
+      <div class="card-detail-panel base-deck-detail-panel" role="dialog" aria-modal="true">
         <button type="button" class="card-detail-close">閉じる ×</button>
-        <div class="detail-card-type">BASE</div>
-        <h2 class="detail-card-name"></h2>
-        <div class="detail-field"><strong>耐久値</strong><span class="base-detail-durability"></span></div>
+        <div class="base-deck-detail-header">
+          <span class="detail-card-type">BASE</span>
+          <h2 class="detail-card-name"></h2>
+          <span aria-hidden="true"></span>
+        </div>
+        <div class="base-deck-detail-durability"><strong>耐久値</strong><span class="base-detail-durability"></span></div>
+        <div class="base-deck-detail-art" aria-label="ベースカードのイラスト欄"></div>
         <div class="base-detail-effects">${effects}</div>
       </div>
     `;
