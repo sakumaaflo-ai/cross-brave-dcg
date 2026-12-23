@@ -4555,7 +4555,7 @@ function showBattleScreen() {
           await addCardsToHand([selectedId]);
         });
         actions.append(back, choose);
-        battleSearchCardView.appendChild(actions);
+        cardActionOverlay.querySelector(".battle-card-action-panel").appendChild(actions);
       });
       battleSearchResults.appendChild(item);
     });
