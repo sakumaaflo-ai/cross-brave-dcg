@@ -3967,9 +3967,21 @@ function showBattleScreen() {
       content.className = "battle-card-detail-content";
       renderBattleSearchDetail(content, entry.id, card, (term) => {
         detailOverlay.remove();
+        panel.style.display = "none";
         cardActionOverlay.hidden = false;
         resetBattleDetailViews();
         battleSearchForTerm(term, "graveyard");
+        const restoreGraveyard = () => {
+          panel.style.display = "";
+        };
+        const closeButton = cardActionOverlay.querySelector(".battle-card-action-close");
+        closeButton.addEventListener("click", restoreGraveyard, { once: true });
+        const restoreOnBackdrop = (event) => {
+          if (event.target !== cardActionOverlay) return;
+          restoreGraveyard();
+          cardActionOverlay.removeEventListener("click", restoreOnBackdrop);
+        };
+        cardActionOverlay.addEventListener("click", restoreOnBackdrop);
       });
       detailPanel.append(closeDetail, content);
       detailOverlay.appendChild(detailPanel);
