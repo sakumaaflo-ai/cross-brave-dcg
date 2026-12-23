@@ -3946,6 +3946,8 @@ function showBattleScreen() {
   }
 
   function openGraveyard(zoneOwner, zoneType) {
+    // 墓地一覧を開く前に、共有のカード詳細ウィンドウを必ず閉じて残留表示を防ぐ。
+    closeBattleCardActions();
     const cards = getGraveyardCards(zoneOwner, zoneType);
     const title = zoneType === "retire" ? "リタイア" : "冥府";
     const panel = document.createElement("div");
@@ -4023,9 +4025,20 @@ function showBattleScreen() {
         list.appendChild(empty);
       }
     };
-    panel.querySelector(".graveyard-browser-close").addEventListener("click", () => panel.remove());
+    const closeGraveyard = () => {
+      panel.remove();
+      // 一覧を閉じた後も共有詳細欄が表に残らないよう、表示と内容を初期化する。
+      cardActionOverlay.hidden = true;
+      resetBattleDetailViews();
+      actionType.textContent = "";
+      actionName.textContent = "";
+      actionInfo.replaceChildren();
+      actionButtons.replaceChildren();
+      actionMessage.textContent = "";
+    };
+    panel.querySelector(".graveyard-browser-close").addEventListener("click", closeGraveyard);
     panel.addEventListener("click", (event) => {
-      if (event.target === panel) panel.remove();
+      if (event.target === panel) closeGraveyard();
     });
     renderList();
     game.appendChild(panel);
