@@ -3819,6 +3819,7 @@ body {
 .battle-result-tap {
   font-size: clamp(18px, 3vw, 26px);
   letter-spacing: .22em;
+  transform: translateY(16px);
   animation: result-tap-pulse 2.4s ease-in-out infinite;
 }
 @keyframes result-tap-pulse {
@@ -3835,7 +3836,7 @@ body {
   display: flex;
   flex-direction: column;
   gap: 10px;
-  width: clamp(112px, 18vw, 154px);
+  width: clamp(92px, 14vw, 120px);
 }
 .battle-result-actions button {
   min-height: 44px;
@@ -3862,7 +3863,7 @@ body {
   .battle-result-actions {
     right: 14px;
     bottom: 14px;
-    width: 116px;
+    width: 96px;
     gap: 7px;
   }
   .battle-result-actions button { min-height: 40px; }
