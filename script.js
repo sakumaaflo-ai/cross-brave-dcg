@@ -4207,6 +4207,8 @@ function showBattleScreen() {
     }
     const defense = defenderCard.defense || 0;
     const damage = defense > 0 && attackerCard.attack > defense ? Math.floor(attackerCard.attack / defense) : 0;
+    const defenderHealthBeforeAttack = enemy.currentHealth ?? defenderCard.health ?? 0;
+    const breakthrough = damage > defenderHealthBeforeAttack;
     attacker.attackUsed = true;
     pendingAction = null;
     selectedFieldIndex = null;
@@ -4221,6 +4223,20 @@ function showBattleScreen() {
       opponentFieldCards[enemyIndex] = null;
       opponentRetireCount++;
       updateRetireCounts();
+    }
+    if (breakthrough) {
+      opponentBaseDurability = Math.max(0, opponentBaseDurability - 1);
+      const durabilityDisplay = opponentBaseArea?.querySelector(".opponent-base-durability");
+      if (durabilityDisplay) durabilityDisplay.textContent = "●".repeat(opponentBaseDurability);
+      const baseAttackBanner = opponentFieldArea.querySelector(".base-attack-banner");
+      showDamageNumber(baseAttackBanner, 1);
+      await playDamageFlash(baseAttackBanner);
+      finishingMethod = "突破ダメージ";
+      if (opponentBaseDurability === 0) {
+        finishingCardName = attackerCard.name || "不明";
+        finishGame("win");
+        return;
+      }
     }
     renderBattleCards();
   }
