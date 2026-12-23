@@ -4439,60 +4439,52 @@ function showBattleScreen() {
   renderDeckCounts();
 
   const overlay = game.querySelector(".card-detail-overlay");
-  const closeButton = game.querySelector(".card-detail-close");
-  const detailTitle = game.querySelector(".base-card-title");
-  const detailDurability = game.querySelector(".base-card-durability");
-  const effectList = game.querySelector(".base-effect-list");
-  const statusMessage = game.querySelector(".base-status-message");
-  const activateButton = game.querySelector(".base-activate");
-  let selectedEffectIndex = 0;
+  overlay.innerHTML = `
+    <div class="card-detail-panel base-deck-detail-panel battle-base-detail-panel" role="dialog" aria-modal="true">
+      <button type="button" class="card-detail-close">閉じる ×</button>
+      <div class="card-detail-layout">
+        <div class="card-detail-art-placeholder" aria-hidden="true"></div>
+        <div class="card-detail-text">
+          <div class="detail-card-type">BASE</div>
+          <h2 class="detail-card-name"></h2>
+          <div class="detail-field"><strong>耐久値</strong><span class="base-detail-durability"></span></div>
+          <div class="base-detail-effects"></div>
+        </div>
+      </div>
+    </div>
+  `;
+  const closeButton = overlay.querySelector(".card-detail-close");
 
   function showBaseDetails(owner) {
-    const isPlayer = owner === "player";
-    const card = isPlayer ? playerCard : null;
-
-    if (!card) {
-      detailTitle.textContent = "相手のベース";
-      detailDurability.textContent = "耐久値：—";
-      effectList.innerHTML = '<p class="base-effect-empty">カード情報未設定</p>';
-      statusMessage.textContent = "相手のベースカード情報は未設定です。";
-      activateButton.hidden = true;
-    } else {
-      detailTitle.textContent = card.name;
-      detailDurability.textContent =
-        "耐久値 " + "●".repeat(card.durability);
-      effectList.innerHTML = "";
-      card.effects.forEach((effect, index) => {
-        const item = document.createElement("button");
-        item.type = "button";
-        item.className = "base-effect-option";
-        item.innerHTML =
-          '<strong></strong><span class="base-effect-condition"></span><span class="base-effect-description"></span>';
-        item.querySelector("strong").textContent = effect.name;
-        item.querySelector(".base-effect-condition").textContent =
-          "条件：" + effect.condition;
-        item.querySelector(".base-effect-description").textContent =
-          "効果：" + effect.description;
-        item.addEventListener("click", () => {
-          selectedEffectIndex = index;
-          effectList.querySelectorAll(".base-effect-option").forEach((option, i) => {
-            option.classList.toggle("selected", i === index);
-          });
-          statusMessage.textContent =
-            effect.name + "を選択中。実際の効果処理は今後実装します。";
-        });
-        effectList.appendChild(item);
-      });
-      selectedEffectIndex = 0;
-      effectList.querySelector(".base-effect-option")?.classList.add("selected");
-      statusMessage.textContent =
-        card.effects[0].name + "を選択中。実際の効果処理は今後実装します。";
-      activateButton.hidden = false;
-      activateButton.disabled = true;
-      activateButton.textContent = "効果処理は未実装";
-    }
-
+    const card = owner === "player" ? playerCard : opponentCard;
+    const name = overlay.querySelector(".detail-card-name");
+    const durability = overlay.querySelector(".base-detail-durability");
+    const effects = overlay.querySelector(".base-detail-effects");
+    renderDetailText(name, card.name, getRubyEntriesForText(card.name));
+    durability.textContent = "●".repeat(card.durability || 0);
+    effects.innerHTML = "";
+    (card.effects || []).forEach((effect) => {
+      const section = document.createElement("section");
+      section.className = "detail-effect";
+      const effectName = document.createElement("strong");
+      const conditionLabel = document.createElement("div");
+      conditionLabel.className = "detail-field";
+      conditionLabel.innerHTML = "<strong>条件</strong>";
+      const condition = document.createElement("span");
+      const descriptionLabel = document.createElement("div");
+      descriptionLabel.className = "detail-field";
+      descriptionLabel.innerHTML = "<strong>効果</strong>";
+      const description = document.createElement("span");
+      renderDetailText(effectName, effect.name || "効果", getRubyEntriesForText(effect.name));
+      renderDetailText(condition, effect.condition || "なし", getRubyEntriesForText(effect.condition));
+      renderDetailText(description, effect.description || "", getRubyEntriesForText(effect.description), true);
+      conditionLabel.appendChild(condition);
+      descriptionLabel.appendChild(description);
+      section.append(effectName, conditionLabel, descriptionLabel);
+      effects.appendChild(section);
+    });
     overlay.hidden = false;
+    fitRubyReadings(overlay);
   }
 
   game.addEventListener("click", (event) => {
@@ -4504,7 +4496,6 @@ function showBattleScreen() {
       const handCard = card.closest(".battle-hand-card");
       const fieldCard = card.closest(".game-card");
       if (handCard) showBattleCardActions(Number(handCard.dataset.handIndex));
-
     }
   });
 
@@ -4556,14 +4547,36 @@ function showBattleScreen() {
     const makeBase = (card, side) => {
       const panel = document.createElement("div");
       panel.className = "base-reveal-card " + side;
+      const header = document.createElement("div");
+      header.className = "base-reveal-header";
+      const type = document.createElement("span");
+      type.className = "base-reveal-type";
+      type.textContent = "BASE";
       const title = document.createElement("strong");
       title.textContent = card.name;
+      header.append(type, title);
       const art = document.createElement("div");
       art.className = "base-reveal-art";
-      art.textContent = "BASE";
+      const footer = document.createElement("div");
+      footer.className = "base-reveal-footer";
       const durability = document.createElement("span");
-      durability.textContent = "耐久 " + "●".repeat(card.durability || 0);
-      panel.append(title, art, durability);
+      durability.textContent = "耐久値 " + "●".repeat(card.durability || 0);
+      footer.append(durability);
+      const effects = document.createElement("div");
+      effects.className = "base-reveal-effects";
+      (card.effects || []).forEach((effect) => {
+        const item = document.createElement("div");
+        item.className = "base-reveal-effect";
+        const name = document.createElement("strong");
+        name.textContent = effect.name || "効果";
+        const condition = document.createElement("span");
+        condition.textContent = "条件：" + (effect.condition || "なし");
+        const description = document.createElement("span");
+        description.textContent = "効果：" + (effect.description || "");
+        item.append(name, condition, description);
+        effects.appendChild(item);
+      });
+      panel.append(header, art, footer, effects);
       return panel;
     };
     const heading = document.createElement("div");
