@@ -4680,6 +4680,7 @@ function showBattleScreen() {
     battleSearchReturnView = "murefa";
     battleSearchResults.classList.add("murefa-skill-choice-list");
     battleSearchResults.innerHTML = "";
+    cardActionOverlay.hidden = false;
     cardActionOverlay.classList.add("murefa-effect-active");
     cardActionOverlay.querySelector(".battle-card-action-close").hidden = true;
     const heading = cardActionOverlay.querySelector(".murefa-skill-choice-heading");
@@ -4734,7 +4735,21 @@ function showBattleScreen() {
       return typeof config.filter !== "function" || config.filter(item.card, item.id);
     });
 
-    filteredAvailable.forEach(({ id, card, zone, deckIndex, retireIndex }) => {
+    zones.forEach((zone) => {
+      const zoneItems = filteredAvailable.filter((item) => item.zone === zone);
+      const zoneHeading = document.createElement("div");
+      zoneHeading.className = "murefa-search-zone-heading";
+      const zoneLabel = document.createElement("span");
+      zoneLabel.textContent = zone === "deck" ? "デッキ" : zone === "retire" ? "リタイア" : zone;
+      zoneHeading.appendChild(zoneLabel);
+      battleSearchResults.appendChild(zoneHeading);
+      if (!zoneItems.length) {
+        const empty = document.createElement("div");
+        empty.className = "murefa-search-zone-empty";
+        empty.textContent = "該当カードなし";
+        battleSearchResults.appendChild(empty);
+      }
+      zoneItems.forEach(({ id, card, zone, deckIndex, retireIndex }) => {
       const item = document.createElement("button");
       item.type = "button";
       item.className = "hand-card battle-hand-card murefa-skill-choice-card";
@@ -4819,6 +4834,7 @@ function showBattleScreen() {
         cardActionOverlay.querySelector(".battle-card-action-panel").appendChild(actions);
       });
       battleSearchResults.appendChild(item);
+      });
     });
 
     if (!filteredAvailable.length) {
@@ -4862,7 +4878,7 @@ function showBattleScreen() {
       richValues[prefix + "cost"] = cost.replace(/\b(magic|heaven|nether|imagination)(?=\d|$)/gi, (key) => names[key.toLowerCase()] || key);
       richValues[prefix + "description"] = effect.description || "";
       const usedThisTurn = entry?.effectUseTurns?.[index] === turn;
-      return '<section class="detail-effect"><strong data-ruby-key="' + prefix + 'name"></strong>' + addField("条件", richValues[prefix + "condition"], prefix + "condition") + addField("消費", richValues[prefix + "cost"], prefix + "cost") + addField("効果", richValues[prefix + "description"], prefix + "description") + (getDeckSearchConfig(effect) ? '<button type="button" class="detail-effect-use" data-effect-index="' + index + '"' + (usedThisTurn || phase !== "main" ? ' disabled' : '') + '>使用</button>' : "") + '</section>';
+      return '<section class="detail-effect"><strong data-ruby-key="' + prefix + 'name"></strong>' + addField("条件", richValues[prefix + "condition"], prefix + "condition") + addField("消費", richValues[prefix + "cost"], prefix + "cost") + addField("効果", richValues[prefix + "description"], prefix + "description") + (getDeckSearchConfig(effect) && effect.condition === "自分のメインフェイズ時" ? '<button type="button" class="detail-effect-use" data-effect-index="' + index + '"' + (usedThisTurn || phase !== "main" ? ' disabled' : '') + '>使用</button>' : "") + '</section>';
     }).join("");
     actionType.textContent = category;
     actionName.textContent = "";
@@ -5086,10 +5102,19 @@ function showBattleScreen() {
     const fieldArea = side === "opponent" ? opponentFieldArea : playerFieldArea;
     const sourceElement = slotIndex >= 0 ? fieldArea.querySelectorAll(".card-slot")[slotIndex] : null;
     for (const effect of card.effects) {
-      if (effect.condition !== "参戦時" || effect.effectId !== "drawOneOnEntry") continue;
-      await activateOptionalEffect(effect, sourceElement, side, async () => {
-        await drawPlayerCards(1);
-      });
+      if (effect.condition !== "参戦時") continue;
+      if (effect.effectId === "drawOneOnEntry") {
+        await activateOptionalEffect(effect, sourceElement, side, async () => {
+          await drawPlayerCards(1);
+        });
+        continue;
+      }
+      const config = getDeckSearchConfig(effect);
+      if (config && side === "player" && slotIndex >= 0) {
+        await activateOptionalEffect(effect, sourceElement, side, async () => {
+          showDeckSearchChoices(slotIndex, effect, config);
+        });
+      }
     }
   }
 
