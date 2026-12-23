@@ -3491,7 +3491,9 @@ function showBattleScreen() {
   let pendingAction = null;
   let normalDeployUsed = false;
   let pointerDrag = null;
+  let fieldPointerDrag = null;
   let suppressNextHandClick = false;
+  let suppressNextFieldClick = false;
 
   const cardActionOverlay = document.createElement("div");
   cardActionOverlay.className = "battle-card-action-overlay";
@@ -3792,8 +3794,67 @@ function showBattleScreen() {
         if (card.health != null) slot.appendChild(createHealthPips(card, fieldCards[index]));
         placed.addEventListener("click", (event) => {
           event.stopPropagation();
+          if (suppressNextFieldClick) {
+            suppressNextFieldClick = false;
+            return;
+          }
           showFieldCardActions(index);
         });
+        placed.addEventListener("pointerdown", (event) => {
+          const entry = fieldCards[index];
+          if (owner !== "player" || phase !== "battle" || !entry || entry.attackUsed || event.button !== 0 || event.isPrimary === false) return;
+          fieldPointerDrag = { index, pointerId: event.pointerId, startX: event.clientX, startY: event.clientY, dragging: false };
+        });
+        placed.addEventListener("pointermove", (event) => {
+          if (!fieldPointerDrag || fieldPointerDrag.pointerId !== event.pointerId) return;
+          const dx = event.clientX - fieldPointerDrag.startX;
+          const dy = event.clientY - fieldPointerDrag.startY;
+          if (!fieldPointerDrag.dragging && Math.hypot(dx, dy) > 9) {
+            fieldPointerDrag.dragging = true;
+            selectedFieldIndex = index;
+            placed.setPointerCapture(event.pointerId);
+            playerHandArea.classList.remove("attack-skill-selecting");
+            playerHandArea.querySelectorAll(".battle-hand-card").forEach((button) => button.classList.remove("attack-skill-target"));
+          }
+          if (!fieldPointerDrag.dragging) return;
+          event.preventDefault();
+          const point = document.elementFromPoint(event.clientX, event.clientY);
+          const targetSlot = point?.closest(".opponent-field .card-slot");
+          const enemyExists = opponentFieldCards.some(Boolean);
+          opponentFieldArea.querySelectorAll(".card-slot").forEach((slot, targetIndex) => {
+            slot.classList.toggle("attack-target", enemyExists && !!opponentFieldCards[targetIndex] && slot === targetSlot);
+          });
+          const rect = opponentFieldArea.getBoundingClientRect();
+          const overOpponentField = event.clientX >= rect.left && event.clientX <= rect.right && event.clientY >= rect.top && event.clientY <= rect.bottom;
+          opponentFieldArea.classList.toggle("drag-base-target", !enemyExists && overOpponentField);
+        });
+        const finishFieldPointerDrag = async (event, cancelled = false) => {
+          if (!fieldPointerDrag || fieldPointerDrag.pointerId !== event.pointerId) return;
+          const drag = fieldPointerDrag;
+          fieldPointerDrag = null;
+          if (!drag.dragging) return;
+          suppressNextFieldClick = true;
+          const point = document.elementFromPoint(event.clientX, event.clientY);
+          const enemyExists = opponentFieldCards.some(Boolean);
+          const targetSlot = point?.closest(".opponent-field .card-slot");
+          const targetIndex = [...opponentFieldArea.querySelectorAll(".card-slot")].indexOf(targetSlot);
+          const rect = opponentFieldArea.getBoundingClientRect();
+          const overOpponentField = event.clientX >= rect.left && event.clientX <= rect.right && event.clientY >= rect.top && event.clientY <= rect.bottom;
+          opponentFieldArea.classList.remove("drag-base-target");
+          opponentFieldArea.querySelectorAll(".card-slot").forEach((slot) => slot.classList.remove("attack-target"));
+          if (cancelled) {
+            selectedFieldIndex = null;
+          } else if (enemyExists && targetIndex >= 0 && opponentFieldCards[targetIndex]) {
+            await resolveNormalAttack(targetIndex);
+          } else if (!enemyExists && overOpponentField) {
+            await resolveBaseAttack();
+          } else {
+            selectedFieldIndex = null;
+          }
+          window.setTimeout(() => { suppressNextFieldClick = false; }, 80);
+        };
+        placed.addEventListener("pointerup", (event) => finishFieldPointerDrag(event, false));
+        placed.addEventListener("pointercancel", (event) => finishFieldPointerDrag(event, true));
       }
     });
   }
@@ -4354,7 +4415,7 @@ function showBattleScreen() {
     if (owner === "player" && phase === "battle" && !entry.attackUsed) {
       const attack = document.createElement("button");
       attack.type = "button";
-      attack.textContent = "攻撃";
+      attack.textContent = "攻撃／スキル";
       attack.addEventListener("click", () => {
         pendingAction = "attack-target";
         selectedFieldIndex = index;
