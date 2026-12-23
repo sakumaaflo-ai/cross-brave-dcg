@@ -3868,3 +3868,23 @@ body {
   }
   .battle-result-actions button { min-height: 40px; }
 }
+
+/* ドラッグ攻撃の対象表示 */
+.player-field .game-card { touch-action: none; }
+.opponent-field .card-slot.attack-target {
+  outline: none;
+  box-shadow: 0 0 6px 2px rgba(255, 59, 59, .95), 0 0 14px 5px rgba(255, 59, 59, .72), 0 0 24px 8px rgba(255, 59, 59, .42);
+}
+.opponent-field.drag-base-target {
+  box-shadow: inset 0 0 0 3px rgba(255, 59, 59, .9), inset 0 0 28px rgba(255, 59, 59, .28);
+}
+
+/* TAPの追加で勝敗文字が動かないよう、TAPを独立配置 */
+.battle-result-overlay { position: relative; }
+.battle-result-overlay .battle-result-tap {
+  position: absolute;
+  left: 50%;
+  top: calc(50% + clamp(54px, 9vw, 100px));
+  transform: translate(-50%, 16px);
+  white-space: nowrap;
+}
