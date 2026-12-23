@@ -5338,26 +5338,29 @@ function showBattleScreen() {
       sourceEntry.resources = resources;
       const sourceFace = sourceElement?.querySelector(".game-card");
 
-      if (magicCost) {
-        const magicValue = sourceFace?.querySelector('[data-resource="magic"]');
-        if (magicValue) magicValue.textContent = "魔" + resources.magic;
-        showResourceChange(sourceFace, "magic", -magicCost);
-      }
-      if (heavenCost) {
-        const heavenValue = sourceFace?.querySelector('[data-resource="heaven"]');
-        if (heavenValue) heavenValue.textContent = "天" + resources.heaven;
-        showResourceChange(sourceFace, "heaven", -heavenCost);
-      }
-
       const targetIndex = choice.enemy?.[0];
       const target = opponentFieldCards[targetIndex];
       if (!target) { renderBattleCards(); return; }
       const targetCard = characterCardData[target.id] || {};
       const targetSlot = opponentFieldArea.querySelectorAll(".card-slot")[targetIndex];
-      // 消費演出とダメージ演出を同じタイミングで開始する。
+
+      // 1つ目の消費演出と同時にダメージを発生させ、2つ目の消費演出だけ少し遅らせる。
+      if (magicCost) {
+        const magicValue = sourceFace?.querySelector('[data-resource="magic"]');
+        if (magicValue) magicValue.textContent = "魔" + resources.magic;
+        showResourceChange(sourceFace, "magic", -magicCost);
+      }
       target.currentHealth = Math.max(0, (target.currentHealth ?? targetCard.health ?? 0) - 2);
       showDamageNumber(targetSlot, 2);
-      await playDamageFlash(targetSlot);
+      const damageFlash = playDamageFlash(targetSlot);
+
+      if (heavenCost) {
+        if (magicCost) await waitForDrawMotion(300);
+        const heavenValue = sourceFace?.querySelector('[data-resource="heaven"]');
+        if (heavenValue) heavenValue.textContent = "天" + resources.heaven;
+        showResourceChange(sourceFace, "heaven", -heavenCost);
+      }
+      await damageFlash;
       if (target.currentHealth <= 0 && opponentFieldCards[targetIndex] === target) {
         opponentFieldCards[targetIndex] = null;
         sendCardToGraveyard("opponent", "retire", target);
