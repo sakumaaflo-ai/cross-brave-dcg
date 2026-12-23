@@ -5278,7 +5278,7 @@ function showBattleScreen() {
       return entry && card?.groups?.includes("魔獣");
     });
     if (!beasts || !opponentFieldCards.some(Boolean)) {
-      window.alert(!beasts ? "リタイアできる【魔獣】がいないよ。" : "ダメージを与える敵がいないよ。");
+      window.alert(!beasts ? "リタイアさせる【魔獣】のキャラがいません。" : "ダメージを与える敵がいません。");
       return Promise.resolve(null);
     }
     return chooseBattleFieldTargets([
