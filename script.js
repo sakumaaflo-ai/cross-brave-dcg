@@ -4468,8 +4468,25 @@ function showBattleScreen() {
 
   let murefaPendingChoice = null;
 
-  async function activateMurefaSearchEffect(fieldIndex, effect) {
-    if (!fieldCards[fieldIndex] || owner !== "player") return;
+  let murefaPendingChoice = null;
+
+  function getDeckSearchConfig(effect) {
+    if (effect.search && typeof effect.search === "object") return effect.search;
+    // 既存のムレファは魔法・魔道具スキルを検索し、選択後に専用の魔力コスト割引を付与する。
+    if (getDeckSearchConfig(effect)) {
+      return {
+        cardType: "skill",
+        groups: ["魔法", "魔道具"],
+        heading: "デッキから手札に加えるスキルを選んでね。",
+        selectionBonus: "skillMagicCostDiscount1"
+      };
+    }
+    return null;
+  }
+
+  async function activateDeckSearchEffect(fieldIndex, effect) {
+    const config = getDeckSearchConfig(effect);
+    if (!config || !fieldCards[fieldIndex] || owner !== "player") return;
     closeBattleCardActions();
     const sourceElement = playerFieldArea.querySelectorAll(".card-slot")[fieldIndex];
     const sourceCard = sourceElement?.querySelector(".game-card");
@@ -4487,10 +4504,10 @@ function showBattleScreen() {
     });
     cutin.remove();
     sourceCard?.classList.remove("effect-glow-player");
-    showMurefaSkillSearch(fieldIndex);
+    showDeckSearchChoices(fieldIndex, effect, config);
   }
 
-  function showMurefaSkillSearch(fieldIndex) {
+  function showDeckSearchChoices(fieldIndex, effect, config) {
     const sourceEntry = fieldCards[fieldIndex];
     if (!sourceEntry || owner !== "player") return;
     murefaPendingChoice = null;
@@ -4500,7 +4517,7 @@ function showBattleScreen() {
     cardActionOverlay.classList.add("murefa-effect-active");
     cardActionOverlay.querySelector(".battle-card-action-close").hidden = true;
     const heading = cardActionOverlay.querySelector(".murefa-skill-choice-heading");
-    heading.textContent = "デッキから手札に加えるスキルを選んでね。";
+    heading.textContent = config.heading || "デッキからカードを選んでね。";
     heading.hidden = false;
     const originalDetail = cardActionOverlay.querySelector(".battle-card-detail-layout");
     originalDetail.hidden = true;
@@ -4508,43 +4525,39 @@ function showBattleScreen() {
     battleSearchCardView.style.display = "none";
     battleSearchView.style.display = "flex";
 
-    const available = battleDeck
-      .map((id, deckIndex) => ({ id, deckIndex, card: skillCardData[id] }))
-      .filter(({ card }) => card && (card.groups || []).some((group) => ["魔法", "魔道具"].includes(group)));
+    const pool = [
+      ...Object.entries(characterCardData).map(([id, card]) => ({ id, card, cardType: "character" })),
+      ...Object.entries(skillCardData).map(([id, card]) => ({ id, card, cardType: "skill" }))
+    ];
+    const available = battleDeck.map((id, deckIndex) => {
+      const found = pool.find((entry) => entry.id === id);
+      return found ? { ...found, deckIndex } : null;
+    }).filter((item) => {
+      if (!item) return false;
+      if (config.cardType && config.cardType !== "any" && item.cardType !== config.cardType) return false;
+      if (Array.isArray(config.groups) && config.groups.length && !config.groups.some((group) => (item.card.groups || []).includes(group))) return false;
+      if (Array.isArray(config.names) && config.names.length && !config.names.includes(item.card.name) && !config.names.includes(item.id)) return false;
+      return typeof config.filter !== "function" || config.filter(item.card, item.id);
+    });
 
-    available.forEach(({ id, deckIndex, card }) => {
+    available.forEach(({ id, card, deckIndex }) => {
       const item = document.createElement("button");
       item.type = "button";
       item.className = "hand-card battle-hand-card murefa-skill-choice-card";
-      item.title = card.name || "スキル";
+      item.title = card.name || "カード";
       item.appendChild(createBattleCardFace(card, {}));
       item.addEventListener("click", (event) => {
         event.preventDefault();
         event.stopPropagation();
-        murefaPendingChoice = { fieldIndex, id, deckIndex };
+        murefaPendingChoice = { fieldIndex, id, deckIndex, config };
         showBattleSearchCard(id, card);
         const actions = document.createElement("div");
         actions.className = "murefa-choice-actions";
-        Object.assign(actions.style, {
-          position: "absolute",
-          inset: "0",
-          display: "block",
-          pointerEvents: "none"
-        });
+        Object.assign(actions.style, { position: "absolute", inset: "0", display: "block", pointerEvents: "none" });
         const back = document.createElement("button");
         back.type = "button";
         back.textContent = "一覧に戻る";
-        Object.assign(back.style, {
-          position: "absolute",
-          top: "10px",
-          right: "10px",
-          left: "auto",
-          bottom: "auto",
-          transform: "none",
-          minWidth: "140px",
-          minHeight: "46px",
-          pointerEvents: "auto"
-        });
+        Object.assign(back.style, { position: "absolute", top: "10px", right: "10px", left: "auto", bottom: "auto", transform: "none", minWidth: "140px", minHeight: "46px", pointerEvents: "auto" });
         back.addEventListener("click", () => {
           actions.remove();
           battleSearchCardView.hidden = true;
@@ -4556,17 +4569,7 @@ function showBattleScreen() {
         const choose = document.createElement("button");
         choose.type = "button";
         choose.textContent = "このカードを選択";
-        Object.assign(choose.style, {
-          position: "absolute",
-          top: "auto",
-          right: "auto",
-          bottom: "10px",
-          left: "50%",
-          transform: "translateX(-50%)",
-          minWidth: "140px",
-          minHeight: "46px",
-          pointerEvents: "auto"
-        });
+        Object.assign(choose.style, { position: "absolute", top: "auto", right: "auto", bottom: "10px", left: "50%", transform: "translateX(-50%)", minWidth: "140px", minHeight: "46px", pointerEvents: "auto" });
         choose.addEventListener("click", async () => {
           const choice = murefaPendingChoice;
           const source = choice && fieldCards[choice.fieldIndex];
@@ -4579,8 +4582,10 @@ function showBattleScreen() {
           cardActionOverlay.querySelector(".battle-card-action-close").hidden = false;
           closeBattleCardActions();
           battleDeck.splice(currentIndex, 1);
-          source.skillCostDiscounts = source.skillCostDiscounts || {};
-          source.skillCostDiscounts[selectedId] = { amount: 1, turn };
+          if (choice.config.selectionBonus === "skillMagicCostDiscount1" && choice.config.cardType === "skill") {
+            source.skillCostDiscounts = source.skillCostDiscounts || {};
+            source.skillCostDiscounts[selectedId] = { amount: 1, turn };
+          }
           renderDeckCounts();
           await addCardsToHand([selectedId]);
         });
@@ -4593,7 +4598,7 @@ function showBattleScreen() {
     if (!available.length) {
       const empty = document.createElement("p");
       empty.className = "deck-empty";
-      empty.textContent = "デッキに対象のスキルがありません。";
+      empty.textContent = "デッキに対象のカードがありません。";
       battleSearchResults.appendChild(empty);
     }
     originalDetail.hidden = true;
@@ -4710,7 +4715,7 @@ function showBattleScreen() {
             entry.effectUseTurns = entry.effectUseTurns || {};
             entry.effectUseTurns[effectIndex] = turn;
             button.disabled = true;
-            activateMurefaSearchEffect(index, effect);
+            activateDeckSearchEffect(index, effect);
           }
         });
       });
