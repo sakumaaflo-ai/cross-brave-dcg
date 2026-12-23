@@ -348,6 +348,8 @@ const characterCardData = {
       {
         "name": "激烈紅蓮拳",
         "condition": "攻撃時",
+        "effectId": "increaseAttack500",
+        "cost": { "magic": 1 },
         "costText": "魔力1",
         "description": "このターンこのキャラの攻撃力を+500する。"
       }
@@ -4106,7 +4108,7 @@ function showBattleScreen() {
 
   async function resolveAttackEffects(attacker, attackerCard, attackerIndex) {
     for (const effect of attackerCard.effects || []) {
-      if (effect.condition !== "攻撃時" || effect.effectId !== "damageAllEnemies1") continue;
+      if (effect.condition !== "攻撃時") continue;
       const resources = { ...(attacker.resources || attackerCard.resources || {}) };
       const costs = Object.entries(effect.cost || {});
       if (costs.some(([key, value]) => Number(resources[key] || 0) < Number(value || 0))) continue;
@@ -4127,29 +4129,37 @@ function showBattleScreen() {
           }
         }
 
-        const targets = opponentFieldCards
-          .map((entry, index) => entry ? index : -1)
-          .filter((index) => index >= 0);
-        const damagedTargets = targets.map((index) => {
-          const targetEntry = opponentFieldCards[index];
-          if (!targetEntry) return null;
-          const targetCard = characterCardData[targetEntry.id] || {};
-          const targetSlot = opponentFieldArea.querySelectorAll(".card-slot")[index];
-          targetEntry.currentHealth = Math.max(0, (targetEntry.currentHealth ?? targetCard.health ?? 0) - 1);
-          showDamageNumber(targetSlot, 1);
-          return { index, targetEntry, targetSlot };
-        }).filter(Boolean);
-
-        await Promise.all(damagedTargets.map(({ targetSlot }) => playDamageFlash(targetSlot)));
-
-        for (const { index, targetEntry } of damagedTargets) {
-          if (targetEntry.currentHealth <= 0 && opponentFieldCards[index] === targetEntry) {
-            opponentFieldCards[index] = null;
-            sendCardToGraveyard("opponent", "retire", targetEntry);
-          }
+        if (effect.effectId === "increaseAttack500") {
+          attacker.currentAttack = (attacker.currentAttack ?? attackerCard.attack ?? 0) + 500;
+          renderBattleCards();
+          return;
         }
-        updateRetireCounts();
-        renderBattleCards();
+
+        if (effect.effectId === "damageAllEnemies1") {
+          const targets = opponentFieldCards
+            .map((entry, index) => entry ? index : -1)
+            .filter((index) => index >= 0);
+          const damagedTargets = targets.map((index) => {
+            const targetEntry = opponentFieldCards[index];
+            if (!targetEntry) return null;
+            const targetCard = characterCardData[targetEntry.id] || {};
+            const targetSlot = opponentFieldArea.querySelectorAll(".card-slot")[index];
+            targetEntry.currentHealth = Math.max(0, (targetEntry.currentHealth ?? targetCard.health ?? 0) - 1);
+            showDamageNumber(targetSlot, 1);
+            return { index, targetEntry, targetSlot };
+          }).filter(Boolean);
+
+          await Promise.all(damagedTargets.map(({ targetSlot }) => playDamageFlash(targetSlot)));
+
+          for (const { index, targetEntry } of damagedTargets) {
+            if (targetEntry.currentHealth <= 0 && opponentFieldCards[index] === targetEntry) {
+              opponentFieldCards[index] = null;
+              sendCardToGraveyard("opponent", "retire", targetEntry);
+            }
+          }
+          updateRetireCounts();
+          renderBattleCards();
+        }
       });
     }
   }
@@ -4253,7 +4263,7 @@ function showBattleScreen() {
         const damageReduction = await resolveDefenseEffects(defender, defenderCard, defenderIndex, "player");
         if (gameEnded || fieldCards[defenderIndex] !== defender) continue;
         const defense = defenderCard.defense || 0;
-        const calculatedDamage = defense > 0 && attackerCard.attack > defense ? Math.floor(attackerCard.attack / defense) : 0;
+        const calculatedDamage = defense > 0 && (attacker.currentAttack ?? attackerCard.attack) > defense ? Math.floor((attacker.currentAttack ?? attackerCard.attack) / defense) : 0;
         const damage = Math.max(0, calculatedDamage - damageReduction);
         const targetSlot = playerFieldArea.querySelectorAll(".card-slot")[defenderIndex];
         const targetCard = targetSlot?.querySelector(".game-card");
@@ -4390,7 +4400,15 @@ function showBattleScreen() {
     if (card.attack != null || card.defense != null) {
       const stats = document.createElement("div");
       stats.className = "battle-card-stats";
-      stats.textContent = (card.attack ?? "—") + "/" + (card.defense ?? "—");
+      const attackValue = entry.currentAttack ?? card.attack;
+      const defenseValue = entry.currentDefense ?? card.defense;
+      const attackText = document.createElement("span");
+      attackText.textContent = attackValue ?? "—";
+      if (card.attack != null && attackValue !== card.attack) attackText.style.color = attackValue > card.attack ? "#55aaff" : "#ff5555";
+      const defenseText = document.createElement("span");
+      defenseText.textContent = defenseValue ?? "—";
+      if (card.defense != null && defenseValue !== card.defense) defenseText.style.color = defenseValue > card.defense ? "#55aaff" : "#ff5555";
+      stats.append(attackText, document.createTextNode("/"), defenseText);
       face.appendChild(stats);
     }
 
@@ -5445,7 +5463,7 @@ function showBattleScreen() {
 
   function beginPlayerTurn() {
     owner = "player";
-    fieldCards.forEach((entry) => { if (entry) entry.attackUsed = false; });
+    fieldCards.forEach((entry) => { if (entry) { entry.attackUsed = false; delete entry.currentAttack; delete entry.currentDefense; } });
     normalDeployUsed = false;
     phase = "draw";
     completed = [];
