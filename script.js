@@ -5177,13 +5177,13 @@ function showBattleScreen() {
       const step = battleFieldSelection?.steps[battleFieldSelection.stepIndex];
       const selected = step && (step.side === "player" || step.side === "both") &&
         (battleFieldSelection.selected[step.key] || []).some((item) => item.side === "player" && item.index === index);
-      slot.classList.toggle("cute-target-selected", Boolean(selected));
+      slot.classList.toggle("battle-target-selected", Boolean(selected));
     });
     opponentFieldArea.querySelectorAll(".card-slot").forEach((slot, index) => {
       const step = battleFieldSelection?.steps[battleFieldSelection.stepIndex];
       const selected = step && (step.side === "opponent" || step.side === "both") &&
         (battleFieldSelection.selected[step.key] || []).some((item) => item.side === "opponent" && item.index === index);
-      slot.classList.toggle("cute-target-selected", Boolean(selected));
+      slot.classList.toggle("battle-target-selected", Boolean(selected));
     });
   }
 
@@ -5191,12 +5191,12 @@ function showBattleScreen() {
   function chooseBattleFieldTargets(steps) {
     const board = game.querySelector(".battle-board");
     const overlay = document.createElement("div");
-    overlay.className = "cute-target-overlay";
+    overlay.className = "battle-target-overlay";
     const title = document.createElement("p");
-    title.className = "cute-target-prompt";
+    title.className = "battle-target-prompt";
     const execute = document.createElement("button");
     execute.type = "button";
-    execute.className = "cute-target-confirm";
+    execute.className = "battle-target-confirm";
     execute.textContent = "決定";
     overlay.append(title, execute);
     board.appendChild(overlay);
@@ -5239,7 +5239,7 @@ function showBattleScreen() {
       const handleOutsideTap = (event) => {
         if (!battleFieldSelection) return;
         const clickedCard = event.target.closest(".game-card");
-        const clickedConfirm = event.target.closest(".cute-target-confirm");
+        const clickedConfirm = event.target.closest(".battle-target-confirm");
         if (clickedCard || clickedConfirm) return;
         event.preventDefault();
         event.stopPropagation();
