@@ -4269,8 +4269,11 @@ function showBattleScreen() {
 
   function closeBattleCardActions() {
     cardActionOverlay.querySelector(".battle-card-detail-layout").hidden = false;
+    cardActionOverlay.querySelector(".battle-card-detail-layout").style.display = "";
     battleSearchView.hidden = true;
+    battleSearchView.style.display = "";
     battleSearchCardView.hidden = true;
+    battleSearchCardView.style.display = "none";
     battleSearchResults.classList.remove("murefa-skill-choice-list");
     cardActionOverlay.querySelector(".murefa-skill-choice-heading").hidden = true;
     battleSearchCardView.querySelector(".murefa-choice-actions")?.remove();
@@ -4524,6 +4527,8 @@ function showBattleScreen() {
           cardActionOverlay.querySelector(".murefa-skill-choice-heading").hidden = true;
           resetBattleDetailViews();
           cardActionOverlay.querySelector(".battle-card-detail-layout").hidden = false;
+          cardActionOverlay.querySelector(".battle-card-detail-layout").style.display = "";
+          cardActionOverlay.hidden = false;
           actionName.textContent = characterCardData[source.id]?.name || "ムレファ";
           actionButtons.innerHTML = "";
           actionMessage.textContent = selectedCard.name + "を手札に加えたよ。このターン、このキャラが使う時は消費魔力が1少なくなるよ。";
@@ -4598,9 +4603,17 @@ function showBattleScreen() {
   }
 
   function resetBattleDetailViews() {
-    cardActionOverlay.querySelector(".battle-card-detail-layout").hidden = false;
+    const originalDetail = cardActionOverlay.querySelector(".battle-card-detail-layout");
+    originalDetail.hidden = false;
+    originalDetail.style.display = "";
     battleSearchView.hidden = true;
+    battleSearchView.style.display = "";
     battleSearchCardView.hidden = true;
+    battleSearchCardView.style.display = "";
+    battleSearchResults.classList.remove("murefa-skill-choice-list");
+    cardActionOverlay.querySelector(".murefa-skill-choice-heading").hidden = true;
+    battleSearchCardView.querySelector(".murefa-choice-actions")?.remove();
+    murefaPendingChoice = null;
   }
 
   function showOpponentFieldCardDetails(index) {
