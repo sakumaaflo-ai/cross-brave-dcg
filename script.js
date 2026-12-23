@@ -3542,6 +3542,7 @@ function showBattleScreen() {
   let fieldPointerDrag = null;
   let suppressNextHandClick = false;
   let suppressNextFieldClick = false;
+  let cuteTargetSelection = null;
 
   const cardActionOverlay = document.createElement("div");
   cardActionOverlay.className = "battle-card-action-overlay";
@@ -3820,6 +3821,11 @@ function showBattleScreen() {
         if (card.health != null) slot.appendChild(createHealthPips(card, enemy));
         placed.addEventListener("click", (event) => {
           event.stopPropagation();
+          if (cuteTargetSelection?.step === "enemy") {
+            cuteTargetSelection.enemy = index;
+            renderCuteTargetHighlights();
+            return;
+          }
           if (pendingAction === "attack-target" && selectedFieldIndex !== null) {
             resolveNormalAttack(index);
           } else {
@@ -3845,6 +3851,16 @@ function showBattleScreen() {
           event.stopPropagation();
           if (suppressNextFieldClick) {
             suppressNextFieldClick = false;
+            return;
+          }
+          if (cuteTargetSelection?.step === "beasts") {
+            const entry = fieldCards[index];
+            const card = entry && characterCardData[entry.id];
+            if (card?.groups?.includes("魔獣")) {
+              const selected = cuteTargetSelection.beasts;
+              cuteTargetSelection.beasts = selected.includes(index) ? selected.filter((value) => value !== index) : [...selected, index];
+              renderCuteTargetHighlights();
+            }
             return;
           }
           showFieldCardActions(index);
@@ -4973,7 +4989,7 @@ function showBattleScreen() {
       richValues[prefix + "cost"] = cost.replace(/\b(magic|heaven|nether|imagination)(?=\d|$)/gi, (key) => names[key.toLowerCase()] || key);
       richValues[prefix + "description"] = effect.description || "";
       const usedThisTurn = entry?.effectUseTurns?.[index] === turn;
-      return '<section class="detail-effect"><strong data-ruby-key="' + prefix + 'name"></strong>' + addField("条件", richValues[prefix + "condition"], prefix + "condition") + addField("消費", richValues[prefix + "cost"], prefix + "cost") + addField("効果", richValues[prefix + "description"], prefix + "description") + (getDeckSearchConfig(effect) && effect.condition === "自分のメインフェイズ時" ? '<button type="button" class="detail-effect-use" data-effect-index="' + index + '"' + (usedThisTurn || phase !== "main" ? ' disabled' : '') + '>使用</button>' : "") + '</section>';
+      return '<section class="detail-effect"><strong data-ruby-key="' + prefix + 'name"></strong>' + addField("条件", richValues[prefix + "condition"], prefix + "condition") + addField("消費", richValues[prefix + "cost"], prefix + "cost") + addField("効果", richValues[prefix + "description"], prefix + "description") + ((getDeckSearchConfig(effect) || effect.effectId === "cuteSacrificeBeasts") && effect.condition === "自分のメインフェイズ時" ? '<button type="button" class="detail-effect-use" data-effect-index="' + index + '"' + (usedThisTurn || phase !== "main" || effect.effectId === "cuteSacrificeBeasts" && Number(entry?.resources?.magic ?? card.resources?.magic ?? 0) < Number(effect.cost?.magic || 0) ? ' disabled' : '') + '>使用</button>' : "") + '</section>';
     }).join("");
     actionType.textContent = category;
     actionName.textContent = "";
@@ -5043,22 +5059,15 @@ function showBattleScreen() {
     actionButtons.innerHTML = "";
     actionMessage.textContent = "";
     if (owner === "player") {
-      (card.effects || []).forEach((effect) => {
-        if (effect.effectId !== "cuteSacrificeBeasts" || effect.condition !== "自分のメインフェイズ時") return;
-        const use = document.createElement("button");
-        use.type = "button";
-        use.textContent = "使用";
-        const resources = entry.resources || card.resources || {};
-        use.disabled = phase !== "main" || Number(resources.magic || 0) < Number(effect.cost?.magic || 0);
-        use.addEventListener("click", () => activateCuteSacrificeEffect(index, effect));
-        actionButtons.appendChild(use);
-      });
       actionInfo.querySelectorAll(".detail-effect-use").forEach((button) => {
         button.addEventListener("click", () => {
           const effectIndex = Number(button.dataset.effectIndex);
           const effect = card.effects?.[effectIndex];
           if (!effect || phase !== "main" || entry.effectUseTurns?.[effectIndex] === turn) return;
-          if (getDeckSearchConfig(effect)) {
+          if (effect.effectId === "cuteSacrificeBeasts") {
+            cardActionOverlay.hidden = true;
+            activateCuteSacrificeEffect(index, effect);
+          } else if (getDeckSearchConfig(effect)) {
             entry.effectUseTurns = entry.effectUseTurns || {};
             entry.effectUseTurns[effectIndex] = turn;
             button.disabled = true;
@@ -5158,13 +5167,21 @@ function showBattleScreen() {
     cardActionOverlay.hidden = false;
   }
 
+  function renderCuteTargetHighlights() {
+    playerFieldArea.querySelectorAll(".card-slot").forEach((slot, index) => {
+      slot.classList.toggle("cute-target-selected", cuteTargetSelection?.step === "beasts" && cuteTargetSelection.beasts.includes(index));
+    });
+    opponentFieldArea.querySelectorAll(".card-slot").forEach((slot, index) => {
+      slot.classList.toggle("cute-target-selected", cuteTargetSelection?.step === "enemy" && cuteTargetSelection.enemy === index);
+    });
+  }
+
   function chooseCuteSacrificeTargets() {
     const beasts = fieldCards.map((entry, index) => {
       const card = entry && characterCardData[entry.id];
-      return entry && (card?.groups || []).includes("魔獣") ? { card, index } : null;
-    }).filter(Boolean);
-    const enemies = opponentFieldCards.map((entry, index) => entry ? { card: characterCardData[entry.id] || {}, index } : null).filter(Boolean);
-    if (!beasts.length || !enemies.length) {
+      return entry && card?.groups?.includes("魔獣") ? index : null;
+    }).filter((index) => index !== null);
+    if (!beasts.length || !opponentFieldCards.some(Boolean)) {
       window.alert(!beasts.length ? "リタイアできる【魔獣】がいないよ。" : "ダメージを与える敵がいないよ。");
       return Promise.resolve(null);
     }
@@ -5174,27 +5191,6 @@ function showBattleScreen() {
     const panel = document.createElement("div");
     panel.className = "battle-confirm-panel cute-target-panel";
     const title = document.createElement("p");
-    title.textContent = "リタイアさせる【魔獣】と、ダメージを与える敵1体を選択してください。";
-    const beastList = document.createElement("div");
-    beasts.forEach(({ card, index }) => {
-      const label = document.createElement("label");
-      const input = document.createElement("input");
-      input.type = "checkbox";
-      input.value = String(index);
-      label.append(input, document.createTextNode(card.name));
-      beastList.appendChild(label);
-    });
-    const enemyList = document.createElement("div");
-    enemies.forEach(({ card, index }, i) => {
-      const label = document.createElement("label");
-      const input = document.createElement("input");
-      input.type = "radio";
-      input.name = "cute-enemy-target";
-      input.value = String(index);
-      if (i === 0) input.checked = true;
-      label.append(input, document.createTextNode(card.name));
-      enemyList.appendChild(label);
-    });
     const actions = document.createElement("div");
     const execute = document.createElement("button");
     execute.type = "button";
@@ -5203,18 +5199,39 @@ function showBattleScreen() {
     cancel.type = "button";
     cancel.textContent = "戻る";
     actions.append(execute, cancel);
-    panel.append(title, beastList, document.createElement("hr"), enemyList, actions);
+    panel.append(title, actions);
     overlay.appendChild(panel);
     board.appendChild(overlay);
+
     return new Promise((resolve) => {
-      execute.addEventListener("click", () => {
-        const selectedBeasts = [...beastList.querySelectorAll("input:checked")].map((input) => Number(input.value));
-        const selectedEnemy = enemyList.querySelector("input:checked");
-        if (!selectedEnemy) return;
+      cuteTargetSelection = { step: "beasts", beasts: [], enemy: null };
+      const updatePrompt = () => {
+        title.textContent = cuteTargetSelection.step === "beasts"
+          ? "リタイアさせる【魔獣】のキャラを選択してください。"
+          : "対象の敵を選択してください。";
+        execute.disabled = cuteTargetSelection.step === "beasts"
+          ? false
+          : cuteTargetSelection.enemy === null;
+        renderCuteTargetHighlights();
+      };
+      const finish = (value) => {
+        cuteTargetSelection = null;
+        renderCuteTargetHighlights();
         overlay.remove();
-        resolve({ beasts: selectedBeasts, enemy: Number(selectedEnemy.value) });
+        resolve(value);
+      };
+      execute.addEventListener("click", () => {
+        if (cuteTargetSelection.step === "beasts") {
+          cuteTargetSelection.step = "enemy";
+          updatePrompt();
+          return;
+        }
+        if (cuteTargetSelection.enemy !== null) {
+          finish({ beasts: [...cuteTargetSelection.beasts], enemy: cuteTargetSelection.enemy });
+        }
       });
-      cancel.addEventListener("click", () => { overlay.remove(); resolve(null); });
+      cancel.addEventListener("click", () => finish(null));
+      updatePrompt();
     });
   }
 
