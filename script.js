@@ -4546,7 +4546,7 @@ function showBattleScreen() {
           pointerEvents: "auto"
         });
         back.addEventListener("click", () => {
-          cardActionOverlay.querySelector(".battle-card-action-panel .murefa-choice-actions")?.remove();
+          actions.remove();
           battleSearchCardView.hidden = true;
           battleSearchCardView.style.display = "none";
           battleSearchView.hidden = false;
@@ -4574,6 +4574,7 @@ function showBattleScreen() {
           if (!choice || !source || currentIndex < 0) return;
           const selectedId = choice.id;
           murefaPendingChoice = null;
+          actions.remove();
           cardActionOverlay.classList.remove("murefa-effect-active");
           cardActionOverlay.querySelector(".battle-card-action-close").hidden = false;
           closeBattleCardActions();
@@ -4629,7 +4630,8 @@ function showBattleScreen() {
       const cost = effect.costText || (effect.cost ? Object.entries(effect.cost).map(([key,value]) => (names[key.toLowerCase()] || key) + value).join("／") : "");
       richValues[prefix + "cost"] = cost.replace(/\b(magic|heaven|nether|imagination)(?=\d|$)/gi, (key) => names[key.toLowerCase()] || key);
       richValues[prefix + "description"] = effect.description || "";
-      return '<section class="detail-effect"><strong data-ruby-key="' + prefix + 'name"></strong>' + addField("条件", richValues[prefix + "condition"], prefix + "condition") + addField("消費", richValues[prefix + "cost"], prefix + "cost") + addField("効果", richValues[prefix + "description"], prefix + "description") + (effect.effectId === "searchMagicToolSkill" ? '<button type="button" class="detail-effect-use" data-effect-index="' + index + '">使用</button>' : "") + '</section>';
+      const usedThisTurn = entry?.effectUseTurns?.[index] === turn;
+      return '<section class="detail-effect"><strong data-ruby-key="' + prefix + 'name"></strong>' + addField("条件", richValues[prefix + "condition"], prefix + "condition") + addField("消費", richValues[prefix + "cost"], prefix + "cost") + addField("効果", richValues[prefix + "description"], prefix + "description") + (effect.effectId === "searchMagicToolSkill" ? '<button type="button" class="detail-effect-use" data-effect-index="' + index + '"' + (usedThisTurn ? ' disabled' : '') + '>使用</button>' : "") + '</section>';
     }).join("");
     actionType.textContent = category;
     actionName.textContent = "";
@@ -4662,6 +4664,7 @@ function showBattleScreen() {
     battleSearchCardView.style.display = "";
     battleSearchResults.classList.remove("murefa-skill-choice-list");
     cardActionOverlay.querySelector(".murefa-skill-choice-heading").hidden = true;
+    cardActionOverlay.querySelector(".battle-card-action-panel .murefa-choice-actions")?.remove();
     battleSearchCardView.querySelector(".murefa-choice-actions")?.remove();
     murefaPendingChoice = null;
   }
@@ -4702,7 +4705,13 @@ function showBattleScreen() {
         button.addEventListener("click", () => {
           const effectIndex = Number(button.dataset.effectIndex);
           const effect = card.effects?.[effectIndex];
-          if (effect?.effectId === "searchMagicToolSkill") activateMurefaSearchEffect(index, effect);
+          if (!effect || entry.effectUseTurns?.[effectIndex] === turn) return;
+          if (effect.effectId === "searchMagicToolSkill") {
+            entry.effectUseTurns = entry.effectUseTurns || {};
+            entry.effectUseTurns[effectIndex] = turn;
+            button.disabled = true;
+            activateMurefaSearchEffect(index, effect);
+          }
         });
       });
     }
