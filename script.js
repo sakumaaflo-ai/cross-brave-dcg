@@ -3950,12 +3950,9 @@ function showBattleScreen() {
     const title = zoneType === "retire" ? "リタイア" : "冥府";
     const panel = document.createElement("div");
     panel.className = "graveyard-browser";
-    panel.innerHTML = '<div class="graveyard-browser-panel"><button type="button" class="graveyard-browser-close">閉じる ×</button><h2></h2><div class="graveyard-browser-list"></div><div class="graveyard-browser-detail" hidden></div></div>';
+    panel.innerHTML = '<div class="graveyard-browser-panel"><button type="button" class="graveyard-browser-close">閉じる ×</button><h2></h2><div class="graveyard-browser-list"></div></div>';
     panel.querySelector("h2").textContent = title;
     const list = panel.querySelector(".graveyard-browser-list");
-    const detail = panel.querySelector(".graveyard-browser-detail");
-    let searchQuery = "";
-    let searchMode = false;
     const showDetails = (entry, card) => {
       const detailOverlay = document.createElement("div");
       detailOverlay.className = "graveyard-card-detail-overlay";
@@ -3969,11 +3966,10 @@ function showBattleScreen() {
       const content = document.createElement("div");
       content.className = "battle-card-detail-content";
       renderBattleSearchDetail(content, entry.id, card, (term) => {
-        searchQuery = term.trim();
-        searchMode = true;
-        panel.querySelector("h2").textContent = "検索結果：" + searchQuery;
         detailOverlay.remove();
-        renderList();
+        cardActionOverlay.hidden = false;
+        resetBattleDetailViews();
+        battleSearchForTerm(term, "graveyard");
       });
       detailPanel.append(closeDetail, content);
       detailOverlay.appendChild(detailPanel);
@@ -3981,26 +3977,15 @@ function showBattleScreen() {
     };
     const renderList = () => {
       list.innerHTML = "";
-      const query = searchQuery.trim().toLocaleLowerCase();
-      const sourceCards = searchMode
-        ? battleAllCards.map(({ id, card }) => ({ id }))
-        : cards;
-      const visible = sourceCards.map((entry) => ({ entry, card: characterCardData[entry.id] || skillCardData[entry.id] }))
-        .filter(({ card }) => !!card)
-        .filter(({ card }) => {
-          if (!searchMode || !query) return true;
-          const groupMatch = (card.groups || []).some((group) => group.toLocaleLowerCase() === query);
-          const textMatch = [card.name, ...(card.effects || []).flatMap((effect) => [effect.name, effect.description, effect.condition])]
-            .filter(Boolean).join(" ").toLocaleLowerCase().includes(query);
-          return groupMatch || textMatch;
-        });
-      if (!visible.length) {
+      if (!cards.length) {
         const empty = document.createElement("p");
         empty.textContent = "カードはありません。";
         list.appendChild(empty);
         return;
       }
-      visible.slice().reverse().forEach(({ entry, card }) => {
+      cards.slice().reverse().forEach((entry) => {
+        const card = characterCardData[entry.id] || skillCardData[entry.id];
+        if (!card) return;
         const button = document.createElement("button");
         button.type = "button";
         button.className = "graveyard-list-card";
@@ -4008,6 +3993,11 @@ function showBattleScreen() {
         button.addEventListener("click", () => showDetails(entry, card));
         list.appendChild(button);
       });
+      if (!list.children.length) {
+        const empty = document.createElement("p");
+        empty.textContent = "カードはありません。";
+        list.appendChild(empty);
+      }
     };
     panel.querySelector(".graveyard-browser-close").addEventListener("click", () => panel.remove());
     renderList();
