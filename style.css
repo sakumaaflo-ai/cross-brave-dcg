@@ -4253,3 +4253,59 @@ body {
               0 0 17px 7px rgba(255, 205, 45, .78),
               0 0 30px 11px rgba(255, 185, 20, .48) !important;
 }
+
+
+/* キュートの対象選択：盤面を覆わず、キャラを直接タップできる */
+#game .cute-target-overlay {
+  position: absolute;
+  inset: 0;
+  z-index: 110;
+  pointer-events: none;
+}
+#game .cute-target-prompt {
+  position: absolute;
+  left: 50%;
+  top: 8%;
+  width: max-content;
+  max-width: 86%;
+  margin: 0;
+  padding: 10px 16px;
+  transform: translateX(-50%);
+  border: 1px solid #c5a76b;
+  border-radius: 7px;
+  background: rgba(27, 41, 58, .96);
+  color: #fff;
+  font-size: 14px;
+  text-align: center;
+  box-shadow: 0 8px 24px #0009;
+  pointer-events: none;
+}
+#game .cute-target-prompt.is-lower {
+  top: auto;
+  bottom: 9%;
+}
+#game .cute-target-confirm,
+#game .cute-target-cancel {
+  position: absolute;
+  transform: translateX(-50%);
+  min-width: 92px;
+  min-height: 42px;
+  padding: 8px 18px;
+  border: 1px solid #d6b56d;
+  border-radius: 6px;
+  background: linear-gradient(180deg, #806b42, #514128);
+  color: #fff;
+  font-weight: 800;
+  pointer-events: auto;
+  z-index: 1;
+}
+#game .cute-target-cancel {
+  min-width: 72px;
+  min-height: 34px;
+  border-color: #8799ad;
+  background: #354b63;
+  font-size: 12px;
+}
+#game .cute-target-confirm[hidden] {
+  display: none !important;
+}
