@@ -4602,7 +4602,7 @@ function showBattleScreen() {
         await addCardsToHand(battleDeck.splice(0, 5));
         showInitialMulligan();
       }, 420);
-    }, 1450);
+    }, 4000);
   }
 
   function showGameStart() {
