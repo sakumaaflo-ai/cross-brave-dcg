@@ -4585,11 +4585,13 @@ function showBattleScreen() {
           }
           renderDeckCounts();
           await addCardsToHand([selectedId]);
+          const sourceElement = playerFieldArea.querySelectorAll(".card-slot")[choice.fieldIndex];
+          const sourceCard = sourceElement?.querySelector(".game-card");
+          sourceCard?.classList.add("effect-glow-player");
           shuffleDeck(battleDeck);
           renderDeckCounts();
           await animateDeckShuffle();
-          const sourceElement = playerFieldArea.querySelectorAll(".card-slot")[choice.fieldIndex];
-          sourceElement?.querySelector(".game-card")?.classList.remove("effect-glow-player");
+          sourceCard?.classList.remove("effect-glow-player");
         });
         actions.append(back, choose);
         cardActionOverlay.querySelector(".battle-card-action-panel").appendChild(actions);
