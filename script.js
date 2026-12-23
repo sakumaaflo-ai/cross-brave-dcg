@@ -3542,7 +3542,7 @@ function showBattleScreen() {
   let fieldPointerDrag = null;
   let suppressNextHandClick = false;
   let suppressNextFieldClick = false;
-  let cuteTargetSelection = null;
+  let battleFieldSelection = null;
 
   const cardActionOverlay = document.createElement("div");
   cardActionOverlay.className = "battle-card-action-overlay";
@@ -3821,9 +3821,14 @@ function showBattleScreen() {
         if (card.health != null) slot.appendChild(createHealthPips(card, enemy));
         placed.addEventListener("click", (event) => {
           event.stopPropagation();
-          if (cuteTargetSelection?.step === "enemy") {
-            cuteTargetSelection.enemy = index;
-            cuteTargetSelection.updatePrompt?.();
+          const targetStep = battleFieldSelection?.steps[battleFieldSelection.stepIndex];
+          if (targetStep && (targetStep.side === "opponent" || targetStep.side === "both") && (!targetStep.filter || targetStep.filter("opponent", index, opponentFieldCards[index]))) {
+            const chosen = battleFieldSelection.selected[targetStep.key] || [];
+            const already = chosen.some((item) => item.side === "opponent" && item.index === index);
+            battleFieldSelection.selected[targetStep.key] = targetStep.multiple
+              ? (already ? chosen.filter((item) => !(item.side === "opponent" && item.index === index)) : [...chosen, { side: "opponent", index }])
+              : [{ side: "opponent", index }];
+            battleFieldSelection.updatePrompt?.();
             return;
           }
           if (pendingAction === "attack-target" && selectedFieldIndex !== null) {
@@ -3853,14 +3858,14 @@ function showBattleScreen() {
             suppressNextFieldClick = false;
             return;
           }
-          if (cuteTargetSelection?.step === "beasts") {
-            const entry = fieldCards[index];
-            const card = entry && characterCardData[entry.id];
-            if (card?.groups?.includes("魔獣")) {
-              const selected = cuteTargetSelection.beasts;
-              cuteTargetSelection.beasts = selected.includes(index) ? selected.filter((value) => value !== index) : [...selected, index];
-              cuteTargetSelection.updatePrompt?.();
-            }
+          const targetStep = battleFieldSelection?.steps[battleFieldSelection.stepIndex];
+          if (targetStep && (targetStep.side === "player" || targetStep.side === "both") && (!targetStep.filter || targetStep.filter("player", index, fieldCards[index]))) {
+            const chosen = battleFieldSelection.selected[targetStep.key] || [];
+            const already = chosen.some((item) => item.side === "player" && item.index === index);
+            battleFieldSelection.selected[targetStep.key] = targetStep.multiple
+              ? (already ? chosen.filter((item) => !(item.side === "player" && item.index === index)) : [...chosen, { side: "player", index }])
+              : [{ side: "player", index }];
+            battleFieldSelection.updatePrompt?.();
             return;
           }
           showFieldCardActions(index);
@@ -5167,26 +5172,24 @@ function showBattleScreen() {
     cardActionOverlay.hidden = false;
   }
 
-  function renderCuteTargetHighlights() {
+  function renderBattleTargetHighlights() {
     playerFieldArea.querySelectorAll(".card-slot").forEach((slot, index) => {
-      slot.classList.toggle("cute-target-selected", cuteTargetSelection?.step === "beasts" && cuteTargetSelection.beasts.includes(index));
+      const step = battleFieldSelection?.steps[battleFieldSelection.stepIndex];
+      const selected = step && (step.side === "player" || step.side === "both") &&
+        (battleFieldSelection.selected[step.key] || []).some((item) => item.side === "player" && item.index === index);
+      slot.classList.toggle("cute-target-selected", Boolean(selected));
     });
     opponentFieldArea.querySelectorAll(".card-slot").forEach((slot, index) => {
-      slot.classList.toggle("cute-target-selected", cuteTargetSelection?.step === "enemy" && cuteTargetSelection.enemy === index);
+      const step = battleFieldSelection?.steps[battleFieldSelection.stepIndex];
+      const selected = step && (step.side === "opponent" || step.side === "both") &&
+        (battleFieldSelection.selected[step.key] || []).some((item) => item.side === "opponent" && item.index === index);
+      slot.classList.toggle("cute-target-selected", Boolean(selected));
     });
   }
 
-  function chooseCuteSacrificeTargets() {
-    const beasts = fieldCards.map((entry, index) => {
-      const card = entry && characterCardData[entry.id];
-      return entry && card?.groups?.includes("魔獣") ? index : null;
-    }).filter((index) => index !== null);
-    if (!beasts.length || !opponentFieldCards.some(Boolean)) {
-      window.alert(!beasts.length ? "リタイアできる【魔獣】がいないよ。" : "ダメージを与える敵がいないよ。");
-      return Promise.resolve(null);
-    }
+  // 共通のフィールド対象選択。sideはplayer / opponent / both、multipleで複数選択を指定する。
+  function chooseBattleFieldTargets(steps) {
     const board = game.querySelector(".battle-board");
-    const boardRect = board.getBoundingClientRect();
     const overlay = document.createElement("div");
     overlay.className = "cute-target-overlay";
     const title = document.createElement("p");
@@ -5199,71 +5202,103 @@ function showBattleScreen() {
     board.appendChild(overlay);
 
     return new Promise((resolve) => {
-      cuteTargetSelection = { step: "beasts", beasts: [], enemy: null };
-      const positionButton = (element, x, y) => {
-        element.style.left = x + "px";
-        element.style.top = y + "px";
+      battleFieldSelection = {
+        steps: steps.map((step) => ({ multiple: false, ...step })),
+        stepIndex: 0,
+        selected: {}
+      };
+      const positionButton = (x, y) => {
+        const boardRect = board.getBoundingClientRect();
+        execute.style.left = (x - boardRect.left) + "px";
+        execute.style.top = (y - boardRect.top) + "px";
       };
       const updatePrompt = () => {
-        const selectingBeasts = cuteTargetSelection.step === "beasts";
-        title.textContent = selectingBeasts
-          ? "リタイアさせる【魔獣】のキャラを選択してください。"
-          : "対象の敵を選択してください。";
-        title.classList.toggle("is-lower", !selectingBeasts);
-        execute.hidden = selectingBeasts
-          ? cuteTargetSelection.beasts.length === 0
-          : cuteTargetSelection.enemy === null;
-        if (selectingBeasts) {
-          const handRect = playerHandArea.getBoundingClientRect();
-          positionButton(execute,
-            handRect.left - boardRect.left + handRect.width / 2,
-            handRect.top - boardRect.top + handRect.height / 2);
-        } else if (cuteTargetSelection.enemy !== null) {
+        const step = battleFieldSelection.steps[battleFieldSelection.stepIndex];
+        const selected = battleFieldSelection.selected[step.key] || [];
+        title.textContent = step.prompt;
+        title.classList.toggle("is-lower", step.side === "opponent");
+        execute.hidden = selected.length < (step.minSelections ?? 1);
+        const boardRect = board.getBoundingClientRect();
+        if (step.side === "opponent") {
           const enemyRect = opponentFieldArea.getBoundingClientRect();
           const playerRect = playerFieldArea.getBoundingClientRect();
-          positionButton(execute,
-            enemyRect.left - boardRect.left + enemyRect.width / 2,
-            (enemyRect.bottom + playerRect.top) / 2 - boardRect.top);
+          positionButton(enemyRect.left + enemyRect.width / 2, (enemyRect.bottom + playerRect.top) / 2);
+        } else {
+          const playerRect = playerFieldArea.getBoundingClientRect();
+          positionButton(playerRect.left + playerRect.width / 2, playerRect.bottom + Math.max(28, (playerHandArea.getBoundingClientRect().top - playerRect.bottom) / 2));
         }
-        renderCuteTargetHighlights();
+        renderBattleTargetHighlights();
       };
       const finish = (value) => {
-        cuteTargetSelection = null;
-        renderCuteTargetHighlights();
+        battleFieldSelection = null;
+        renderBattleTargetHighlights();
         overlay.remove();
         board.removeEventListener("pointerdown", handleOutsideTap, true);
         resolve(value);
       };
       const handleOutsideTap = (event) => {
-        if (!cuteTargetSelection) return;
+        if (!battleFieldSelection) return;
         const clickedCard = event.target.closest(".game-card");
         const clickedConfirm = event.target.closest(".cute-target-confirm");
         if (clickedCard || clickedConfirm) return;
         event.preventDefault();
         event.stopPropagation();
-        if (cuteTargetSelection.step === "beasts") {
-          finish(null);
-        } else {
-          cuteTargetSelection.step = "beasts";
-          cuteTargetSelection.enemy = null;
+        if (battleFieldSelection.stepIndex > 0) {
+          battleFieldSelection.stepIndex -= 1;
           updatePrompt();
+        } else {
+          finish(null);
         }
       };
       execute.addEventListener("click", (event) => {
         event.stopPropagation();
-        if (cuteTargetSelection.step === "beasts" && cuteTargetSelection.beasts.length) {
-          cuteTargetSelection.step = "enemy";
+        const step = battleFieldSelection.steps[battleFieldSelection.stepIndex];
+        const selected = battleFieldSelection.selected[step.key] || [];
+        if (selected.length < (step.minSelections ?? 1)) return;
+        if (battleFieldSelection.stepIndex < battleFieldSelection.steps.length - 1) {
+          battleFieldSelection.stepIndex += 1;
           updatePrompt();
-          return;
-        }
-        if (cuteTargetSelection.step === "enemy" && cuteTargetSelection.enemy !== null) {
-          finish({ beasts: [...cuteTargetSelection.beasts], enemy: cuteTargetSelection.enemy });
+        } else {
+          const result = {};
+          for (const [key, items] of Object.entries(battleFieldSelection.selected)) {
+            result[key] = items.map((item) => item.index);
+          }
+          finish(result);
         }
       });
       board.addEventListener("pointerdown", handleOutsideTap, true);
-      cuteTargetSelection.updatePrompt = updatePrompt;
+      battleFieldSelection.updatePrompt = updatePrompt;
       updatePrompt();
     });
+  }
+
+  function chooseCuteSacrificeTargets() {
+    const beasts = fieldCards.some((entry) => {
+      const card = entry && characterCardData[entry.id];
+      return entry && card?.groups?.includes("魔獣");
+    });
+    if (!beasts || !opponentFieldCards.some(Boolean)) {
+      window.alert(!beasts ? "リタイアできる【魔獣】がいないよ。" : "ダメージを与える敵がいないよ。");
+      return Promise.resolve(null);
+    }
+    return chooseBattleFieldTargets([
+      {
+        key: "beasts",
+        side: "player",
+        multiple: true,
+        prompt: "リタイアさせる【魔獣】のキャラを選択してください。",
+        filter: (side, index, entry) => {
+          const card = entry && characterCardData[entry.id];
+          return Boolean(entry && card?.groups?.includes("魔獣"));
+        }
+      },
+      {
+        key: "enemy",
+        side: "opponent",
+        multiple: false,
+        prompt: "対象の敵を選択してください。"
+      }
+    ]).then((choice) => choice ? { beasts: choice.beasts || [], enemy: choice.enemy?.[0] ?? null } : null);
   }
 
   async function activateCuteSacrificeEffect(fieldIndex, effect) {
