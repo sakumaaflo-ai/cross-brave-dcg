@@ -3444,10 +3444,12 @@ function showBattleScreen() {
   let opponentHandCount = 5;
   const fieldCards = [null, null, null, null, null];
   const opponentFieldCards = [null, null, null, null, null];
-  // 氷結連弾の動作確認用に、相手フィールドへ3体配置する。
-  opponentFieldCards[0] = { id: "murefaBergerne", currentHealth: characterCardData.murefaBergerne.health };
-  opponentFieldCards[2] = { id: "urmaloSaku", currentHealth: characterCardData.urmaloSaku.health };
-  opponentFieldCards[4] = { id: "nouzNome", currentHealth: characterCardData.nouzNome.health };
+  // 防御時効果の動作確認用に、プレイヤー側へロットを配置する。
+  fieldCards[2] = { id: "card8253f18b", currentHealth: characterCardData.card8253f18b.health, attackUsed: false };
+  // CPU側の攻撃テスト用キャラクター。
+  opponentFieldCards[0] = { id: "murefaBergerne", currentHealth: characterCardData.murefaBergerne.health, attackUsed: false };
+  opponentFieldCards[2] = { id: "urmaloSaku", currentHealth: characterCardData.urmaloSaku.health, attackUsed: false };
+  opponentFieldCards[4] = { id: "nouzNome", currentHealth: characterCardData.nouzNome.health, attackUsed: false };
   let opponentRetireCount = 0;
   let playerRetireCount = 0;
   const playerRetireCards = [];
@@ -4157,13 +4159,14 @@ function showBattleScreen() {
     }
   }
 
-  async function resolveDefenseEffects(defender, defenderCard, defenderIndex) {
+  async function resolveDefenseEffects(defender, defenderCard, defenderIndex, defenderSide = "opponent") {
     if (!defender || !defenderCard) return 0;
-    const sourceElement = opponentFieldArea.querySelectorAll(".card-slot")[defenderIndex];
+    const defenderArea = defenderSide === "player" ? playerFieldArea : opponentFieldArea;
+    const sourceElement = defenderArea.querySelectorAll(".card-slot")[defenderIndex];
     let damageReduction = 0;
     for (const effect of defenderCard.effects || []) {
       if (effect.condition !== "防御時" || effect.effectId !== "reduceIncomingDamage1") continue;
-      await activateOptionalEffect(effect, sourceElement, "opponent", async () => {
+      await activateOptionalEffect(effect, sourceElement, defenderSide, async () => {
         damageReduction += 1;
       });
     }
@@ -4198,8 +4201,8 @@ function showBattleScreen() {
     renderBattleCards();
   }
 
-  async function playAttackMotion(attackerIndex, targetElement, cardName, straightForward = false) {
-    const sourceElement = playerFieldArea.querySelectorAll(".card-slot")[attackerIndex]?.querySelector(".game-card");
+  async function playAttackMotion(attackerIndex, targetElement, cardName, straightForward = false, sourceArea = playerFieldArea) {
+    const sourceElement = sourceArea.querySelectorAll(".card-slot")[attackerIndex]?.querySelector(".game-card");
     if (!sourceElement || (!targetElement && !straightForward)) return;
     const source = sourceElement.getBoundingClientRect();
     const card = document.createElement("div");
@@ -4229,6 +4232,36 @@ function showBattleScreen() {
     card.style.transform = "translate(0, 0)";
     await waitForDrawMotion(95);
     card.remove();
+  }
+
+  async function runCpuBattle() {
+    for (let attackerIndex = 0; attackerIndex < opponentFieldCards.length; attackerIndex++) {
+      const attacker = opponentFieldCards[attackerIndex];
+      if (!attacker || attacker.attackUsed || gameEnded) continue;
+      const defenderIndex = fieldCards.findIndex((entry) => entry);
+      if (defenderIndex < 0) break;
+      const defender = fieldCards[defenderIndex];
+      const attackerCard = characterCardData[attacker.id] || {};
+      const defenderCard = characterCardData[defender.id] || {};
+      const damageReduction = await resolveDefenseEffects(defender, defenderCard, defenderIndex, "player");
+      if (gameEnded || fieldCards[defenderIndex] !== defender) continue;
+      const defense = defenderCard.defense || 0;
+      const calculatedDamage = defense > 0 && attackerCard.attack > defense ? Math.floor(attackerCard.attack / defense) : 0;
+      const damage = Math.max(0, calculatedDamage - damageReduction);
+      const targetSlot = playerFieldArea.querySelectorAll(".card-slot")[defenderIndex];
+      const targetCard = targetSlot?.querySelector(".game-card");
+      await playAttackMotion(attackerIndex, targetCard, attackerCard.name, false, opponentFieldArea);
+      attacker.attackUsed = true;
+      defender.currentHealth = Math.max(0, (defender.currentHealth ?? defenderCard.health ?? 0) - damage);
+      if (damage > 0) showDamageNumber(targetSlot, damage);
+      await playDamageFlash(targetSlot);
+      if (defender.currentHealth <= 0 && fieldCards[defenderIndex] === defender) {
+        fieldCards[defenderIndex] = null;
+        sendCardToGraveyard("player", "retire", defender);
+      }
+      renderBattleCards();
+      await waitForDrawMotion(300);
+    }
   }
 
   const resourceShortNames = { magic: "魔", heaven: "天", nether: "冥", imagination: "想" };
@@ -5422,7 +5455,9 @@ function showBattleScreen() {
         completed = ["draw", "main"];
         phase = "battle";
         renderTurn();
-        window.setTimeout(() => {
+        window.setTimeout(async () => {
+          await runCpuBattle();
+          if (gameEnded) return;
           showTurnChange("player", turn + 1);
           window.setTimeout(beginPlayerTurn, 1150);
         }, 650);
