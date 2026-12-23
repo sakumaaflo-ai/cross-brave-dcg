@@ -3444,7 +3444,7 @@ function showBattleScreen() {
     if (progressButton) progressButton.disabled = true;
     const resultOverlay = document.createElement("div");
     resultOverlay.className = "battle-result-overlay " + (result === "win" ? "win" : "lose");
-    resultOverlay.innerHTML = '<div class="battle-result-text">' + (result === "win" ? "WIN" : "LOSE") + '</div><div class="battle-result-tap">TAP</div>';
+    resultOverlay.innerHTML = '<div class="battle-result-text">' + (result === "win" ? "WIN" : "LOSE") + '</div>';
     resultOverlay.addEventListener("click", () => {
       resultOverlay.classList.add("showing-result");
       const resultTitle = result === "win" ? "WIN" : "LOSE";
@@ -3468,6 +3468,13 @@ function showBattleScreen() {
       resultOverlay.querySelector(".battle-result-back").addEventListener("click", () => showMatchMode());
     }, { once: true });
     game.querySelector(".battle-board").appendChild(resultOverlay);
+    window.setTimeout(() => {
+      if (!resultOverlay.isConnected || resultOverlay.classList.contains("showing-result")) return;
+      const tap = document.createElement("div");
+      tap.className = "battle-result-tap";
+      tap.textContent = "TAP";
+      resultOverlay.appendChild(tap);
+    }, 900);
   }
   function damagePlayerBase(amount = 1) {
     if (gameEnded) return;
