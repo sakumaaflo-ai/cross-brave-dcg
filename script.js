@@ -3941,20 +3941,68 @@ function showBattleScreen() {
     const title = zoneType === "retire" ? "リタイア" : "冥府";
     const panel = document.createElement("div");
     panel.className = "graveyard-browser";
-    panel.innerHTML = '<div class="graveyard-browser-panel"><button type="button" class="graveyard-browser-close">閉じる ×</button><h2></h2><input class="graveyard-search" type="search" placeholder="カード名で検索"><div class="graveyard-browser-list"></div><div class="graveyard-browser-detail" hidden></div></div>';
+    panel.innerHTML = '<div class="graveyard-browser-panel"><button type="button" class="graveyard-browser-close">閉じる ×</button><h2></h2><div class="graveyard-browser-list"></div><div class="graveyard-browser-detail" hidden></div></div>';
     panel.querySelector("h2").textContent = title;
     const list = panel.querySelector(".graveyard-browser-list");
-    const search = panel.querySelector(".graveyard-search");
     const detail = panel.querySelector(".graveyard-browser-detail");
+    const showDetails = (entry, card) => {
+      list.hidden = true;
+      detail.hidden = false;
+      detail.innerHTML = "";
+      const back = document.createElement("button");
+      back.type = "button";
+      back.className = "graveyard-detail-back";
+      back.textContent = "一覧に戻る";
+      back.addEventListener("click", () => {
+        detail.hidden = true;
+        list.hidden = false;
+      });
+      const content = document.createElement("div");
+      content.className = "card-detail-text graveyard-detail-content";
+      const conditionText = card.growthCondition || card.entryCondition || "";
+      const values = {
+        name: card.name || "カード",
+        groups: (card.groups || []).length ? "【" + card.groups.join("／") + "】" : "",
+        health: (entry.currentHealth ?? card.health) ? "●".repeat(entry.currentHealth ?? card.health) : "",
+        growthCondition: conditionText,
+        condition: card.condition || "",
+        cost: card.costText || "",
+        description: card.description || "",
+        stats: [card.attack != null ? "攻" + card.attack : "", card.defense != null ? "防" + card.defense : ""].filter(Boolean).join("　")
+      };
+      const addField = (label, value, key) => value ? '<div class="detail-field"><strong>' + label + '</strong><span data-ruby-key="' + key + '"></span></div>' : "";
+      const effects = (card.effects || []).map((effect, index) => {
+        const prefix = "effects." + index + ".";
+        values[prefix + "name"] = effect.name || "効果";
+        values[prefix + "condition"] = effect.condition || "なし";
+        values[prefix + "description"] = effect.description || "";
+        return '<section class="detail-effect"><strong data-ruby-key="' + prefix + 'name"></strong>' +
+          addField("条件", values[prefix + "condition"], prefix + "condition") +
+          addField("効果", values[prefix + "description"], prefix + "description") + '</section>';
+      }).join("");
+      content.innerHTML = '<h2 class="detail-card-name" data-ruby-key="name"></h2><div class="detail-card-groups" data-ruby-key="groups"></div>' +
+        addField("体力", values.health, "health") +
+        addField(card.growthCondition ? "成長条件" : "参戦条件", values.growthCondition, "growthCondition") +
+        addField("使用条件", values.condition, "condition") +
+        addField("消費", values.cost, "cost") +
+        addField("効果", values.description, "description") +
+        addField("ステータス", values.stats, "stats") + effects;
+      const rubyData = cardRubyDataForBattle[entry.id] || {};
+      content.querySelectorAll("[data-ruby-key]").forEach((element) => {
+        const key = element.dataset.rubyKey;
+        renderBattleDetailText(element, values[key], rubyData[key] || getRubyEntriesForText(values[key]), true, "original");
+      });
+      detail.append(back, content);
+      fitRubyReadings(detail);
+    };
     const renderList = () => {
       list.innerHTML = "";
-      const query = search.value.trim().toLocaleLowerCase();
-      const visible = cards.map((entry, index) => ({ entry, index, card: characterCardData[entry.id] || skillCardData[entry.id] }))
-        .filter(({ card }) => card && (!query || (card.name || "").toLocaleLowerCase().includes(query)));
+      const visible = cards.map((entry) => ({ entry, card: characterCardData[entry.id] || skillCardData[entry.id] }))
+        .filter(({ card }) => !!card);
       if (!visible.length) {
         const empty = document.createElement("p");
         empty.className = "deck-empty";
-        empty.textContent = "該当するカードはありません。";
+        empty.textContent = "カードはありません。";
         list.appendChild(empty);
         return;
       }
@@ -3963,39 +4011,22 @@ function showBattleScreen() {
         button.type = "button";
         button.className = "graveyard-list-card";
         button.appendChild(createBattleCardFace(card, entry));
-        button.addEventListener("click", () => {
-          list.hidden = true;
-          search.hidden = true;
-          detail.hidden = false;
-          detail.innerHTML = "";
-          const back = document.createElement("button");
-          back.type = "button";
-          back.className = "graveyard-detail-back";
-          back.textContent = "一覧に戻る";
-          back.addEventListener("click", () => {
-            detail.hidden = true;
-            list.hidden = false;
-            search.hidden = false;
-          });
-          const face = createBattleCardFace(card, entry);
-          face.classList.add("graveyard-detail-face");
-          detail.append(back, face);
-          const info = document.createElement("div");
-          info.className = "graveyard-detail-info";
-          info.textContent = (card.effects || []).map((effect) => effect.description || "").filter(Boolean).join("\n");
-          detail.appendChild(info);
-        });
+        button.addEventListener("click", () => showDetails(entry, card));
         list.appendChild(button);
       });
     };
-    search.addEventListener("input", renderList);
     panel.querySelector(".graveyard-browser-close").addEventListener("click", () => panel.remove());
     renderList();
     game.querySelector(".battle-board").appendChild(panel);
   }
 
   game.querySelectorAll(".graveyard-zone").forEach((zone) => {
-    zone.addEventListener("click", () => openGraveyard(zone.dataset.zoneOwner, zone.dataset.zoneType));
+    zone.addEventListener("pointerup", (event) => {
+      if (event.button !== 0) return;
+      event.preventDefault();
+      event.stopPropagation();
+      openGraveyard(zone.dataset.zoneOwner, zone.dataset.zoneType);
+    });
   });
 
   async function useSkillFromHand(handIndex) {
