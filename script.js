@@ -4596,6 +4596,7 @@ function showBattleScreen() {
     cards.classList.add("base-reveal-entering");
     reveal.append(cards);
     board.appendChild(reveal);
+    window.setTimeout(() => cards.classList.add("base-reveal-names-visible"), 760);
     window.setTimeout(() => {
       const artBackground = (card, side) => {
         const area = side === "player" ? playerFieldArea : opponentFieldArea;
