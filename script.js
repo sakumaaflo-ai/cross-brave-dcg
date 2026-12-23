@@ -3451,12 +3451,16 @@ function showBattleScreen() {
   let opponentDeckCount = 35;
   let opponentHandCount = 5;
   const fieldCards = [
-    null,
-    null, null, null, null
+    { id: "carda5afe863", currentHealth: 3, resources: {} },
+    { id: "card995ce90d", currentHealth: 6, resources: { magic: 7 } },
+    { id: "card5c79b559", currentHealth: 5, resources: {} },
+    null, null
   ];
   const opponentFieldCards = [
+    { id: "carda5afe863", currentHealth: 3, resources: {} },
+    { id: "card995ce90d", currentHealth: 6, resources: { magic: 7 } },
     { id: "card5c79b559", currentHealth: 5, resources: {} },
-    null, null, null, null
+    null, null
   ];
   let opponentRetireCount = 0;
   let playerRetireCount = 0;
@@ -3724,6 +3728,14 @@ function showBattleScreen() {
   let confirmOverlay = null;
   let cutin = null;
 
+  function getNormalAttackTargetIndices(defendingField) {
+    const hulks = [];
+    defendingField.forEach((entry, index) => {
+      if (entry && entry.id === "card5c79b559") hulks.push(index);
+    });
+    return hulks.length ? hulks : defendingField.map((entry, index) => entry ? index : -1).filter((index) => index >= 0);
+  }
+
   function renderBattleCards() {
     playerHandArea.innerHTML = "";
     handCards.forEach((entry, index) => {
@@ -3804,10 +3816,11 @@ function showBattleScreen() {
       banner.textContent = "BASE ATTACK!!";
       opponentFieldArea.appendChild(banner);
     }
+    const normalAttackTargets = getNormalAttackTargetIndices(opponentFieldCards);
     [...opponentFieldArea.querySelectorAll(".card-slot")].forEach((slot, index) => {
       slot.innerHTML = "";
       slot.classList.toggle("occupied", !!opponentFieldCards[index]);
-      slot.classList.toggle("attack-target", pendingAction === "attack-target" && !!opponentFieldCards[index]);
+      slot.classList.toggle("attack-target", pendingAction === "attack-target" && normalAttackTargets.includes(index));
       if (opponentFieldCards[index]) {
         const enemy = opponentFieldCards[index];
         const card = characterCardData[enemy.id] || {};
@@ -3830,7 +3843,7 @@ function showBattleScreen() {
             return;
           }
           if (pendingAction === "attack-target" && selectedFieldIndex !== null) {
-            resolveNormalAttack(index);
+            if (getNormalAttackTargetIndices(opponentFieldCards).includes(index)) resolveNormalAttack(index);
           } else {
             showOpponentFieldCardDetails(index);
           }
@@ -3929,7 +3942,7 @@ function showBattleScreen() {
           }
           if (cancelled) {
             selectedFieldIndex = null;
-          } else if (enemyExists && targetIndex >= 0 && opponentFieldCards[targetIndex]) {
+          } else if (enemyExists && targetIndex >= 0 && getNormalAttackTargetIndices(opponentFieldCards).includes(targetIndex)) {
             await resolveNormalAttack(targetIndex);
           } else if (validBaseAttack) {
             await resolveBaseAttack();
@@ -4293,8 +4306,8 @@ function showBattleScreen() {
     for (let attackerIndex = 0; attackerIndex < opponentFieldCards.length; attackerIndex++) {
       const attacker = opponentFieldCards[attackerIndex];
       if (!attacker || attacker.attackUsed || gameEnded) continue;
-      const defenderIndex = fieldCards.findIndex((entry) => entry);
-      if (defenderIndex < 0) break;
+      const defenderIndex = getNormalAttackTargetIndices(fieldCards)[0];
+      if (defenderIndex == null || defenderIndex < 0) break;
       const defender = fieldCards[defenderIndex];
       const attackerCard = characterCardData[attacker.id] || {};
       const defenderCard = characterCardData[defender.id] || {};
@@ -4488,7 +4501,7 @@ function showBattleScreen() {
     const attackerIndex = selectedFieldIndex;
     const attacker = fieldCards[attackerIndex];
     const enemy = opponentFieldCards[enemyIndex];
-    if (!attacker || attacker.attackUsed || !enemy) return;
+    if (!attacker || attacker.attackUsed || !enemy || !getNormalAttackTargetIndices(opponentFieldCards).includes(enemyIndex)) return;
     const attackerCard = characterCardData[attacker.id] || {};
     const defenderCard = characterCardData[enemy.id] || {};
     await resolveAttackEffects(attacker, attackerCard, attackerIndex);
