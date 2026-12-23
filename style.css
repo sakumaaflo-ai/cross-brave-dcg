@@ -4284,10 +4284,9 @@ body {
   top: auto;
   bottom: 9%;
 }
-#game .cute-target-confirm,
-#game .cute-target-cancel {
+#game .cute-target-confirm {
   position: absolute;
-  transform: translateX(-50%);
+  transform: translate(-50%, -50%);
   min-width: 92px;
   min-height: 42px;
   padding: 8px 18px;
@@ -4298,13 +4297,6 @@ body {
   font-weight: 800;
   pointer-events: auto;
   z-index: 1;
-}
-#game .cute-target-cancel {
-  min-width: 72px;
-  min-height: 34px;
-  border-color: #8799ad;
-  background: #354b63;
-  font-size: 12px;
 }
 #game .cute-target-confirm[hidden] {
   display: none !important;
