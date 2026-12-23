@@ -5195,18 +5195,14 @@ function showBattleScreen() {
     execute.type = "button";
     execute.className = "cute-target-confirm";
     execute.textContent = "決定";
-    const cancel = document.createElement("button");
-    cancel.type = "button";
-    cancel.className = "cute-target-cancel";
-    cancel.textContent = "戻る";
-    overlay.append(title, execute, cancel);
+    overlay.append(title, execute);
     board.appendChild(overlay);
 
     return new Promise((resolve) => {
       cuteTargetSelection = { step: "beasts", beasts: [], enemy: null };
-      const placeButton = (element, rect, center = true) => {
-        element.style.left = (rect.left - boardRect.left + (center ? rect.width / 2 : rect.width / 2)) + "px";
-        element.style.top = (rect.bottom - boardRect.top + 5) + "px";
+      const positionButton = (element, x, y) => {
+        element.style.left = x + "px";
+        element.style.top = y + "px";
       };
       const updatePrompt = () => {
         const selectingBeasts = cuteTargetSelection.step === "beasts";
@@ -5219,29 +5215,41 @@ function showBattleScreen() {
           : cuteTargetSelection.enemy === null;
         if (selectingBeasts) {
           const handRect = playerHandArea.getBoundingClientRect();
-          placeButton(execute, { ...handRect, bottom: handRect.top + handRect.height * 0.48 });
-          placeButton(cancel, { ...handRect, bottom: handRect.top + handRect.height * 0.48 + 48 });
+          positionButton(execute,
+            handRect.left - boardRect.left + handRect.width / 2,
+            handRect.top - boardRect.top + handRect.height / 2);
         } else if (cuteTargetSelection.enemy !== null) {
           const enemySlot = opponentFieldArea.querySelectorAll(".card-slot")[cuteTargetSelection.enemy];
           if (enemySlot) {
-            const enemyRect = enemySlot.getBoundingClientRect();
-            placeButton(execute, enemyRect);
-            placeButton(cancel, enemyRect);
-            cancel.style.top = (enemyRect.bottom - boardRect.top + 58) + "px";
+            const rect = enemySlot.getBoundingClientRect();
+            positionButton(execute,
+              rect.left - boardRect.left + rect.width / 2,
+              rect.bottom - boardRect.top + 26);
           }
-        } else {
-          execute.hidden = true;
-          cancel.style.left = "50%";
-          cancel.style.top = "calc(100% - 54px)";
         }
         renderCuteTargetHighlights();
       };
-      cuteTargetSelection.updatePrompt = updatePrompt;
       const finish = (value) => {
         cuteTargetSelection = null;
         renderCuteTargetHighlights();
         overlay.remove();
+        board.removeEventListener("pointerdown", handleOutsideTap, true);
         resolve(value);
+      };
+      const handleOutsideTap = (event) => {
+        if (!cuteTargetSelection) return;
+        const clickedCard = event.target.closest(".game-card");
+        const clickedConfirm = event.target.closest(".cute-target-confirm");
+        if (clickedCard || clickedConfirm) return;
+        event.preventDefault();
+        event.stopPropagation();
+        if (cuteTargetSelection.step === "beasts") {
+          finish(null);
+        } else {
+          cuteTargetSelection.step = "beasts";
+          cuteTargetSelection.enemy = null;
+          updatePrompt();
+        }
       };
       execute.addEventListener("click", (event) => {
         event.stopPropagation();
@@ -5254,10 +5262,8 @@ function showBattleScreen() {
           finish({ beasts: [...cuteTargetSelection.beasts], enemy: cuteTargetSelection.enemy });
         }
       });
-      cancel.addEventListener("click", (event) => {
-        event.stopPropagation();
-        finish(null);
-      });
+      board.addEventListener("pointerdown", handleOutsideTap, true);
+      cuteTargetSelection.updatePrompt = updatePrompt;
       updatePrompt();
     });
   }
@@ -5271,17 +5277,23 @@ function showBattleScreen() {
     if (Number(resources.magic || 0) < cost) return;
     const sourceElement = playerFieldArea.querySelectorAll(".card-slot")[fieldIndex];
     actionButtons.querySelectorAll("button").forEach((button) => button.disabled = true);
-    const activated = await activateOptionalEffect(effect, sourceElement, "player", async () => {
-      const choice = await chooseCuteSacrificeTargets();
-      if (!choice || fieldCards[fieldIndex] !== sourceEntry) return;
+
+    // 使用直後に対象選択。両方の決定後にはじめて効果名を表示する。
+    const choice = await chooseCuteSacrificeTargets();
+    if (!choice || fieldCards[fieldIndex] !== sourceEntry) {
+      actionButtons.querySelectorAll("button").forEach((button) => button.disabled = false);
+      return;
+    }
+    await activateOptionalEffect(effect, sourceElement, "player", async () => {
       resources.magic = Number(resources.magic || 0) - cost;
       sourceEntry.resources = resources;
+      const target = opponentFieldCards[choice.enemy];
+      if (!target) { renderBattleCards(); return; }
       const sourceFace = sourceElement?.querySelector(".game-card");
       const resourceValue = sourceFace?.querySelector('[data-resource="magic"]');
       if (resourceValue) resourceValue.textContent = "魔" + resources.magic;
       if (cost) showResourceChange(sourceFace, "magic", -cost);
-      const target = opponentFieldCards[choice.enemy];
-      if (!target) { renderBattleCards(); return; }
+
       for (const beastIndex of choice.beasts) {
         const beast = fieldCards[beastIndex];
         if (!beast) continue;
