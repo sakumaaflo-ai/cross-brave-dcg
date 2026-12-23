@@ -3515,3 +3515,14 @@ body {
     min-height: 0;
   }
 }
+
+
+/* ベース公開カードを2枚横並びに固定 */
+.base-reveal-cards {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  flex-direction: initial;
+}
+.base-reveal-card.opponent > * {
+  transform: none;
+}
