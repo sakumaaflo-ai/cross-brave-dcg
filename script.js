@@ -3826,7 +3826,18 @@ function showBattleScreen() {
           });
           const rect = opponentFieldArea.getBoundingClientRect();
           const overOpponentField = event.clientX >= rect.left && event.clientX <= rect.right && event.clientY >= rect.top && event.clientY <= rect.bottom;
-          opponentFieldArea.classList.toggle("drag-base-target", !enemyExists && overOpponentField);
+          const showBaseBanner = !enemyExists && overOpponentField;
+          opponentFieldArea.classList.toggle("drag-base-target", showBaseBanner);
+          if (showBaseBanner && !opponentFieldArea.querySelector(".base-attack-banner")) {
+            const banner = document.createElement("div");
+            banner.className = "base-attack-banner";
+            banner.dataset.dragBanner = "true";
+            banner.textContent = "BASE ATTACK!!";
+            opponentFieldArea.appendChild(banner);
+          } else if (!showBaseBanner) {
+            opponentFieldArea.querySelector(".base-attack-banner[data-drag-banner]")?.remove();
+          }
+          opponentFieldArea.classList.toggle("base-attack-ready", showBaseBanner || pendingAction === "attack-target" && !enemyExists);
         });
         const finishFieldPointerDrag = async (event, cancelled = false) => {
           if (!fieldPointerDrag || fieldPointerDrag.pointerId !== event.pointerId) return;
@@ -3841,6 +3852,8 @@ function showBattleScreen() {
           const rect = opponentFieldArea.getBoundingClientRect();
           const overOpponentField = event.clientX >= rect.left && event.clientX <= rect.right && event.clientY >= rect.top && event.clientY <= rect.bottom;
           opponentFieldArea.classList.remove("drag-base-target");
+          opponentFieldArea.querySelector(".base-attack-banner[data-drag-banner]")?.remove();
+          opponentFieldArea.classList.toggle("base-attack-ready", pendingAction === "attack-target" && !enemyExists);
           opponentFieldArea.querySelectorAll(".card-slot").forEach((slot) => slot.classList.remove("attack-target"));
           if (cancelled) {
             selectedFieldIndex = null;
