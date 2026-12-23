@@ -4546,6 +4546,7 @@ function showBattleScreen() {
           pointerEvents: "auto"
         });
         back.addEventListener("click", () => {
+          cardActionOverlay.querySelector(".battle-card-action-panel .murefa-choice-actions")?.remove();
           battleSearchCardView.hidden = true;
           battleSearchCardView.style.display = "none";
           battleSearchView.hidden = false;
