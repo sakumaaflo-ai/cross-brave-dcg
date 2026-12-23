@@ -3444,7 +3444,7 @@ function showBattleScreen() {
     if (progressButton) progressButton.disabled = true;
     const resultOverlay = document.createElement("div");
     resultOverlay.className = "battle-result-overlay " + (result === "win" ? "win" : "lose");
-    resultOverlay.innerHTML = '<div class="battle-result-text">' + (result === "win" ? "WIN" : "LOSE") + '</div><div class="battle-result-tap">タップしてリザルトへ</div>';
+    resultOverlay.innerHTML = '<div class="battle-result-text">' + (result === "win" ? "WIN" : "LOSE") + '</div><div class="battle-result-tap">TAP</div>';
     resultOverlay.addEventListener("click", () => {
       resultOverlay.classList.add("showing-result");
       const resultTitle = result === "win" ? "WIN" : "LOSE";
@@ -3456,11 +3456,16 @@ function showBattleScreen() {
             '<div class="battle-result-row"><span>ターン数</span><strong>' + turn + '</strong></div>' +
             '<div class="battle-result-row"><span>フィニッシャー</span><strong>' + finisher + '</strong></div>' +
             '<div class="battle-result-row"><span>決着方法</span><strong>' + (result === "win" ? finishingMethod : "自分のベース耐久値が0") + '</strong></div>' +
-            '<div class="battle-result-row"><span>対戦相手</span><strong>CPU</strong></div>' +
             '<div class="battle-result-row"><span>自分のベース</span><strong>' + "●".repeat(playerBaseDurability) + '</strong></div>' +
             '<div class="battle-result-row"><span>相手のベース</span><strong>' + "●".repeat(opponentBaseDurability) + '</strong></div>' +
           '</div>' +
+        '</div>' +
+        '<div class="battle-result-actions">' +
+          '<button type="button" class="battle-result-retry">再戦</button>' +
+          '<button type="button" class="battle-result-back">戻る</button>' +
         '</div>';
+      resultOverlay.querySelector(".battle-result-retry").addEventListener("click", () => showBattleScreen());
+      resultOverlay.querySelector(".battle-result-back").addEventListener("click", () => showMatchMode());
     }, { once: true });
     game.querySelector(".battle-board").appendChild(resultOverlay);
   }
