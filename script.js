@@ -3448,11 +3448,9 @@ function showBattleScreen() {
   const opponentRetireCards = [];
   const playerNetherCards = [];
   const opponentNetherCards = [];
-  // リタイア・冥府は、各ボタン自身でポインター操作を受け取る。
-  // 盤面側のドラッグ・クリック処理に妨げられないよう capture で開く。
+  // リタイア・冥府の各ボタンでクリックを直接受け取り、盤面側の処理より先に一覧を開く。
   game.querySelectorAll(".graveyard-zone").forEach((zone) => {
-    zone.addEventListener("pointerup", (event) => {
-      if (event.button !== 0) return;
+    zone.addEventListener("click", (event) => {
       event.preventDefault();
       event.stopPropagation();
       openGraveyard(zone.dataset.zoneOwner, zone.dataset.zoneType);
