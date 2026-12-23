@@ -118,6 +118,7 @@ const characterCardData = {
     resources: { magic: 4, heaven: 3 },
     effects: [{
       name: "危険な悪ガキ",
+      effectId: "fusioDangerousBrat",
       condition: "自分のメインフェイズ時",
       cost: { magic: 1, heaven: 1 },
       description: "敵1体に2ダメージを与える。"
@@ -5069,6 +5070,9 @@ function showBattleScreen() {
           if (effect.effectId === "cuteSacrificeBeasts") {
             cardActionOverlay.hidden = true;
             activateCuteSacrificeEffect(index, effect);
+          } else if (effect.effectId === "fusioDangerousBrat") {
+            cardActionOverlay.hidden = true;
+            activateFushioEffect(index, effect);
           } else if (getDeckSearchConfig(effect)) {
             entry.effectUseTurns = entry.effectUseTurns || {};
             entry.effectUseTurns[effectIndex] = turn;
@@ -5296,6 +5300,60 @@ function showBattleScreen() {
         prompt: "対象の敵を選択してください。"
       }
     ]).then((choice) => choice ? { beasts: choice.beasts || [], enemy: choice.enemy?.[0] ?? null } : null);
+  }
+
+  async function activateFushioEffect(fieldIndex, effect) {
+    const sourceEntry = fieldCards[fieldIndex];
+    const sourceCard = sourceEntry && characterCardData[sourceEntry.id];
+    if (!sourceEntry || !sourceCard || owner !== "player" || phase !== "main") return;
+    const resources = { ...(sourceEntry.resources || sourceCard.resources || {}) };
+    const magicCost = Number(effect.cost?.magic || 0);
+    const heavenCost = Number(effect.cost?.heaven || 0);
+    if (Number(resources.magic || 0) < magicCost || Number(resources.heaven || 0) < heavenCost) return;
+    if (!opponentFieldCards.some(Boolean)) {
+      window.alert("ダメージを与える敵がいません。");
+      return;
+    }
+    const sourceElement = playerFieldArea.querySelectorAll(".card-slot")[fieldIndex];
+    actionButtons.querySelectorAll("button").forEach((button) => button.disabled = true);
+    await activateOptionalEffect(effect, sourceElement, "player", async () => {
+      const choice = await chooseBattleFieldTargets([{
+        key: "enemy",
+        side: "opponent",
+        prompt: "ダメージを与える敵を選択してください。"
+      }]);
+      if (!choice || fieldCards[fieldIndex] !== sourceEntry) return;
+      sourceEntry.effectUseTurns = sourceEntry.effectUseTurns || {};
+      const effectIndex = (sourceCard.effects || []).indexOf(effect);
+      if (effectIndex >= 0) sourceEntry.effectUseTurns[effectIndex] = turn;
+
+      resources.magic = Number(resources.magic || 0) - magicCost;
+      resources.heaven = Number(resources.heaven || 0) - heavenCost;
+      sourceEntry.resources = resources;
+      const sourceFace = sourceElement?.querySelector(".game-card");
+      for (const [resource, cost, prefix] of [["magic", magicCost, "魔"], ["heaven", heavenCost, "天"]]) {
+        const value = sourceFace?.querySelector('[data-resource="' + resource + '"]');
+        if (value) value.textContent = prefix + resources[resource];
+        if (cost) showResourceChange(sourceFace, resource, -cost);
+      }
+      if (magicCost || heavenCost) await waitForDrawMotion(950);
+
+      const targetIndex = choice.enemy?.[0];
+      const target = opponentFieldCards[targetIndex];
+      if (!target) { renderBattleCards(); return; }
+      const targetCard = characterCardData[target.id] || {};
+      const targetSlot = opponentFieldArea.querySelectorAll(".card-slot")[targetIndex];
+      target.currentHealth = Math.max(0, (target.currentHealth ?? targetCard.health ?? 0) - 2);
+      showDamageNumber(targetSlot, 2);
+      await playDamageFlash(targetSlot);
+      if (target.currentHealth <= 0 && opponentFieldCards[targetIndex] === target) {
+        opponentFieldCards[targetIndex] = null;
+        sendCardToGraveyard("opponent", "retire", target);
+      }
+      updateRetireCounts();
+      renderBattleCards();
+    });
+    actionButtons.querySelectorAll("button").forEach((button) => button.disabled = false);
   }
 
   async function activateCuteSacrificeEffect(fieldIndex, effect) {
