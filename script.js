@@ -5273,7 +5273,7 @@ function showBattleScreen() {
       }
       updateRetireCounts();
       renderBattleCards();
-    });
+    }, true);
     actionButtons.querySelectorAll("button").forEach((button) => button.disabled = false);
   }
 
