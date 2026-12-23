@@ -4019,3 +4019,27 @@ body {
 .battle-search-card-view[hidden] {
   display: none !important;
 }
+
+/* 起動効果名と使用ボタン */
+.detail-effect-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 5px;
+}
+.detail-effect-heading > strong {
+  display: block;
+  margin: 0;
+  color: #f0d18c;
+  font-size: 15px;
+}
+.detail-effect-use {
+  flex: 0 0 auto;
+  padding: 5px 13px;
+  border: 1px solid #75bfff;
+  border-radius: 5px;
+  background: #244d70;
+  color: #fff;
+  font-weight: 700;
+}
