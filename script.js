@@ -4501,7 +4501,6 @@ function showBattleScreen() {
       window.setTimeout(resolve, 250);
     });
     cutin.remove();
-    sourceCard?.classList.remove("effect-glow-player");
     showDeckSearchChoices(fieldIndex, effect, config);
   }
 
@@ -4586,6 +4585,11 @@ function showBattleScreen() {
           }
           renderDeckCounts();
           await addCardsToHand([selectedId]);
+          shuffleDeck(battleDeck);
+          renderDeckCounts();
+          await animateDeckShuffle();
+          const sourceElement = playerFieldArea.querySelectorAll(".card-slot")[choice.fieldIndex];
+          sourceElement?.querySelector(".game-card")?.classList.remove("effect-glow-player");
         });
         actions.append(back, choose);
         cardActionOverlay.querySelector(".battle-card-action-panel").appendChild(actions);
