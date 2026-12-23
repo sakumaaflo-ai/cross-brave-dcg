@@ -31,6 +31,8 @@ const characterCardData = {
     effects: [{
       name: "現代最強の魔導士",
       condition: "なし",
+      effectId: "searchMagicToolSkill",
+      searchGroups: ["魔法", "魔道具"],
       description: "デッキから【魔法／魔道具】のスキル1枚を手札に加える。このターンこのキャラがそのスキルを使う場合、消費魔力を−1する。"
     }]
   },
@@ -4250,6 +4252,9 @@ function showBattleScreen() {
     cardActionOverlay.querySelector(".battle-card-detail-layout").hidden = false;
     battleSearchView.hidden = true;
     battleSearchCardView.hidden = true;
+    battleSearchResults.classList.remove("murefa-skill-choice-list");
+    battleSearchCardView.querySelector(".murefa-choice-actions")?.remove();
+    murefaPendingChoice = null;
     cardActionOverlay.classList.remove("initial-mulligan-detail");
     cardActionOverlay.hidden = true;
     selectedHandIndex = null;
@@ -4272,6 +4277,7 @@ function showBattleScreen() {
 
   function battleSearchForTerm(term, sourceView = "original") {
     battleSearchReturnView = sourceView;
+    battleSearchResults.classList.remove("murefa-skill-choice-list");
     battleSearchQuery = String(term || "").trim();
     renderBattleSearchResults();
     cardActionOverlay.querySelector(".battle-card-detail-layout").hidden = true;
@@ -4425,9 +4431,88 @@ function showBattleScreen() {
   }
 
   function showBattleSearchCard(id, card) {
+    battleSearchCardView.querySelector(".murefa-choice-actions")?.remove();
     battleSearchView.hidden = true;
     battleSearchCardView.hidden = false;
     renderBattleSearchDetail(battleSearchCardView.querySelector(".battle-search-card-layout") || battleSearchCardView, id, card);
+  }
+
+  let murefaPendingChoice = null;
+
+  function showMurefaSkillSearch(fieldIndex) {
+    const sourceEntry = fieldCards[fieldIndex];
+    if (!sourceEntry || owner !== "player") return;
+    murefaPendingChoice = null;
+    battleSearchReturnView = "murefa";
+    battleSearchResults.classList.add("murefa-skill-choice-list");
+    battleSearchResults.innerHTML = "";
+    const heading = document.createElement("p");
+    heading.className = "murefa-skill-choice-heading";
+    heading.textContent = "デッキから手札に加えるスキルを選んでね。";
+    battleSearchResults.appendChild(heading);
+
+    const available = battleDeck
+      .map((id, deckIndex) => ({ id, deckIndex, card: skillCardData[id] }))
+      .filter(({ card }) => card && (card.groups || []).some((group) => ["魔法", "魔道具"].includes(group)));
+
+    available.forEach(({ id, deckIndex, card }) => {
+      const item = document.createElement("button");
+      item.type = "button";
+      item.className = "hand-card battle-hand-card murefa-skill-choice-card";
+      item.title = card.name || "スキル";
+      item.appendChild(createBattleCardFace(card, {}));
+      item.addEventListener("click", () => {
+        murefaPendingChoice = { fieldIndex, id, deckIndex };
+        showBattleSearchCard(id, card);
+        const actions = document.createElement("div");
+        actions.className = "murefa-choice-actions";
+        const back = document.createElement("button");
+        back.type = "button";
+        back.textContent = "一覧に戻る";
+        back.addEventListener("click", () => {
+          battleSearchCardView.hidden = true;
+          battleSearchView.hidden = false;
+          murefaPendingChoice = null;
+        });
+        const choose = document.createElement("button");
+        choose.type = "button";
+        choose.textContent = "このカードを選択";
+        choose.addEventListener("click", async () => {
+          const choice = murefaPendingChoice;
+          const source = choice && fieldCards[choice.fieldIndex];
+          const currentIndex = choice ? battleDeck.indexOf(choice.id) : -1;
+          if (!choice || !source || currentIndex < 0) return;
+          const selectedId = choice.id;
+          const selectedCard = skillCardData[selectedId];
+          battleDeck.splice(currentIndex, 1);
+          source.skillCostDiscounts = source.skillCostDiscounts || {};
+          source.skillCostDiscounts[selectedId] = { amount: 1, turn };
+          murefaPendingChoice = null;
+          battleSearchResults.classList.remove("murefa-skill-choice-list");
+          resetBattleDetailViews();
+          cardActionOverlay.querySelector(".battle-card-detail-layout").hidden = false;
+          actionName.textContent = characterCardData[source.id]?.name || "ムレファ";
+          actionButtons.innerHTML = "";
+          actionMessage.textContent = selectedCard.name + "を手札に加えたよ。このターン、このキャラが使う時は消費魔力が1少なくなるよ。";
+          await addCardsToHand([selectedId]);
+          renderDeckCounts();
+        });
+        actions.append(back, choose);
+        battleSearchCardView.appendChild(actions);
+      });
+      battleSearchResults.appendChild(item);
+    });
+
+    if (!available.length) {
+      const empty = document.createElement("p");
+      empty.className = "deck-empty";
+      empty.textContent = "デッキに対象のスキルがありません。";
+      battleSearchResults.appendChild(empty);
+    }
+    cardActionOverlay.querySelector(".battle-card-detail-layout").hidden = true;
+    battleSearchCardView.hidden = true;
+    battleSearchView.hidden = false;
+    cardActionOverlay.hidden = false;
   }
 
   function renderBattleCardInfo(card, entry = null, id = null) {
@@ -4513,6 +4598,14 @@ function showBattleScreen() {
     renderBattleCardInfo(card, entry, entry.id);
     actionButtons.innerHTML = "";
     actionMessage.textContent = "";
+    const selfActivatedEffect = (card.effects || []).find((effect) => effect.effectId === "searchMagicToolSkill");
+    if (owner === "player" && selfActivatedEffect) {
+      const effectButton = document.createElement("button");
+      effectButton.type = "button";
+      effectButton.textContent = "効果";
+      effectButton.addEventListener("click", () => showMurefaSkillSearch(index));
+      actionButtons.appendChild(effectButton);
+    }
     if (owner === "player" && phase === "battle" && !entry.attackUsed) {
       const attack = document.createElement("button");
       attack.type = "button";
