@@ -4569,11 +4569,7 @@ function showBattleScreen() {
     for (const effect of card.effects) {
       if (effect.condition !== "参戦時" || effect.effectId !== "drawOneOnEntry") continue;
       await activateOptionalEffect(effect, sourceElement, side, async () => {
-        if (side === "opponent") {
-          await addCardsToOpponentHand(1);
-        } else {
-          await drawPlayerCards(1);
-        }
+        await drawPlayerCards(1);
       });
     }
   }
