@@ -66,7 +66,7 @@ const characterCardData = {
           { cardType: "character", groups: ["魔導士協会"] },
           { cardType: "skill", groups: ["魔法"] }
         ],
-        heading: "デッキから手札に加えるカードを選んでね。"
+        heading: "デッキから手札に加えるカードを選択してください。"
       },
       description: "デッキから【魔導士協会】のキャラ1体か【魔法】のスキル1枚を手札に加える。ベースが《私立マジポリア魔法学園》なら、どちらも手札に加えることができる。"
     }]
@@ -2545,7 +2545,7 @@ function showDeckList() {
       </div>
     </div>`;
   const list = game.querySelector(".deck-list-items");
-  if (!decks.length) list.innerHTML = '<p class="menu-note">デッキはまだありません。新しいデッキを作成してね。</p>';
+  if (!decks.length) list.innerHTML = '<p class="menu-note">デッキはまだありません。新しいデッキを作成してください。</p>';
   decks.forEach((deck, index) => {
     const button = document.createElement("button");
     button.type = "button";
@@ -2586,7 +2586,7 @@ function showMatchMode() {
       showDeckList();
       const note = document.createElement("p");
       note.className = "menu-note";
-      note.textContent = "対戦するには40枚のデッキを保存してね。";
+      note.textContent = "対戦するには40枚のデッキを保存してください。";
       document.querySelector(".deck-list-screen .menu-screen, .deck-list-screen")?.prepend(note);
       return;
     }
@@ -3134,7 +3134,7 @@ function showDeckBuilder(deckId) {
       : "未選択";
     message.textContent = deck.length === DECK_SIZE
       ? "40枚そろったよ。ベースを選んで保存できるよ。"
-      : "あと " + (DECK_SIZE - deck.length) + " 枚選んでね。";
+      : "あと " + (DECK_SIZE - deck.length) + " 枚選択してください。";
   }
 
   search.addEventListener("input", () => {
@@ -4484,7 +4484,7 @@ function showBattleScreen() {
       return {
         cardType: "skill",
         groups: ["魔法", "魔道具"],
-        heading: "デッキから手札に加えるスキルを選んでね。",
+        heading: "デッキから手札に加えるスキルを選択してください。",
         selectionBonus: "skillMagicCostDiscount1"
       };
     }
@@ -4524,7 +4524,7 @@ function showBattleScreen() {
     cardActionOverlay.classList.add("murefa-effect-active");
     cardActionOverlay.querySelector(".battle-card-action-close").hidden = true;
     const heading = cardActionOverlay.querySelector(".murefa-skill-choice-heading");
-    heading.textContent = config.heading || "デッキからカードを選んでね。";
+    heading.textContent = config.heading || "デッキからカードを選択してください。";
     heading.hidden = false;
     const originalDetail = cardActionOverlay.querySelector(".battle-card-detail-layout");
     originalDetail.hidden = true;
@@ -4817,7 +4817,7 @@ function showBattleScreen() {
         playerFieldArea.querySelectorAll(".card-slot").forEach((slot, slotIndex) => {
           slot.classList.toggle("slot-target", !fieldCards[slotIndex]);
         });
-        actionMessage.textContent = "参戦させる枠を選んでね。";
+        actionMessage.textContent = "参戦させる枠を選択してください。";
       });
       actionButtons.appendChild(deploy);
     }
