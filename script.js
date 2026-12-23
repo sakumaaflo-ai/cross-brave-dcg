@@ -4558,7 +4558,7 @@ function showBattleScreen() {
     available.forEach(({ id, card, deckIndex }) => {
       const item = document.createElement("button");
       item.type = "button";
-      item.className = "hand-card murefa-skill-choice-card";
+      item.className = "hand-card battle-hand-card murefa-skill-choice-card";
       item.title = card.name || "カード";
       item.appendChild(createBattleCardFace(card, {}));
       item.addEventListener("click", (event) => {
