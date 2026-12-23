@@ -3946,3 +3946,10 @@ body {
   from { opacity: 0; transform: translateX(-28px); }
   to { opacity: 1; transform: translateX(0); }
 }
+.effect-activation-cutin.is-exiting {
+  animation: effect-activation-exit .16s cubic-bezier(.55,.05,.8,.4) both;
+}
+@keyframes effect-activation-exit {
+  from { opacity: 1; transform: translateX(0); }
+  to { opacity: 0; transform: translateX(28px); }
+}
