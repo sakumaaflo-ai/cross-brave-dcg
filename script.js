@@ -5439,6 +5439,7 @@ function showBattleScreen() {
 
   function beginCpuTurn() {
     owner = "opponent";
+    opponentFieldCards.forEach((entry) => { if (entry) entry.attackUsed = false; });
     phase = "draw";
     completed = [];
     if (opponentDeckCount > 0) {
