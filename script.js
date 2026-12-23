@@ -4454,7 +4454,9 @@ function showBattleScreen() {
   function showBattleSearchCard(id, card) {
     battleSearchCardView.querySelector(".murefa-choice-actions")?.remove();
     battleSearchView.hidden = true;
+    battleSearchView.style.display = "none";
     battleSearchCardView.hidden = false;
+    battleSearchCardView.style.display = "flex";
     const layout = battleSearchCardView.querySelector(".battle-search-card-layout");
     renderBattleSearchDetail(layout, id, card);
   }
@@ -4471,7 +4473,11 @@ function showBattleScreen() {
     const heading = cardActionOverlay.querySelector(".murefa-skill-choice-heading");
     heading.textContent = "デッキから手札に加えるスキルを選んでね。";
     heading.hidden = false;
-    cardActionOverlay.querySelector(".battle-card-detail-layout").hidden = true;
+    const originalDetail = cardActionOverlay.querySelector(".battle-card-detail-layout");
+    originalDetail.hidden = true;
+    originalDetail.style.display = "none";
+    battleSearchCardView.style.display = "none";
+    battleSearchView.style.display = "flex";
 
     const available = battleDeck
       .map((id, deckIndex) => ({ id, deckIndex, card: skillCardData[id] }))
@@ -4483,7 +4489,9 @@ function showBattleScreen() {
       item.className = "hand-card battle-hand-card murefa-skill-choice-card";
       item.title = card.name || "スキル";
       item.appendChild(createBattleCardFace(card, {}));
-      item.addEventListener("click", () => {
+      item.addEventListener("click", (event) => {
+        event.preventDefault();
+        event.stopPropagation();
         murefaPendingChoice = { fieldIndex, id, deckIndex };
         showBattleSearchCard(id, card);
         const actions = document.createElement("div");
@@ -4493,7 +4501,9 @@ function showBattleScreen() {
         back.textContent = "一覧に戻る";
         back.addEventListener("click", () => {
           battleSearchCardView.hidden = true;
+          battleSearchCardView.style.display = "none";
           battleSearchView.hidden = false;
+          battleSearchView.style.display = "flex";
           murefaPendingChoice = null;
         });
         const choose = document.createElement("button");
@@ -4532,9 +4542,12 @@ function showBattleScreen() {
       empty.textContent = "デッキに対象のスキルがありません。";
       battleSearchResults.appendChild(empty);
     }
-    cardActionOverlay.querySelector(".battle-card-detail-layout").hidden = true;
+    originalDetail.hidden = true;
+    originalDetail.style.display = "none";
     battleSearchCardView.hidden = true;
+    battleSearchCardView.style.display = "none";
     battleSearchView.hidden = false;
+    battleSearchView.style.display = "flex";
     cardActionOverlay.hidden = false;
   }
 
