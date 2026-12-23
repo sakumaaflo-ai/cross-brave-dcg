@@ -3963,6 +3963,9 @@ function showBattleScreen() {
       closeDetail.className = "battle-card-action-close";
       closeDetail.textContent = "閉じる ×";
       closeDetail.addEventListener("click", () => detailOverlay.remove());
+      detailOverlay.addEventListener("click", (event) => {
+        if (event.target === detailOverlay) detailOverlay.remove();
+      });
       const content = document.createElement("div");
       content.className = "battle-card-detail-content";
       renderBattleSearchDetail(content, entry.id, card, (term) => {
@@ -4021,6 +4024,9 @@ function showBattleScreen() {
       }
     };
     panel.querySelector(".graveyard-browser-close").addEventListener("click", () => panel.remove());
+    panel.addEventListener("click", (event) => {
+      if (event.target === panel) panel.remove();
+    });
     renderList();
     game.appendChild(panel);
   }
