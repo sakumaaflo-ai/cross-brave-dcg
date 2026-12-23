@@ -4228,9 +4228,8 @@ function showBattleScreen() {
       opponentBaseDurability = Math.max(0, opponentBaseDurability - 1);
       const durabilityDisplay = opponentBaseArea?.querySelector(".opponent-base-durability");
       if (durabilityDisplay) durabilityDisplay.textContent = "●".repeat(opponentBaseDurability);
-      const baseAttackBanner = opponentFieldArea.querySelector(".base-attack-banner");
-      showDamageNumber(baseAttackBanner, 1);
-      await playDamageFlash(baseAttackBanner);
+      showDamageNumber(opponentBaseArea, 1);
+      await playDamageFlash(opponentBaseArea);
       finishingMethod = "突破ダメージ";
       if (opponentBaseDurability === 0) {
         finishingCardName = attackerCard.name || "不明";
