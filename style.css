@@ -3898,3 +3898,51 @@ body {
   touch-action: manipulation;
   -webkit-tap-highlight-color: transparent;
 }
+
+
+/* 任意効果の発動確認・発動演出 */
+.effect-confirm-overlay {
+  z-index: 120;
+}
+.effect-glow-player {
+  z-index: 6 !important;
+  filter: brightness(1.2);
+  box-shadow: 0 0 7px 3px rgba(53, 170, 255, .98),
+              0 0 17px 7px rgba(53, 170, 255, .78),
+              0 0 30px 11px rgba(53, 170, 255, .48) !important;
+}
+.effect-glow-opponent {
+  z-index: 6 !important;
+  filter: brightness(1.2);
+  box-shadow: 0 0 7px 3px rgba(255, 65, 65, .98),
+              0 0 17px 7px rgba(255, 65, 65, .78),
+              0 0 30px 11px rgba(255, 65, 65, .48) !important;
+}
+.effect-activation-cutin {
+  position: absolute;
+  inset: 0;
+  z-index: 115;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 12px;
+  box-sizing: border-box;
+  color: #fff;
+  font-size: clamp(22px, 4vw, 38px);
+  font-weight: 900;
+  letter-spacing: .06em;
+  text-align: center;
+  text-shadow: 0 2px 5px #000, 0 0 14px currentColor;
+  pointer-events: none;
+  animation: effect-activation-appear .28s ease-out both;
+}
+.effect-activation-cutin.player {
+  color: #83caff;
+}
+.effect-activation-cutin.opponent {
+  color: #ff8585;
+}
+@keyframes effect-activation-appear {
+  from { opacity: 0; transform: scale(.88); }
+  to { opacity: 1; transform: scale(1); }
+}
