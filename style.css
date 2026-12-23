@@ -4011,3 +4011,11 @@ body {
 .battle-search-card-view[hidden] {
   display: none !important;
 }
+
+
+/* 詳細・一覧の切替時は hidden 属性を最優先 */
+.battle-card-detail-layout[hidden],
+.battle-card-search-view[hidden],
+.battle-search-card-view[hidden] {
+  display: none !important;
+}
