@@ -3829,7 +3829,8 @@ function showBattleScreen() {
           const showBaseBanner = !enemyExists && overOpponentField;
           opponentFieldArea.classList.toggle("drag-base-target", showBaseBanner);
           if (showBaseBanner && !opponentFieldArea.querySelector(".base-attack-banner")) {
-            const banner = document.createElement("div");
+            const banner = document.createElement("button");
+            banner.type = "button";
             banner.className = "base-attack-banner";
             banner.dataset.dragBanner = "true";
             banner.textContent = "BASE ATTACK!!";
@@ -3852,14 +3853,17 @@ function showBattleScreen() {
           const rect = opponentFieldArea.getBoundingClientRect();
           const overOpponentField = event.clientX >= rect.left && event.clientX <= rect.right && event.clientY >= rect.top && event.clientY <= rect.bottom;
           opponentFieldArea.classList.remove("drag-base-target");
-          opponentFieldArea.querySelector(".base-attack-banner[data-drag-banner]")?.remove();
           opponentFieldArea.classList.toggle("base-attack-ready", pendingAction === "attack-target" && !enemyExists);
           opponentFieldArea.querySelectorAll(".card-slot").forEach((slot) => slot.classList.remove("attack-target"));
+          const validBaseAttack = !cancelled && !enemyExists && overOpponentField;
+          if (!validBaseAttack) {
+            opponentFieldArea.querySelector(".base-attack-banner[data-drag-banner]")?.remove();
+          }
           if (cancelled) {
             selectedFieldIndex = null;
           } else if (enemyExists && targetIndex >= 0 && opponentFieldCards[targetIndex]) {
             await resolveNormalAttack(targetIndex);
-          } else if (!enemyExists && overOpponentField) {
+          } else if (validBaseAttack) {
             await resolveBaseAttack();
           } else {
             selectedFieldIndex = null;
