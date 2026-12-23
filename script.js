@@ -4523,17 +4523,9 @@ function showBattleScreen() {
           source.skillCostDiscounts = source.skillCostDiscounts || {};
           source.skillCostDiscounts[selectedId] = { amount: 1, turn };
           murefaPendingChoice = null;
-          battleSearchResults.classList.remove("murefa-skill-choice-list");
-          cardActionOverlay.querySelector(".murefa-skill-choice-heading").hidden = true;
-          resetBattleDetailViews();
-          cardActionOverlay.querySelector(".battle-card-detail-layout").hidden = false;
-          cardActionOverlay.querySelector(".battle-card-detail-layout").style.display = "";
-          cardActionOverlay.hidden = false;
-          actionName.textContent = characterCardData[source.id]?.name || "ムレファ";
-          actionButtons.innerHTML = "";
-          actionMessage.textContent = selectedCard.name + "を手札に加えたよ。このターン、このキャラが使う時は消費魔力が1少なくなるよ。";
           await addCardsToHand([selectedId]);
           renderDeckCounts();
+          closeBattleCardActions();
         });
         actions.append(back, choose);
         battleSearchCardView.appendChild(actions);
