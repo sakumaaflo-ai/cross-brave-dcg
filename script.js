@@ -3801,6 +3801,7 @@ function showBattleScreen() {
         placed.className = "game-card";
         placed.appendChild(createBattleCardFace(card, fieldCards[index]));
         slot.appendChild(placed);
+        if (deckSearchGlowFieldIndex === index) placed.classList.add("effect-glow-player");
         if (card.health != null) slot.appendChild(createHealthPips(card, fieldCards[index]));
         placed.addEventListener("click", (event) => {
           event.stopPropagation();
@@ -4466,6 +4467,7 @@ function showBattleScreen() {
     renderBattleSearchDetail(layout, id, card);
   }
 
+  let deckSearchGlowFieldIndex = null;
   let murefaPendingChoice = null;
 
   function getDeckSearchConfig(effect) {
@@ -4488,6 +4490,7 @@ function showBattleScreen() {
     closeBattleCardActions();
     const sourceElement = playerFieldArea.querySelectorAll(".card-slot")[fieldIndex];
     const sourceCard = sourceElement?.querySelector(".game-card");
+    deckSearchGlowFieldIndex = fieldIndex;
     const board = game.querySelector(".battle-board");
     sourceCard?.classList.add("effect-glow-player");
     const cutin = document.createElement("div");
@@ -4591,7 +4594,9 @@ function showBattleScreen() {
           shuffleDeck(battleDeck);
           renderDeckCounts();
           await animateDeckShuffle();
-          sourceCard?.classList.remove("effect-glow-player");
+          deckSearchGlowFieldIndex = null;
+          const currentSourceCard = playerFieldArea.querySelectorAll(".card-slot")[choice.fieldIndex]?.querySelector(".game-card");
+          currentSourceCard?.classList.remove("effect-glow-player");
         });
         actions.append(back, choose);
         cardActionOverlay.querySelector(".battle-card-action-panel").appendChild(actions);
