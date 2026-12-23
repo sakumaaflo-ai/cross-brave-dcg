@@ -3451,7 +3451,7 @@ function showBattleScreen() {
   let opponentDeckCount = 35;
   let opponentHandCount = 5;
   const fieldCards = [
-    { id: "fusio", currentHealth: 4, resources: { magic: 4, heaven: 3 } },
+    null,
     null, null, null, null
   ];
   const opponentFieldCards = [
