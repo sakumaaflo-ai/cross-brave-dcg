@@ -4366,7 +4366,7 @@ function showBattleScreen() {
     target.querySelectorAll("[data-ruby-key]").forEach((element) => {
       const key = element.dataset.rubyKey;
       try {
-        renderBattleDetailText(element, richValues[key], rubyForCard[key] || getRubyEntriesForText(richValues[key]), true, "search-card");
+        renderBattleDetailText(element, richValues[key], rubyForCard[key] || getRubyEntriesForText(richValues[key]), !cardActionOverlay.classList.contains("murefa-effect-active"), "search-card");
       } catch (error) {
         element.textContent = String(richValues[key] ?? "");
       }
