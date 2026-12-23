@@ -4460,7 +4460,9 @@ function showBattleScreen() {
     renderBattleSearchResults();
     cardActionOverlay.querySelector(".battle-card-detail-layout").hidden = true;
     battleSearchCardView.hidden = true;
+    battleSearchCardView.style.removeProperty("display");
     battleSearchView.hidden = false;
+    battleSearchView.style.removeProperty("display");
   }
 
   function renderBattleSearchResults() {
