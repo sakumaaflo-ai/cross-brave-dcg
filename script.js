@@ -5219,13 +5219,11 @@ function showBattleScreen() {
             handRect.left - boardRect.left + handRect.width / 2,
             handRect.top - boardRect.top + handRect.height / 2);
         } else if (cuteTargetSelection.enemy !== null) {
-          const enemySlot = opponentFieldArea.querySelectorAll(".card-slot")[cuteTargetSelection.enemy];
-          if (enemySlot) {
-            const rect = enemySlot.getBoundingClientRect();
-            positionButton(execute,
-              rect.left - boardRect.left + rect.width / 2,
-              rect.bottom - boardRect.top + 26);
-          }
+          const enemyRect = opponentFieldArea.getBoundingClientRect();
+          const playerRect = playerFieldArea.getBoundingClientRect();
+          positionButton(execute,
+            enemyRect.left - boardRect.left + enemyRect.width / 2,
+            (enemyRect.bottom + playerRect.top) / 2 - boardRect.top);
         }
         renderCuteTargetHighlights();
       };
