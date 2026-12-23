@@ -2981,6 +2981,7 @@ function showDeckBuilder(deckId) {
           ${addField("条件", richValues[prefix + "condition"], prefix + "condition")}
           ${addField("消費", richValues[prefix + "cost"], prefix + "cost")}
           ${addField("効果", richValues[prefix + "description"], prefix + "description")}
+          ${effect.effectId === "searchMagicToolSkill" ? '<button type="button" class="detail-effect-use" data-effect-index="' + index + '">使用</button>' : ''}
         </section>
       `;
     }).join("");
