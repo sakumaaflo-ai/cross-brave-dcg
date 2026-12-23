@@ -3445,7 +3445,9 @@ function showBattleScreen() {
     const resultOverlay = document.createElement("div");
     resultOverlay.className = "battle-result-overlay " + (result === "win" ? "win" : "lose");
     resultOverlay.innerHTML = '<div class="battle-result-text">' + (result === "win" ? "WIN" : "LOSE") + '</div>';
-    resultOverlay.addEventListener("click", () => {
+    resultOverlay.addEventListener("pointerup", (event) => {
+      if (event.button !== 0) return;
+      event.preventDefault();
       resultOverlay.classList.add("showing-result");
       const resultTitle = result === "win" ? "WIN" : "LOSE";
       const finisher = result === "win" ? "《" + finishingCardName + "》" : "—";
@@ -4663,11 +4665,17 @@ function showBattleScreen() {
     confirmOverlay.className = "battle-confirm-overlay";
     confirmOverlay.innerHTML = '<div class="battle-confirm-panel"><p></p><div><button type="button" class="confirm-yes">はい</button><button type="button" class="confirm-no">いいえ</button></div></div>';
     confirmOverlay.querySelector("p").textContent = message;
-    confirmOverlay.querySelector(".confirm-yes").addEventListener("click", () => {
+    confirmOverlay.querySelector(".confirm-yes").addEventListener("pointerup", (event) => {
+      if (event.button !== 0) return;
+      event.preventDefault();
       closeConfirm();
       action();
     });
-    confirmOverlay.querySelector(".confirm-no").addEventListener("click", closeConfirm);
+    confirmOverlay.querySelector(".confirm-no").addEventListener("pointerup", (event) => {
+      if (event.button !== 0) return;
+      event.preventDefault();
+      closeConfirm();
+    });
     confirmOverlay.addEventListener("click", (event) => {
       if (event.target === confirmOverlay) closeConfirm();
     });
@@ -4815,7 +4823,9 @@ function showBattleScreen() {
     }, 650);
   }
 
-  progressButton.addEventListener("click", () => {
+  progressButton.addEventListener("pointerup", (event) => {
+    if (event.button !== 0) return;
+    event.preventDefault();
     if (gameEnded || owner !== "player") return;
     if (turn === 1 && phase === "main") {
       askProgress("ターンを終了しますか？", () => {
