@@ -4139,6 +4139,54 @@ function showBattleScreen() {
     if (!attacker || attacker.attackUsed || !enemy) return;
     const attackerCard = characterCardData[attacker.id] || {};
     const defenderCard = characterCardData[enemy.id] || {};
+    const attackEffect = (attackerCard.effects || []).find((effect) =>
+      effect.condition === "攻撃時" && effect.name === "氷結連弾"
+    );
+    if (attackEffect) {
+      const resources = { ...(attacker.resources || attackerCard.resources || {}) };
+      const magic = Number(resources.magic || 0);
+      const cost = Number(attackEffect.cost?.magic || 0);
+      if (magic >= cost) {
+        const sourceElement = playerFieldArea.querySelectorAll(".card-slot")[attackerIndex];
+        await activateOptionalEffect(attackEffect, sourceElement, "player", async () => {
+          resources.magic = magic - cost;
+          attacker.resources = resources;
+          const sourceCard = sourceElement?.querySelector(".game-card");
+          if (sourceCard) {
+            const resourceValue = sourceCard.querySelector('[data-resource="magic"]');
+            if (resourceValue) resourceValue.textContent = "魔" + resources.magic;
+            showResourceChange(sourceCard, "magic", -cost);
+          }
+          const targets = opponentFieldCards
+            .map((entry, index) => entry ? index : -1)
+            .filter((index) => index >= 0);
+          for (const index of targets) {
+            const targetEntry = opponentFieldCards[index];
+            if (!targetEntry) continue;
+            const targetCard = characterCardData[targetEntry.id] || {};
+            const targetSlot = opponentFieldArea.querySelectorAll(".card-slot")[index];
+            targetEntry.currentHealth = Math.max(0, (targetEntry.currentHealth ?? targetCard.health ?? 0) - 1);
+            showDamageNumber(targetSlot, 1);
+            await playDamageFlash(targetSlot);
+            if (targetEntry.currentHealth <= 0) {
+              opponentFieldCards[index] = null;
+              opponentRetireCount++;
+              updateRetireCounts();
+            }
+          }
+          renderBattleCards();
+        });
+        if (!opponentFieldCards[enemyIndex]) {
+          attacker.attackUsed = true;
+          pendingAction = null;
+          selectedFieldIndex = null;
+          playerHandArea.classList.remove("attack-skill-selecting");
+          playerHandArea.querySelectorAll(".battle-hand-card").forEach((button) => button.classList.remove("attack-skill-target"));
+          renderBattleCards();
+          return;
+        }
+      }
+    }
     const defense = defenderCard.defense || 0;
     const damage = defense > 0 && attackerCard.attack > defense ? Math.floor(attackerCard.attack / defense) : 0;
     attacker.attackUsed = true;
