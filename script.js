@@ -3902,8 +3902,9 @@ function showBattleScreen() {
           const point = document.elementFromPoint(event.clientX, event.clientY);
           const targetSlot = point?.closest(".opponent-field .card-slot");
           const enemyExists = opponentFieldCards.some(Boolean);
+          const allowedAttackTargets = getNormalAttackTargetIndices(opponentFieldCards);
           opponentFieldArea.querySelectorAll(".card-slot").forEach((slot, targetIndex) => {
-            slot.classList.toggle("attack-target", enemyExists && !!opponentFieldCards[targetIndex] && slot === targetSlot);
+            slot.classList.toggle("attack-target", enemyExists && allowedAttackTargets.includes(targetIndex) && slot === targetSlot);
           });
           const rect = opponentFieldArea.getBoundingClientRect();
           const overOpponentField = event.clientX >= rect.left && event.clientX <= rect.right && event.clientY >= rect.top && event.clientY <= rect.bottom;
