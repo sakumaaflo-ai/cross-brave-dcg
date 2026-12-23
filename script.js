@@ -3971,7 +3971,7 @@ function showBattleScreen() {
         list.style.display = "grid";
       });
       const content = document.createElement("div");
-      content.className = "card-detail-text graveyard-detail-content";
+      content.className = "graveyard-detail-content";
       const conditionText = card.growthCondition || card.entryCondition || "";
       const values = {
         name: card.name || "カード",
