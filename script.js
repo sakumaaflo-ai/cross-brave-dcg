@@ -3428,6 +3428,10 @@ function showBattleScreen() {
   let opponentHandCount = 5;
   const fieldCards = [null, null, null, null, null];
   const opponentFieldCards = [null, null, null, null, null];
+  // 氷結連弾の動作確認用に、相手フィールドへ3体配置する。
+  opponentFieldCards[0] = { id: "murefaBergerne", currentHealth: characterCardData.murefaBergerne.health };
+  opponentFieldCards[2] = { id: "urmaloSaku", currentHealth: characterCardData.urmaloSaku.health };
+  opponentFieldCards[4] = { id: "nouzNome", currentHealth: characterCardData.nouzNome.health };
   let opponentRetireCount = 0;
   let playerRetireCount = 0;
   let opponentBaseDurability = opponentCard.durability || 5;
