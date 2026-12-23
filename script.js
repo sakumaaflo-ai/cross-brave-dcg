@@ -5219,9 +5219,8 @@ function showBattleScreen() {
           : cuteTargetSelection.enemy === null;
         if (selectingBeasts) {
           const handRect = playerHandArea.getBoundingClientRect();
-          placeButton(execute, handRect);
-          placeButton(cancel, handRect);
-          cancel.style.top = (handRect.bottom - boardRect.top + 58) + "px";
+          placeButton(execute, { ...handRect, bottom: handRect.top + handRect.height * 0.48 });
+          placeButton(cancel, { ...handRect, bottom: handRect.top + handRect.height * 0.48 + 48 });
         } else if (cuteTargetSelection.enemy !== null) {
           const enemySlot = opponentFieldArea.querySelectorAll(".card-slot")[cuteTargetSelection.enemy];
           if (enemySlot) {
