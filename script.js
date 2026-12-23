@@ -4580,7 +4580,19 @@ function showBattleScreen() {
     };
     const cards = document.createElement("div");
     cards.className = "base-reveal-cards";
-    cards.append(makeBase(opponentCard, "opponent"), makeBase(playerCard, "player"));
+    const makeRow = (card, side, name) => {
+      const row = document.createElement("div");
+      row.className = "base-reveal-row " + side;
+      const playerName = document.createElement("strong");
+      playerName.className = "base-reveal-player-name";
+      playerName.textContent = name;
+      row.append(playerName, makeBase(card, side));
+      return row;
+    };
+    cards.append(
+      makeRow(opponentCard, "opponent", "CPU"),
+      makeRow(playerCard, "player", "PLAYER")
+    );
     cards.classList.add("base-reveal-entering");
     reveal.append(cards);
     board.appendChild(reveal);
