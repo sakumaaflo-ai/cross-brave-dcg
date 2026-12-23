@@ -4556,6 +4556,11 @@ function showBattleScreen() {
       await resolveEffect();
       await waitForDrawMotion(350);
     } finally {
+      cutin.classList.add("is-exiting");
+      await new Promise((resolve) => {
+        cutin.addEventListener("animationend", resolve, { once: true });
+        window.setTimeout(resolve, 250);
+      });
       sourceCard?.classList.remove(glowClass);
       cutin.remove();
     }
