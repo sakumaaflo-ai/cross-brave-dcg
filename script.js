@@ -5493,6 +5493,8 @@ function showBattleScreen() {
         window.setTimeout(async () => {
           await runCpuBattle();
           if (gameEnded) return;
+          opponentFieldCards.forEach((entry) => { if (entry) { delete entry.currentAttack; delete entry.currentDefense; } });
+          renderBattleCards();
           showTurnChange("player", turn + 1);
           window.setTimeout(beginPlayerTurn, 1150);
         }, 650);
@@ -5521,6 +5523,8 @@ function showBattleScreen() {
       askProgress("ターンを終了しますか？", () => {
         completed = ["draw", "main", "battle"];
         renderTurn();
+        fieldCards.forEach((entry) => { if (entry) { delete entry.currentAttack; delete entry.currentDefense; } });
+        renderBattleCards();
         showTurnChange("opponent", turn + 1);
         window.setTimeout(beginCpuTurn, 1150);
       });
