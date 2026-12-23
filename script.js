@@ -3955,6 +3955,7 @@ function showBattleScreen() {
     const list = panel.querySelector(".graveyard-browser-list");
     const detail = panel.querySelector(".graveyard-browser-detail");
     let searchQuery = "";
+    let searchMode = false;
     const showDetails = (entry, card) => {
       const detailOverlay = document.createElement("div");
       detailOverlay.className = "graveyard-card-detail-overlay";
@@ -3968,7 +3969,9 @@ function showBattleScreen() {
       const content = document.createElement("div");
       content.className = "battle-card-detail-content";
       renderBattleSearchDetail(content, entry.id, card, (term) => {
-        searchQuery = term;
+        searchQuery = term.trim();
+        searchMode = true;
+        panel.querySelector("h2").textContent = "検索結果：" + searchQuery;
         detailOverlay.remove();
         renderList();
       });
@@ -3979,9 +3982,18 @@ function showBattleScreen() {
     const renderList = () => {
       list.innerHTML = "";
       const query = searchQuery.trim().toLocaleLowerCase();
-      const visible = cards.map((entry) => ({ entry, card: characterCardData[entry.id] || skillCardData[entry.id] }))
+      const sourceCards = searchMode
+        ? battleAllCards.map(({ id, card }) => ({ id }))
+        : cards;
+      const visible = sourceCards.map((entry) => ({ entry, card: characterCardData[entry.id] || skillCardData[entry.id] }))
         .filter(({ card }) => !!card)
-        .filter(({ card }) => !query || [card.name, ...(card.groups || []), ...(card.effects || []).flatMap((effect) => [effect.name, effect.description, effect.condition])].join(" ").toLocaleLowerCase().includes(query));
+        .filter(({ card }) => {
+          if (!searchMode || !query) return true;
+          const groupMatch = (card.groups || []).some((group) => group.toLocaleLowerCase() === query);
+          const textMatch = [card.name, ...(card.effects || []).flatMap((effect) => [effect.name, effect.description, effect.condition])]
+            .filter(Boolean).join(" ").toLocaleLowerCase().includes(query);
+          return groupMatch || textMatch;
+        });
       if (!visible.length) {
         const empty = document.createElement("p");
         empty.textContent = "カードはありません。";
