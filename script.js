@@ -4164,11 +4164,16 @@ function showBattleScreen() {
     const defenderArea = defenderSide === "player" ? playerFieldArea : opponentFieldArea;
     const sourceElement = defenderArea.querySelectorAll(".card-slot")[defenderIndex];
     let damageReduction = 0;
-    for (const effect of defenderCard.effects || []) {
+    for (const [effectIndex, effect] of (defenderCard.effects || []).entries()) {
       if (effect.condition !== "防御時" || effect.effectId !== "reduceIncomingDamage1") continue;
-      await activateOptionalEffect(effect, sourceElement, defenderSide, async () => {
+      if (defender.effectUseTurns?.[effectIndex] === turn) continue;
+      const activated = await activateOptionalEffect(effect, sourceElement, defenderSide, async () => {
         damageReduction += 1;
       });
+      if (activated) {
+        defender.effectUseTurns = defender.effectUseTurns || {};
+        defender.effectUseTurns[effectIndex] = turn;
+      }
     }
     return damageReduction;
   }
@@ -4267,10 +4272,10 @@ function showBattleScreen() {
   const resourceShortNames = { magic: "魔", heaven: "天", nether: "冥", imagination: "想" };
 
   function showChangeNumber(targetElement, amount, kind = "damage", compact = false) {
-    if (!targetElement || !amount) return;
+    if (!targetElement || (!amount && kind !== "zero")) return;
     const rect = targetElement.getBoundingClientRect();
     const number = document.createElement("div");
-    number.className = "damage-number-popup " + (kind === "gain" ? "is-gain" : "is-loss") + (compact ? " is-compact" : "");
+    number.className = "damage-number-popup " + (kind === "gain" ? "is-gain" : kind === "zero" ? "is-zero" : "is-loss") + (compact ? " is-compact" : "");
     number.textContent = (amount > 0 ? "+" : "") + amount;
     number.style.left = (rect.left + rect.width / 2) + "px";
     number.style.top = (rect.top + rect.height * 0.2) + "px";
@@ -4279,7 +4284,7 @@ function showBattleScreen() {
   }
 
   function showDamageNumber(targetElement, damage) {
-    if (damage > 0) showChangeNumber(targetElement, -damage, "damage");
+    showChangeNumber(targetElement, damage > 0 ? -damage : 0, damage > 0 ? "damage" : "zero");
   }
 
   function showResourceChange(cardElement, resourceKey, amount) {
@@ -5103,15 +5108,19 @@ function showBattleScreen() {
     prompt.innerHTML = '<div class="battle-confirm-panel"><p></p><div><button type="button" class="confirm-yes">はい</button><button type="button" class="confirm-no">いいえ</button></div></div>';
     prompt.querySelector("p").textContent = "「" + effect.name + "」を発動しますか？";
     board.appendChild(prompt);
+    prompt.addEventListener("click", (event) => event.stopPropagation());
+    prompt.addEventListener("pointerdown", (event) => event.stopPropagation());
     const activate = await new Promise((resolve) => {
       prompt.querySelector(".confirm-yes").addEventListener("pointerup", (event) => {
         if (event.button !== 0) return;
         event.preventDefault();
+        event.stopPropagation();
         resolve(true);
       });
       prompt.querySelector(".confirm-no").addEventListener("pointerup", (event) => {
         if (event.button !== 0) return;
         event.preventDefault();
+        event.stopPropagation();
         resolve(false);
       });
     });
