@@ -3953,20 +3953,25 @@ function showBattleScreen() {
         const targets = opponentFieldCards
           .map((entry, index) => entry ? index : -1)
           .filter((index) => index >= 0);
-        for (const index of targets) {
+        const damagedTargets = targets.map((index) => {
           const targetEntry = opponentFieldCards[index];
-          if (!targetEntry) continue;
+          if (!targetEntry) return null;
           const targetCard = characterCardData[targetEntry.id] || {};
           const targetSlot = opponentFieldArea.querySelectorAll(".card-slot")[index];
           targetEntry.currentHealth = Math.max(0, (targetEntry.currentHealth ?? targetCard.health ?? 0) - 1);
           showDamageNumber(targetSlot, 1);
-          await playDamageFlash(targetSlot);
-          if (targetEntry.currentHealth <= 0) {
+          return { index, targetEntry, targetSlot };
+        }).filter(Boolean);
+
+        await Promise.all(damagedTargets.map(({ targetSlot }) => playDamageFlash(targetSlot)));
+
+        for (const { index, targetEntry } of damagedTargets) {
+          if (targetEntry.currentHealth <= 0 && opponentFieldCards[index] === targetEntry) {
             opponentFieldCards[index] = null;
             opponentRetireCount++;
-            updateRetireCounts();
           }
         }
+        updateRetireCounts();
         renderBattleCards();
       });
     }
