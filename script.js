@@ -3431,6 +3431,27 @@ function showBattleScreen() {
   let playerRetireCount = 0;
   let opponentBaseDurability = opponentCard.durability || 5;
   if (opponentBaseArea) opponentBaseArea.innerHTML = '<span>' + opponentCard.name + '</span><span class="opponent-base-durability">' + "●".repeat(opponentBaseDurability) + '</span>';
+  let playerBaseDurability = playerCard.durability || 5;
+  let gameEnded = false;
+  function finishGame(result) {
+    if (gameEnded) return;
+    gameEnded = true;
+    pendingAction = null;
+    selectedFieldIndex = null;
+    selectedHandIndex = null;
+    if (progressButton) progressButton.disabled = true;
+    const resultOverlay = document.createElement("div");
+    resultOverlay.className = "battle-result-overlay " + (result === "win" ? "win" : "lose");
+    resultOverlay.innerHTML = '<div class="battle-result-text">' + (result === "win" ? "WIN" : "LOSE") + '</div>';
+    game.querySelector(".battle-board").appendChild(resultOverlay);
+  }
+  function damagePlayerBase(amount = 1) {
+    if (gameEnded) return;
+    playerBaseDurability = Math.max(0, playerBaseDurability - amount);
+    const display = playerBase.querySelector(".base-durability");
+    if (display) display.textContent = "●".repeat(playerBaseDurability);
+    if (playerBaseDurability === 0) finishGame("lose");
+  }
   const testEnemyId = Object.keys(characterCardData)[0];
   if (testEnemyId) opponentFieldCards[2] = { id: testEnemyId, currentHealth: characterCardData[testEnemyId].health, testEnemy: true };
   let drawReturnMode = false;
@@ -3792,6 +3813,7 @@ function showBattleScreen() {
   }
 
   async function resolveBaseAttack() {
+    if (gameEnded) return;
     const attackerIndex = selectedFieldIndex;
     const attacker = fieldCards[attackerIndex];
     if (!attacker || attacker.attackUsed || opponentFieldCards.some(Boolean) || phase !== "battle") return;
@@ -3808,6 +3830,10 @@ function showBattleScreen() {
     const baseAttackBanner = opponentFieldArea.querySelector(".base-attack-banner");
     showDamageNumber(baseAttackBanner, 1);
     await playDamageFlash(baseAttackBanner);
+    if (opponentBaseDurability === 0) {
+      finishGame("win");
+      return;
+    }
     renderBattleCards();
   }
 
@@ -4681,7 +4707,7 @@ function showBattleScreen() {
   }
 
   progressButton.addEventListener("click", () => {
-    if (owner !== "player") return;
+    if (gameEnded || owner !== "player") return;
     if (turn === 1 && phase === "main") {
       askProgress("ターンを終了しますか？", () => {
         completed = ["draw", "main"];
