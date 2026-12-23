@@ -4523,13 +4523,58 @@ function showBattleScreen() {
     cardActionOverlay.hidden = false;
   }
 
-  async function resolveEntryEffects(entry, card) {
+  async function activateOptionalEffect(effect, sourceElement, side, resolveEffect) {
+    const board = game.querySelector(".battle-board");
+    const prompt = document.createElement("div");
+    prompt.className = "battle-confirm-overlay effect-confirm-overlay";
+    prompt.innerHTML = '<div class="battle-confirm-panel"><p></p><div><button type="button" class="confirm-yes">はい</button><button type="button" class="confirm-no">いいえ</button></div></div>';
+    prompt.querySelector("p").textContent = "「" + effect.name + "」を発動しますか？";
+    board.appendChild(prompt);
+    const activate = await new Promise((resolve) => {
+      prompt.querySelector(".confirm-yes").addEventListener("pointerup", (event) => {
+        if (event.button !== 0) return;
+        event.preventDefault();
+        resolve(true);
+      });
+      prompt.querySelector(".confirm-no").addEventListener("pointerup", (event) => {
+        if (event.button !== 0) return;
+        event.preventDefault();
+        resolve(false);
+      });
+    });
+    prompt.remove();
+    if (!activate) return false;
+
+    const sourceCard = sourceElement?.matches(".game-card") ? sourceElement : sourceElement?.querySelector(".game-card");
+    const glowClass = side === "opponent" ? "effect-glow-opponent" : "effect-glow-player";
+    sourceCard?.classList.add(glowClass);
+    const cutin = document.createElement("div");
+    cutin.className = "effect-activation-cutin " + (side === "opponent" ? "opponent" : "player");
+    cutin.textContent = effect.name;
+    board.appendChild(cutin);
+    try {
+      await resolveEffect();
+      await waitForDrawMotion(350);
+    } finally {
+      sourceCard?.classList.remove(glowClass);
+      cutin.remove();
+    }
+    return true;
+  }
+
+  async function resolveEntryEffects(entry, card, side = "player", slotIndex = -1) {
     if (!entry || !card || !Array.isArray(card.effects)) return;
+    const fieldArea = side === "opponent" ? opponentFieldArea : playerFieldArea;
+    const sourceElement = slotIndex >= 0 ? fieldArea.querySelectorAll(".card-slot")[slotIndex] : null;
     for (const effect of card.effects) {
-      if (effect.condition !== "参戦時") continue;
-      if (effect.effectId === "drawOneOnEntry") {
-        await drawPlayerCards(1);
-      }
+      if (effect.condition !== "参戦時" || effect.effectId !== "drawOneOnEntry") continue;
+      await activateOptionalEffect(effect, sourceElement, side, async () => {
+        if (side === "opponent") {
+          await addCardsToOpponentHand(1);
+        } else {
+          await drawPlayerCards(1);
+        }
+      });
     }
   }
 
@@ -4546,7 +4591,7 @@ function showBattleScreen() {
     renderBattleCards();
     const destination = playerFieldArea.querySelectorAll(".card-slot")[slotIndex];
     await animateCardTransfer(sourceRect, destination?.getBoundingClientRect(), card.name, { slam: true });
-    await resolveEntryEffects(fieldCards[slotIndex], card);
+    await resolveEntryEffects(fieldCards[slotIndex], card, "player", slotIndex);
     return true;
   }
 
