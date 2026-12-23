@@ -4157,18 +4157,17 @@ function showBattleScreen() {
     }
   }
 
-  async function resolveDefenseEffects(defender, defenderCard, defenderIndex, incomingDamage) {
-    if (!defender || !defenderCard || incomingDamage <= 0) return incomingDamage;
+  async function resolveDefenseEffects(defender, defenderCard, defenderIndex) {
+    if (!defender || !defenderCard) return 0;
     const sourceElement = opponentFieldArea.querySelectorAll(".card-slot")[defenderIndex];
-    let damage = incomingDamage;
+    let damageReduction = 0;
     for (const effect of defenderCard.effects || []) {
       if (effect.condition !== "防御時" || effect.effectId !== "reduceIncomingDamage1") continue;
-      const activated = await activateOptionalEffect(effect, sourceElement, "opponent", async () => {
-        damage = Math.max(0, damage - 1);
+      await activateOptionalEffect(effect, sourceElement, "opponent", async () => {
+        damageReduction += 1;
       });
-      if (!activated) continue;
     }
-    return damage;
+    return damageReduction;
   }
 
   async function resolveBaseAttack() {
@@ -4399,9 +4398,10 @@ function showBattleScreen() {
       renderBattleCards();
       return;
     }
+    const damageReduction = await resolveDefenseEffects(enemy, defenderCard, enemyIndex);
     const defense = defenderCard.defense || 0;
-    let damage = defense > 0 && attackerCard.attack > defense ? Math.floor(attackerCard.attack / defense) : 0;
-    damage = await resolveDefenseEffects(enemy, defenderCard, enemyIndex, damage);
+    const calculatedDamage = defense > 0 && attackerCard.attack > defense ? Math.floor(attackerCard.attack / defense) : 0;
+    const damage = Math.max(0, calculatedDamage - damageReduction);
     const defenderHealthBeforeAttack = enemy.currentHealth ?? defenderCard.health ?? 0;
     const breakthrough = damage > defenderHealthBeforeAttack;
     attacker.attackUsed = true;
