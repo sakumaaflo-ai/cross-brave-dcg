@@ -3970,8 +3970,16 @@ function showBattleScreen() {
         panel.style.display = "none";
         cardActionOverlay.hidden = false;
         resetBattleDetailViews();
+        // 共通検索を開く前に、元の詳細欄に残っている別カードの情報を消す。
+        actionType.textContent = "";
+        actionName.textContent = "";
+        actionInfo.replaceChildren();
+        actionButtons.replaceChildren();
+        actionMessage.textContent = "";
         battleSearchForTerm(term, "graveyard");
         const restoreGraveyard = () => {
+          cardActionOverlay.hidden = true;
+          resetBattleDetailViews();
           panel.style.display = "";
         };
         const closeButton = cardActionOverlay.querySelector(".battle-card-action-close");
