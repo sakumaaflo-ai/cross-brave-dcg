@@ -5292,7 +5292,11 @@ function showBattleScreen() {
       const sourceFace = sourceElement?.querySelector(".game-card");
       const resourceValue = sourceFace?.querySelector('[data-resource="magic"]');
       if (resourceValue) resourceValue.textContent = "魔" + resources.magic;
-      if (cost) showResourceChange(sourceFace, "magic", -cost);
+      if (cost) {
+        showResourceChange(sourceFace, "magic", -cost);
+        // 魔力消費の表示が終わってから、リタイア処理へ進む。
+        await waitForDrawMotion(950);
+      }
 
       for (const beastIndex of choice.beasts) {
         const beast = fieldCards[beastIndex];
@@ -5300,6 +5304,8 @@ function showBattleScreen() {
         fieldCards[beastIndex] = null;
         sendCardToGraveyard("player", "retire", beast);
       }
+      // 自キャラのリタイア表示を先に反映してから、敵へのダメージ演出を行う。
+      renderBattleCards();
       const targetCard = characterCardData[target.id] || {};
       const targetSlot = opponentFieldArea.querySelectorAll(".card-slot")[choice.enemy];
       const damage = choice.beasts.length;
