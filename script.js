@@ -3899,13 +3899,32 @@ function showBattleScreen() {
     const skillEntry = handCards[handIndex];
     const skill = skillEntry && skillCardData[skillEntry.id];
     if (!user || user.attackUsed || !skill) return;
+    const userIndex = selectedFieldIndex;
     const source = playerHandArea.querySelector(`.battle-hand-card[data-hand-index="${handIndex}"]`)?.getBoundingClientRect();
-    const targetSlot = playerFieldArea.querySelectorAll(".card-slot")[selectedFieldIndex];
+    const targetSlot = playerFieldArea.querySelectorAll(".card-slot")[userIndex];
     const target = targetSlot?.getBoundingClientRect();
+    const discount = user.skillCostDiscounts?.[skillEntry.id];
+    let discountedMagicCost = 0;
+    if (discount && discount.turn === turn) {
+      const costMatch = String(skill.costText || "").match(/(?:魔力|magic)\s*(\d+)|(\d+)\s*(?:魔力|magic)/i);
+      if (costMatch) discountedMagicCost = Math.max(0, Number(costMatch[1] || costMatch[2]) - Number(discount.amount || 1));
+      const userCard = characterCardData[user.id] || {};
+      user.resources = { ...(user.resources || userCard.resources || {}) };
+      if (discountedMagicCost > Number(user.resources.magic || 0)) {
+        actionMessage.textContent = "魔力が足りないよ。";
+        return;
+      }
+      user.resources.magic = Number(user.resources.magic || 0) - discountedMagicCost;
+      delete user.skillCostDiscounts[skillEntry.id];
+    }
     user.attackUsed = true;
     handCards.splice(handIndex, 1);
     closeBattleCardActions();
     renderBattleCards();
+    if (discount && discount.turn === turn && discountedMagicCost > 0) {
+      const updatedUserCard = playerFieldArea.querySelectorAll(".card-slot")[userIndex]?.querySelector(".game-card");
+      if (updatedUserCard) showResourceChange(updatedUserCard, "magic", -discountedMagicCost);
+    }
     if (source && target) {
       const overlay = document.createElement("div");
       overlay.className = "battle-skill-overlay-card";
