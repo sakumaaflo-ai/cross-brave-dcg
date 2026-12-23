@@ -3993,18 +3993,34 @@ body {
   width: 100%;
   height: 100%;
 }
-.murefa-choice-actions {
-  display: flex;
-  flex: 0 0 auto;
-  justify-content: center;
-  gap: 12px;
-  padding: 10px 0 2px;
+.murefa-effect-active .battle-card-action-close[hidden] {
+  display: none !important;
 }
-.murefa-choice-actions button {
+.murefa-effect-active .battle-search-card-view {
+  position: relative;
+}
+.murefa-effect-active .murefa-choice-actions {
+  position: absolute;
+  inset: 0;
+  display: block;
+  pointer-events: none;
+}
+.murefa-effect-active .murefa-choice-actions button {
+  position: absolute;
   min-width: 140px;
   min-height: 46px;
   padding: 11px 20px;
   font-size: 15px;
+  pointer-events: auto;
+}
+.murefa-effect-active .murefa-choice-actions button:first-child {
+  top: 10px;
+  right: 10px;
+}
+.murefa-effect-active .murefa-choice-actions button:last-child {
+  bottom: 10px;
+  left: 50%;
+  transform: translateX(-50%);
 }
 
 
