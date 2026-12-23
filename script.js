@@ -3508,7 +3508,7 @@ function showBattleScreen() {
   const cardActionOverlay = document.createElement("div");
   cardActionOverlay.className = "battle-card-action-overlay";
   cardActionOverlay.hidden = true;
-  cardActionOverlay.innerHTML = '<div class="battle-card-action-panel" role="dialog" aria-modal="true"><button type="button" class="battle-card-action-close">閉じる ×</button><div class="battle-card-detail-layout"><div class="battle-card-art-column"><div class="battle-card-art-placeholder" aria-hidden="true"></div><div class="battle-card-action-buttons"></div><p class="battle-card-action-message"></p></div><div class="battle-card-detail-content"><div class="battle-card-action-type"></div><h2 class="battle-card-action-name"></h2><div class="battle-card-action-info"></div></div></div><div class="battle-card-search-view" hidden><div class="battle-search-results"></div></div><div class="battle-search-card-view" hidden><div class="battle-search-card-layout"></div></div></div>';
+  cardActionOverlay.innerHTML = '<div class="battle-card-action-panel" role="dialog" aria-modal="true"><button type="button" class="battle-card-action-close">閉じる ×</button><div class="battle-card-detail-layout"><div class="battle-card-art-column"><div class="battle-card-art-placeholder" aria-hidden="true"></div><div class="battle-card-action-buttons"></div><p class="battle-card-action-message"></p></div><div class="battle-card-detail-content"><div class="battle-card-action-type"></div><h2 class="battle-card-action-name"></h2><div class="battle-card-action-info"></div></div></div><div class="battle-card-search-view" hidden><div class="murefa-skill-choice-heading" hidden></div><div class="battle-search-results"></div></div><div class="battle-search-card-view" hidden><div class="battle-search-card-layout"></div></div></div>';
   game.appendChild(cardActionOverlay);
   const actionName = cardActionOverlay.querySelector(".battle-card-action-name");
   const actionType = cardActionOverlay.querySelector(".battle-card-action-type");
@@ -4253,6 +4253,7 @@ function showBattleScreen() {
     battleSearchView.hidden = true;
     battleSearchCardView.hidden = true;
     battleSearchResults.classList.remove("murefa-skill-choice-list");
+    cardActionOverlay.querySelector(".murefa-skill-choice-heading").hidden = true;
     battleSearchCardView.querySelector(".murefa-choice-actions")?.remove();
     murefaPendingChoice = null;
     cardActionOverlay.classList.remove("initial-mulligan-detail");
@@ -4278,6 +4279,7 @@ function showBattleScreen() {
   function battleSearchForTerm(term, sourceView = "original") {
     battleSearchReturnView = sourceView;
     battleSearchResults.classList.remove("murefa-skill-choice-list");
+    cardActionOverlay.querySelector(".murefa-skill-choice-heading").hidden = true;
     battleSearchQuery = String(term || "").trim();
     renderBattleSearchResults();
     cardActionOverlay.querySelector(".battle-card-detail-layout").hidden = true;
@@ -4446,10 +4448,9 @@ function showBattleScreen() {
     battleSearchReturnView = "murefa";
     battleSearchResults.classList.add("murefa-skill-choice-list");
     battleSearchResults.innerHTML = "";
-    const heading = document.createElement("p");
-    heading.className = "murefa-skill-choice-heading";
+    const heading = cardActionOverlay.querySelector(".murefa-skill-choice-heading");
     heading.textContent = "デッキから手札に加えるスキルを選んでね。";
-    battleSearchResults.appendChild(heading);
+    heading.hidden = false;
 
     const available = battleDeck
       .map((id, deckIndex) => ({ id, deckIndex, card: skillCardData[id] }))
@@ -4489,6 +4490,7 @@ function showBattleScreen() {
           source.skillCostDiscounts[selectedId] = { amount: 1, turn };
           murefaPendingChoice = null;
           battleSearchResults.classList.remove("murefa-skill-choice-list");
+          cardActionOverlay.querySelector(".murefa-skill-choice-heading").hidden = true;
           resetBattleDetailViews();
           cardActionOverlay.querySelector(".battle-card-detail-layout").hidden = false;
           actionName.textContent = characterCardData[source.id]?.name || "ムレファ";
