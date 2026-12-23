@@ -3998,6 +3998,11 @@ body {
 }
 .murefa-effect-active .battle-card-action-panel {
   position: relative;
+  display: flex;
+  flex-direction: column;
+  height: min(560px, 90vh);
+  max-height: 90%;
+  box-sizing: border-box;
 }
 .murefa-effect-active .battle-search-card-view {
   position: static;
