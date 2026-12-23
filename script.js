@@ -3445,8 +3445,6 @@ function showBattleScreen() {
   let opponentHandCount = 5;
   const fieldCards = [null, null, null, null, null];
   const opponentFieldCards = [null, null, null, null, null];
-  // 防御時効果の共通処理を確認するため、CPU側にロットを配置。
-  opponentFieldCards[2] = { id: "card8253f18b", currentHealth: characterCardData.card8253f18b.health, attackUsed: false };
   let opponentRetireCount = 0;
   let playerRetireCount = 0;
   const playerRetireCards = [];
