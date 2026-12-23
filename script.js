@@ -3950,10 +3950,9 @@ function showBattleScreen() {
     const title = zoneType === "retire" ? "リタイア" : "冥府";
     const panel = document.createElement("div");
     panel.className = "graveyard-browser";
-    panel.innerHTML = '<div class="graveyard-browser-panel"><button type="button" class="graveyard-browser-close">閉じる ×</button><h2></h2><input type="search" class="graveyard-search" placeholder="カード名・グループ・効果を検索"><div class="graveyard-browser-list"></div><div class="graveyard-browser-detail" hidden></div></div>';
+    panel.innerHTML = '<div class="graveyard-browser-panel"><button type="button" class="graveyard-browser-close">閉じる ×</button><h2></h2><div class="graveyard-browser-list"></div><div class="graveyard-browser-detail" hidden></div></div>';
     panel.querySelector("h2").textContent = title;
     const list = panel.querySelector(".graveyard-browser-list");
-    const searchInput = panel.querySelector(".graveyard-search");
     const detail = panel.querySelector(".graveyard-browser-detail");
     let searchQuery = "";
     const showDetails = (entry, card) => {
@@ -4007,7 +4006,6 @@ function showBattleScreen() {
         content.querySelectorAll("[data-ruby-key]").forEach((element) => {
           const key = element.dataset.rubyKey;
           renderBattleDetailText(element, values[key], rubyData[key] || getRubyEntriesForText(values[key]), true, "original", (term) => {
-            searchInput.value = term;
             searchQuery = term;
             detail.hidden = true;
             detail.style.display = "none";
@@ -4043,10 +4041,6 @@ function showBattleScreen() {
         list.appendChild(button);
       });
     };
-    searchInput.addEventListener("input", () => {
-      searchQuery = searchInput.value;
-      renderList();
-    });
     panel.querySelector(".graveyard-browser-close").addEventListener("click", () => panel.remove());
     renderList();
     game.appendChild(panel);
