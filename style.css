@@ -3628,16 +3628,16 @@ body {
   }
 }
 
-/* BASE SET見出しをなくした分の余白を使いつつ、2枚が画面内に収まる大きさに調整 */
+/* BASE SET見出しをなくした分の余白を使い、2枚を画面いっぱいに近づける */
 .base-reveal-overlay {
   gap: 0;
 }
 .base-reveal-cards {
-  width: min(320px, 68vw);
+  width: min(360px, 76vw);
 }
 @media (max-height: 650px) {
   .base-reveal-cards {
-    width: min(280px, 62vw);
+    width: min(360px, 76vw);
     gap: 6px;
   }
 }
