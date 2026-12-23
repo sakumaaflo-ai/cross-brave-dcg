@@ -3733,3 +3733,83 @@ body {
   72% { transform: scale(1.12); }
   100% { transform: scale(1); }
 }
+
+
+/* 勝敗表示からリザルト画面への切り替え */
+.battle-result-overlay {
+  flex-direction: column;
+  gap: 24px;
+  cursor: pointer;
+}
+.battle-result-tap {
+  color: #e5edf8;
+  font-size: clamp(14px, 2.4vw, 20px);
+  font-weight: 700;
+  letter-spacing: .08em;
+  animation: result-tap-pulse 1.5s ease-in-out infinite;
+}
+@keyframes result-tap-pulse {
+  0%, 100% { opacity: .55; }
+  50% { opacity: 1; }
+}
+.battle-result-overlay.showing-result {
+  justify-content: center;
+  padding: 24px;
+  box-sizing: border-box;
+  cursor: default;
+}
+.battle-result-screen {
+  width: min(620px, 100%);
+  max-height: 100%;
+  overflow-y: auto;
+  box-sizing: border-box;
+  padding: clamp(20px, 4vw, 34px);
+  border: 1px solid rgba(190, 210, 238, .5);
+  border-radius: 12px;
+  background: linear-gradient(145deg, rgba(22, 34, 52, .98), rgba(7, 13, 23, .98));
+  box-shadow: 0 18px 70px rgba(0, 0, 0, .55), 0 0 28px rgba(110, 160, 220, .16);
+  animation: battle-result-pop .45s cubic-bezier(.16, 1.15, .35, 1) both;
+}
+.battle-result-screen-title {
+  margin-bottom: 26px;
+  font-size: clamp(58px, 13vw, 104px);
+  line-height: 1;
+  font-weight: 1000;
+  letter-spacing: .06em;
+  text-align: center;
+}
+.battle-result-overlay.win .battle-result-screen-title {
+  color: #ffe36b;
+  text-shadow: 0 0 12px #ffb52e, 0 0 34px #ff7b18;
+}
+.battle-result-overlay.lose .battle-result-screen-title {
+  color: #d7dce5;
+  text-shadow: 0 0 12px #8290a5, 0 0 34px #46566f;
+}
+.battle-result-stats {
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+}
+.battle-result-row {
+  display: grid;
+  grid-template-columns: minmax(110px, 36%) minmax(0, 1fr);
+  gap: 14px;
+  align-items: center;
+  padding: 13px 4px;
+  border-top: 1px solid rgba(190, 210, 238, .2);
+  color: #c7d2e1;
+  font-size: clamp(14px, 2.2vw, 17px);
+}
+.battle-result-row strong {
+  min-width: 0;
+  color: #fff;
+  text-align: right;
+  overflow-wrap: anywhere;
+}
+@media (max-width: 480px) {
+  .battle-result-overlay.showing-result { padding: 12px; }
+  .battle-result-screen { padding: 20px 16px; }
+  .battle-result-screen-title { margin-bottom: 18px; }
+  .battle-result-row { grid-template-columns: 104px minmax(0, 1fr); gap: 8px; padding: 11px 2px; }
+}
