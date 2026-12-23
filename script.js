@@ -4484,7 +4484,8 @@ function showBattleScreen() {
     }
     const damageReduction = await resolveDefenseEffects(enemy, defenderCard, enemyIndex);
     const defense = defenderCard.defense || 0;
-    const calculatedDamage = defense > 0 && attackerCard.attack > defense ? Math.floor(attackerCard.attack / defense) : 0;
+    const attackPower = attacker.currentAttack ?? attackerCard.attack ?? 0;
+    const calculatedDamage = defense > 0 && attackPower > defense ? Math.floor(attackPower / defense) : 0;
     const damage = Math.max(0, calculatedDamage - damageReduction);
     const defenderHealthBeforeAttack = enemy.currentHealth ?? defenderCard.health ?? 0;
     const breakthrough = damage > defenderHealthBeforeAttack;
