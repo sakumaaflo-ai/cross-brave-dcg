@@ -3880,7 +3880,7 @@ body {
 }
 
 /* TAPの追加で勝敗文字が動かないよう、TAPを独立配置 */
-.battle-result-overlay { position: relative; }
+.battle-result-overlay { position: absolute; }
 .battle-result-overlay .battle-result-tap {
   position: absolute;
   left: 50%;
