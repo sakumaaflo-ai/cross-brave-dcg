@@ -3334,10 +3334,10 @@ function showBattleScreen() {
       <div class="side-panel side-left">
         <div class="side-zone opponent-left-zone">
           <div class="opponent-deck">デッキ</div>
-          <div class="opponent-retire">リタイア</div>
+          <button type="button" class="opponent-retire graveyard-zone" data-zone-owner="opponent" data-zone-type="retire"><span class="graveyard-label">リタイア</span></button>
         </div>
         <div class="side-zone player-left-zone">
-          <div class="player-nether">冥府</div>
+          <button type="button" class="player-nether graveyard-zone" data-zone-owner="player" data-zone-type="nether"><span class="graveyard-label">冥府</span></button>
           <button class="base-zone player-base" data-owner="player" aria-label="自分のベース">
             <span class="base-name"></span>
             <span class="base-durability"></span>
@@ -3384,10 +3384,10 @@ function showBattleScreen() {
             <span>相手ベース</span>
             <span>—</span>
           </button>
-          <div class="opponent-nether">冥府</div>
+          <button type="button" class="opponent-nether graveyard-zone" data-zone-owner="opponent" data-zone-type="nether"><span class="graveyard-label">冥府</span></button>
         </div>
         <div class="side-zone player-right-zone">
-          <div class="player-retire">リタイア</div>
+          <button type="button" class="player-retire graveyard-zone" data-zone-owner="player" data-zone-type="retire"><span class="graveyard-label">リタイア</span></button>
           <div class="player-deck">デッキ</div>
         </div>
       </div>
@@ -3444,6 +3444,10 @@ function showBattleScreen() {
   opponentFieldCards[4] = { id: "nouzNome", currentHealth: characterCardData.nouzNome.health };
   let opponentRetireCount = 0;
   let playerRetireCount = 0;
+  const playerRetireCards = [];
+  const opponentRetireCards = [];
+  const playerNetherCards = [];
+  const opponentNetherCards = [];
   let opponentBaseDurability = opponentCard.durability || 5;
   if (opponentBaseArea) opponentBaseArea.innerHTML = '<span>' + opponentCard.name + '</span><span class="opponent-base-durability">' + "●".repeat(opponentBaseDurability) + '</span>';
   let playerBaseDurability = playerCard.durability || 5;
@@ -3895,11 +3899,104 @@ function showBattleScreen() {
   }
 
 
-  function updateRetireCounts() {
-    if (opponentRetireArea) opponentRetireArea.textContent = "リタイア " + opponentRetireCount;
-    const playerRetireArea = game.querySelector(".player-retire");
-    if (playerRetireArea) playerRetireArea.textContent = "リタイア " + playerRetireCount;
+  function getGraveyardCards(zoneOwner, zoneType) {
+    if (zoneType === "retire") return zoneOwner === "player" ? playerRetireCards : opponentRetireCards;
+    return zoneOwner === "player" ? playerNetherCards : opponentNetherCards;
   }
+
+  function renderGraveyardTopCards() {
+    game.querySelectorAll(".graveyard-zone").forEach((zone) => {
+      const cards = getGraveyardCards(zone.dataset.zoneOwner, zone.dataset.zoneType);
+      zone.querySelector(".graveyard-top-card")?.remove();
+      if (!cards.length) return;
+      const entry = cards[cards.length - 1];
+      const card = characterCardData[entry.id] || skillCardData[entry.id];
+      if (!card) return;
+      const top = document.createElement("div");
+      top.className = "graveyard-top-card";
+      top.appendChild(createBattleCardFace(card, entry));
+      zone.appendChild(top);
+    });
+  }
+
+  function sendCardToGraveyard(zoneOwner, zoneType, entry) {
+    if (!entry?.id) return;
+    getGraveyardCards(zoneOwner, zoneType).push({ ...entry });
+    if (zoneType === "retire") {
+      if (zoneOwner === "player") playerRetireCount++;
+      else opponentRetireCount++;
+    }
+    updateRetireCounts();
+  }
+
+  function updateRetireCounts() {
+    if (opponentRetireArea) opponentRetireArea.querySelector(".graveyard-label").textContent = "リタイア";
+    const playerRetireArea = game.querySelector(".player-retire");
+    if (playerRetireArea) playerRetireArea.querySelector(".graveyard-label").textContent = "リタイア";
+    renderGraveyardTopCards();
+  }
+
+  function openGraveyard(zoneOwner, zoneType) {
+    const cards = getGraveyardCards(zoneOwner, zoneType);
+    const title = zoneType === "retire" ? "リタイア" : "冥府";
+    const panel = document.createElement("div");
+    panel.className = "graveyard-browser";
+    panel.innerHTML = '<div class="graveyard-browser-panel"><button type="button" class="graveyard-browser-close">閉じる ×</button><h2></h2><input class="graveyard-search" type="search" placeholder="カード名で検索"><div class="graveyard-browser-list"></div><div class="graveyard-browser-detail" hidden></div></div>';
+    panel.querySelector("h2").textContent = title;
+    const list = panel.querySelector(".graveyard-browser-list");
+    const search = panel.querySelector(".graveyard-search");
+    const detail = panel.querySelector(".graveyard-browser-detail");
+    const renderList = () => {
+      list.innerHTML = "";
+      const query = search.value.trim().toLocaleLowerCase();
+      const visible = cards.map((entry, index) => ({ entry, index, card: characterCardData[entry.id] || skillCardData[entry.id] }))
+        .filter(({ card }) => card && (!query || (card.name || "").toLocaleLowerCase().includes(query)));
+      if (!visible.length) {
+        const empty = document.createElement("p");
+        empty.className = "deck-empty";
+        empty.textContent = "該当するカードはありません。";
+        list.appendChild(empty);
+        return;
+      }
+      visible.slice().reverse().forEach(({ entry, card }) => {
+        const button = document.createElement("button");
+        button.type = "button";
+        button.className = "graveyard-list-card";
+        button.appendChild(createBattleCardFace(card, entry));
+        button.addEventListener("click", () => {
+          list.hidden = true;
+          search.hidden = true;
+          detail.hidden = false;
+          detail.innerHTML = "";
+          const back = document.createElement("button");
+          back.type = "button";
+          back.className = "graveyard-detail-back";
+          back.textContent = "一覧に戻る";
+          back.addEventListener("click", () => {
+            detail.hidden = true;
+            list.hidden = false;
+            search.hidden = false;
+          });
+          const face = createBattleCardFace(card, entry);
+          face.classList.add("graveyard-detail-face");
+          detail.append(back, face);
+          const info = document.createElement("div");
+          info.className = "graveyard-detail-info";
+          info.textContent = (card.effects || []).map((effect) => effect.description || "").filter(Boolean).join("\n");
+          detail.appendChild(info);
+        });
+        list.appendChild(button);
+      });
+    };
+    search.addEventListener("input", renderList);
+    panel.querySelector(".graveyard-browser-close").addEventListener("click", () => panel.remove());
+    renderList();
+    game.querySelector(".battle-board").appendChild(panel);
+  }
+
+  game.querySelectorAll(".graveyard-zone").forEach((zone) => {
+    zone.addEventListener("click", () => openGraveyard(zone.dataset.zoneOwner, zone.dataset.zoneType));
+  });
 
   async function useSkillFromHand(handIndex) {
     if (pendingAction !== "attack-target" || selectedFieldIndex === null) return;
@@ -3945,8 +4042,7 @@ function showBattleScreen() {
       await waitForDrawMotion(700);
       overlay.remove();
     }
-    playerRetireCount++;
-    updateRetireCounts();
+    sendCardToGraveyard("player", "retire", skillEntry);
     renderBattleCards();
     actionType.textContent = "SKILL RESOLVED";
     actionName.textContent = skill.name;
@@ -3997,7 +4093,7 @@ function showBattleScreen() {
         for (const { index, targetEntry } of damagedTargets) {
           if (targetEntry.currentHealth <= 0 && opponentFieldCards[index] === targetEntry) {
             opponentFieldCards[index] = null;
-            opponentRetireCount++;
+            sendCardToGraveyard("opponent", "retire", targetEntry);
           }
         }
         updateRetireCounts();
@@ -4250,8 +4346,7 @@ function showBattleScreen() {
     await playDamageFlash(damagedSlot);
     if (enemy.currentHealth <= 0) {
       opponentFieldCards[enemyIndex] = null;
-      opponentRetireCount++;
-      updateRetireCounts();
+      sendCardToGraveyard("opponent", "retire", enemy);
     }
     if (breakthrough) {
       opponentBaseDurability = Math.max(0, opponentBaseDurability - 1);
