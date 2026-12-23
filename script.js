@@ -3433,6 +3433,8 @@ function showBattleScreen() {
   if (opponentBaseArea) opponentBaseArea.innerHTML = '<span>' + opponentCard.name + '</span><span class="opponent-base-durability">' + "●".repeat(opponentBaseDurability) + '</span>';
   let playerBaseDurability = playerCard.durability || 5;
   let gameEnded = false;
+  let finishingCardName = "不明";
+  let finishingMethod = "ベース耐久値を0にした";
   function finishGame(result) {
     if (gameEnded) return;
     gameEnded = true;
@@ -3442,7 +3444,24 @@ function showBattleScreen() {
     if (progressButton) progressButton.disabled = true;
     const resultOverlay = document.createElement("div");
     resultOverlay.className = "battle-result-overlay " + (result === "win" ? "win" : "lose");
-    resultOverlay.innerHTML = '<div class="battle-result-text">' + (result === "win" ? "WIN" : "LOSE") + '</div>';
+    resultOverlay.innerHTML = '<div class="battle-result-text">' + (result === "win" ? "WIN" : "LOSE") + '</div><div class="battle-result-tap">タップしてリザルトへ</div>';
+    resultOverlay.addEventListener("click", () => {
+      resultOverlay.classList.add("showing-result");
+      const resultTitle = result === "win" ? "WIN" : "LOSE";
+      const finisher = result === "win" ? "《" + finishingCardName + "》" : "—";
+      resultOverlay.innerHTML =
+        '<div class="battle-result-screen">' +
+          '<div class="battle-result-screen-title">' + resultTitle + '</div>' +
+          '<div class="battle-result-stats">' +
+            '<div class="battle-result-row"><span>ターン数</span><strong>' + turn + '</strong></div>' +
+            '<div class="battle-result-row"><span>フィニッシャー</span><strong>' + finisher + '</strong></div>' +
+            '<div class="battle-result-row"><span>決着方法</span><strong>' + (result === "win" ? finishingMethod : "自分のベース耐久値が0") + '</strong></div>' +
+            '<div class="battle-result-row"><span>対戦相手</span><strong>CPU</strong></div>' +
+            '<div class="battle-result-row"><span>自分のベース</span><strong>' + "●".repeat(playerBaseDurability) + '</strong></div>' +
+            '<div class="battle-result-row"><span>相手のベース</span><strong>' + "●".repeat(opponentBaseDurability) + '</strong></div>' +
+          '</div>' +
+        '</div>';
+    }, { once: true });
     game.querySelector(".battle-board").appendChild(resultOverlay);
   }
   function damagePlayerBase(amount = 1) {
@@ -3816,6 +3835,8 @@ function showBattleScreen() {
     const attacker = fieldCards[attackerIndex];
     if (!attacker || attacker.attackUsed || opponentFieldCards.some(Boolean) || phase !== "battle") return;
     const attackerCard = characterCardData[attacker.id] || {};
+    finishingCardName = attackerCard.name || "不明";
+    finishingMethod = "直接攻撃";
     attacker.attackUsed = true;
     pendingAction = null;
     selectedFieldIndex = null;
