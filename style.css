@@ -3993,20 +3993,6 @@ body {
   width: 100%;
   height: 100%;
 }
-/* サーチ一覧では小型カード内にイラストが重ならないよう通常の縦並びに戻す */
-.murefa-skill-choice-card .battle-card-illustration {
-  position: static;
-  top: auto;
-  left: auto;
-  transform: none;
-  width: min(100%, 31px);
-  height: auto;
-  min-width: 0;
-  min-height: 0;
-  max-width: 100%;
-  max-height: none;
-  flex: 1 1 0;
-}
 .murefa-effect-active .battle-card-action-close[hidden] {
   display: none !important;
 }
