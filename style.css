@@ -3996,8 +3996,11 @@ body {
 .murefa-effect-active .battle-card-action-close[hidden] {
   display: none !important;
 }
-.murefa-effect-active .battle-search-card-view {
+.murefa-effect-active .battle-card-action-panel {
   position: relative;
+}
+.murefa-effect-active .battle-search-card-view {
+  position: static;
 }
 .murefa-effect-active .murefa-choice-actions {
   position: absolute;
