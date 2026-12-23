@@ -4455,7 +4455,9 @@ function showBattleScreen() {
     battleSearchCardView.querySelector(".murefa-choice-actions")?.remove();
     battleSearchView.hidden = true;
     battleSearchCardView.hidden = false;
-    renderBattleSearchDetail(battleSearchCardView.querySelector(".battle-search-card-layout") || battleSearchCardView, id, card);
+    const layout = battleSearchCardView.querySelector(".battle-search-card-layout");
+    layout.innerHTML = '<div class="card-detail-layout"></div>';
+    renderBattleSearchDetail(layout.firstElementChild, id, card);
   }
 
   let murefaPendingChoice = null;
@@ -4470,6 +4472,7 @@ function showBattleScreen() {
     const heading = cardActionOverlay.querySelector(".murefa-skill-choice-heading");
     heading.textContent = "デッキから手札に加えるスキルを選んでね。";
     heading.hidden = false;
+    cardActionOverlay.querySelector(".battle-card-detail-layout").hidden = true;
 
     const available = battleDeck
       .map((id, deckIndex) => ({ id, deckIndex, card: skillCardData[id] }))
