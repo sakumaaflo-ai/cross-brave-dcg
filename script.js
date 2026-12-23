@@ -44,11 +44,7 @@ const characterCardData = {
     attack: 500,
     defense: 600,
     resources: { magic: 6 },
-    effects: [{
-      name: "召喚のスペシャリスト",
-      condition: "参戦時",
-      description: "デッキ・リタイアから『召喚』1枚を手札に加える。"
-    }]
+undefined
   },
   nouzNome: {
     type: "character",
@@ -3583,10 +3579,7 @@ function showBattleScreen() {
     playerDeckArea.classList.remove("deck-shuffling");
   }
 
-  async function addCardsToHand(cardIds) {
-    for (const id of cardIds) {
-      if (!id) continue;
-      const source = playerDeckArea.getBoundingClientRect();
+undefined
       handCards.push({ id, instance: nextCardInstance++ });
       renderBattleCards();
       renderDeckCounts();
@@ -4717,8 +4710,7 @@ function showBattleScreen() {
       return typeof config.filter !== "function" || config.filter(item.card, item.id);
     });
 
-    available.forEach(({ id, card, deckIndex }) => {
-      const item = document.createElement("button");
+undefined
       item.type = "button";
       item.className = "hand-card battle-hand-card murefa-skill-choice-card";
       item.title = card.name || "カード";
@@ -4726,7 +4718,7 @@ function showBattleScreen() {
       item.addEventListener("click", (event) => {
         event.preventDefault();
         event.stopPropagation();
-        murefaPendingChoice = { fieldIndex, id, deckIndex, config };
+undefined
         showBattleSearchCard(id, card);
         const actions = document.createElement("div");
         actions.className = "murefa-choice-actions";
@@ -4750,9 +4742,7 @@ function showBattleScreen() {
         choose.addEventListener("click", async () => {
           const choice = murefaPendingChoice;
           const source = choice && fieldCards[choice.fieldIndex];
-          const currentIndex = choice ? battleDeck.indexOf(choice.id) : -1;
-          if (!choice || !source || currentIndex < 0) return;
-          const selectedId = choice.id;
+undefined
           const selectedIds = [...(choice.config.selectedIds || []), selectedId];
           if (choice.config.selectionCount === 2 && choice.config.currentCategoryIndex === 0) {
             actions.remove();
@@ -4768,24 +4758,15 @@ function showBattleScreen() {
           cardActionOverlay.classList.remove("murefa-effect-active");
           cardActionOverlay.querySelector(".battle-card-action-close").hidden = false;
           closeBattleCardActions();
-          selectedIds
-            .map((id) => battleDeck.indexOf(id))
-            .filter((index) => index >= 0)
-            .sort((a, b) => b - a)
-            .forEach((index) => battleDeck.splice(index, 1));
-          if (choice.config.selectionBonus === "skillMagicCostDiscount1" && choice.config.cardType === "skill") {
+undefined
             source.skillCostDiscounts = source.skillCostDiscounts || {};
             source.skillCostDiscounts[selectedId] = { amount: 1, turn };
           }
           renderDeckCounts();
-          await addCardsToHand(selectedIds);
-          const sourceElement = playerFieldArea.querySelectorAll(".card-slot")[choice.fieldIndex];
+undefined
           const sourceCard = sourceElement?.querySelector(".game-card");
           sourceCard?.classList.add("effect-glow-player");
-          shuffleDeck(battleDeck);
-          renderDeckCounts();
-          await animateDeckShuffle();
-          deckSearchGlowFieldIndex = null;
+undefined
           const currentSourceCard = playerFieldArea.querySelectorAll(".card-slot")[choice.fieldIndex]?.querySelector(".game-card");
           currentSourceCard?.classList.remove("effect-glow-player");
         });
@@ -4795,8 +4776,7 @@ function showBattleScreen() {
       battleSearchResults.appendChild(item);
     });
 
-    if (!available.length) {
-      const empty = document.createElement("p");
+undefined
       empty.className = "deck-empty";
       empty.textContent = "デッキに対象のカードがありません。";
       battleSearchResults.appendChild(empty);
