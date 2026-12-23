@@ -3888,3 +3888,13 @@ body {
   transform: translate(-50%, 16px);
   white-space: nowrap;
 }
+
+
+/* タップ操作の遅延・ダブルタップ判定を抑える */
+#game .battle-progress,
+#game .battle-confirm-panel button,
+#game .battle-result-overlay,
+#game .battle-result-actions button {
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
