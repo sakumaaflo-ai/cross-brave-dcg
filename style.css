@@ -4243,3 +4243,13 @@ body {
   font-size: 13px;
   text-align: left;
 }
+
+
+/* キュートの効果対象選択 */
+#game .card-slot.cute-target-selected .game-card {
+  z-index: 8 !important;
+  filter: brightness(1.22);
+  box-shadow: 0 0 7px 3px rgba(255, 220, 70, .98),
+              0 0 17px 7px rgba(255, 205, 45, .78),
+              0 0 30px 11px rgba(255, 185, 20, .48) !important;
+}
