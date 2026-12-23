@@ -4268,6 +4268,8 @@ function showBattleScreen() {
   });
 
   function closeBattleCardActions() {
+    if (cardActionOverlay.classList.contains("murefa-effect-active")) return;
+    cardActionOverlay.querySelector(".battle-card-action-close").hidden = false;
     cardActionOverlay.querySelector(".battle-card-detail-layout").hidden = false;
     cardActionOverlay.querySelector(".battle-card-detail-layout").style.display = "";
     battleSearchView.hidden = true;
@@ -4495,6 +4497,8 @@ function showBattleScreen() {
     battleSearchReturnView = "murefa";
     battleSearchResults.classList.add("murefa-skill-choice-list");
     battleSearchResults.innerHTML = "";
+    cardActionOverlay.classList.add("murefa-effect-active");
+    cardActionOverlay.querySelector(".battle-card-action-close").hidden = true;
     const heading = cardActionOverlay.querySelector(".murefa-skill-choice-heading");
     heading.textContent = "デッキから手札に加えるスキルを選んでね。";
     heading.hidden = false;
@@ -4540,8 +4544,9 @@ function showBattleScreen() {
           const currentIndex = choice ? battleDeck.indexOf(choice.id) : -1;
           if (!choice || !source || currentIndex < 0) return;
           const selectedId = choice.id;
-          const selectedCard = skillCardData[selectedId];
           murefaPendingChoice = null;
+          cardActionOverlay.classList.remove("murefa-effect-active");
+          cardActionOverlay.querySelector(".battle-card-action-close").hidden = false;
           closeBattleCardActions();
           battleDeck.splice(currentIndex, 1);
           source.skillCostDiscounts = source.skillCostDiscounts || {};
@@ -4617,6 +4622,8 @@ function showBattleScreen() {
   }
 
   function resetBattleDetailViews() {
+    cardActionOverlay.classList.remove("murefa-effect-active");
+    cardActionOverlay.querySelector(".battle-card-action-close").hidden = false;
     const originalDetail = cardActionOverlay.querySelector(".battle-card-detail-layout");
     originalDetail.hidden = false;
     originalDetail.style.display = "";
@@ -4866,7 +4873,7 @@ function showBattleScreen() {
   });
   cardActionOverlay.querySelector(".battle-card-action-close").addEventListener("click", closeBattleCardActions);
   cardActionOverlay.addEventListener("click", (event) => {
-    if (event.target === cardActionOverlay) closeBattleCardActions();
+    if (event.target === cardActionOverlay && !cardActionOverlay.classList.contains("murefa-effect-active")) closeBattleCardActions();
   });
   renderBattleCards();
   renderDeckCounts();
