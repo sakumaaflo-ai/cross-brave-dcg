@@ -3956,69 +3956,25 @@ function showBattleScreen() {
     const detail = panel.querySelector(".graveyard-browser-detail");
     let searchQuery = "";
     const showDetails = (entry, card) => {
-      list.hidden = true;
-      list.style.display = "none";
-      detail.hidden = false;
-      detail.style.display = "block";
-      detail.innerHTML = "";
-      const back = document.createElement("button");
-      back.type = "button";
-      back.className = "graveyard-detail-back";
-      back.textContent = "一覧に戻る";
-      back.addEventListener("click", () => {
-        detail.hidden = true;
-        detail.style.display = "none";
-        list.hidden = false;
-        list.style.display = "grid";
-      });
+      const detailOverlay = document.createElement("div");
+      detailOverlay.className = "graveyard-card-detail-overlay";
+      const detailPanel = document.createElement("div");
+      detailPanel.className = "graveyard-card-detail-panel";
+      const closeDetail = document.createElement("button");
+      closeDetail.type = "button";
+      closeDetail.className = "battle-card-action-close";
+      closeDetail.textContent = "閉じる ×";
+      closeDetail.addEventListener("click", () => detailOverlay.remove());
       const content = document.createElement("div");
-      content.className = "graveyard-detail-content";
-      const conditionText = card.growthCondition || card.entryCondition || "";
-      const values = {
-        name: card.name || "カード",
-        groups: (card.groups || []).length ? "【" + card.groups.join("／") + "】" : "",
-        health: (entry.currentHealth ?? card.health) ? "●".repeat(entry.currentHealth ?? card.health) : "",
-        growthCondition: conditionText,
-        condition: card.condition || "",
-        cost: card.costText || "",
-        description: card.description || "",
-        stats: [card.attack != null ? "攻" + card.attack : "", card.defense != null ? "防" + card.defense : ""].filter(Boolean).join("　")
-      };
-      const addField = (label, value, key) => value ? '<div class="detail-field"><strong>' + label + '</strong><span data-ruby-key="' + key + '"></span></div>' : "";
-      const effects = (card.effects || []).map((effect, index) => {
-        const prefix = "effects." + index + ".";
-        values[prefix + "name"] = effect.name || "効果";
-        values[prefix + "condition"] = effect.condition || "なし";
-        values[prefix + "description"] = effect.description || "";
-        return '<section class="detail-effect"><strong data-ruby-key="' + prefix + 'name"></strong>' +
-          addField("条件", values[prefix + "condition"], prefix + "condition") +
-          addField("効果", values[prefix + "description"], prefix + "description") + '</section>';
-      }).join("");
-      content.innerHTML = '<h2 class="detail-card-name" data-ruby-key="name"></h2><div class="detail-card-groups" data-ruby-key="groups"></div>' +
-        addField("体力", values.health, "health") +
-        addField(card.growthCondition ? "成長条件" : "参戦条件", values.growthCondition, "growthCondition") +
-        addField("使用条件", values.condition, "condition") +
-        addField("消費", values.cost, "cost") +
-        addField("効果", values.description, "description") +
-        addField("ステータス", values.stats, "stats") + effects;
-      try {
-        const rubyData = cardRubyDataForBattle[entry.id] || {};
-        content.querySelectorAll("[data-ruby-key]").forEach((element) => {
-          const key = element.dataset.rubyKey;
-          renderBattleDetailText(element, values[key], rubyData[key] || getRubyEntriesForText(values[key]), true, "original", (term) => {
-            searchQuery = term;
-            detail.hidden = true;
-            detail.style.display = "none";
-            list.hidden = false;
-            list.style.display = "grid";
-            renderList();
-          });
-        });
-      } catch (error) {
-        content.textContent = [values.name, values.groups, values.health, values.growthCondition, values.condition, values.cost, values.description, values.stats,
-          ...(card.effects || []).flatMap((effect) => [effect.name, effect.condition, effect.description])].filter(Boolean).join("\\n");
-      }
-      detail.append(back, content);
+      content.className = "battle-card-detail-content";
+      renderBattleSearchDetail(content, entry.id, card, (term) => {
+        searchQuery = term;
+        detailOverlay.remove();
+        renderList();
+      });
+      detailPanel.append(closeDetail, content);
+      detailOverlay.appendChild(detailPanel);
+      panel.appendChild(detailOverlay);
     };
     const renderList = () => {
       list.innerHTML = "";
@@ -4489,7 +4445,7 @@ function showBattleScreen() {
     if (!visible.length) battleSearchResults.innerHTML = '<p class="deck-empty">該当するカードがありません。</p>';
   }
 
-  function renderBattleSearchDetail(target, id, card) {
+  function renderBattleSearchDetail(target, id, card, searchHandler = null) {
     const conditionText = card.growthCondition || card.entryCondition || "";
     const isGrowthCharacter = card.type !== "skill" && /に重ねる/.test(conditionText);
     const category = card.type === "skill" ? "SKILL" : (isGrowthCharacter ? "GROW UP CHARACTER" : "CHARACTER");
@@ -4520,7 +4476,7 @@ function showBattleScreen() {
     target.querySelectorAll("[data-ruby-key]").forEach((element) => {
       const key = element.dataset.rubyKey;
       try {
-        renderBattleDetailText(element, richValues[key], rubyForCard[key] || getRubyEntriesForText(richValues[key]), !cardActionOverlay.classList.contains("murefa-effect-active"), "search-card");
+        renderBattleDetailText(element, richValues[key], rubyForCard[key] || getRubyEntriesForText(richValues[key]), !cardActionOverlay.classList.contains("murefa-effect-active"), "search-card", searchHandler);
       } catch (error) {
         element.textContent = String(richValues[key] ?? "");
       }
