@@ -4525,9 +4525,26 @@ function showBattleScreen() {
         showBattleSearchCard(id, card);
         const actions = document.createElement("div");
         actions.className = "murefa-choice-actions";
+        Object.assign(actions.style, {
+          position: "absolute",
+          inset: "0",
+          display: "block",
+          pointerEvents: "none"
+        });
         const back = document.createElement("button");
         back.type = "button";
         back.textContent = "一覧に戻る";
+        Object.assign(back.style, {
+          position: "absolute",
+          top: "10px",
+          right: "10px",
+          left: "auto",
+          bottom: "auto",
+          transform: "none",
+          minWidth: "140px",
+          minHeight: "46px",
+          pointerEvents: "auto"
+        });
         back.addEventListener("click", () => {
           battleSearchCardView.hidden = true;
           battleSearchCardView.style.display = "none";
@@ -4538,6 +4555,17 @@ function showBattleScreen() {
         const choose = document.createElement("button");
         choose.type = "button";
         choose.textContent = "このカードを選択";
+        Object.assign(choose.style, {
+          position: "absolute",
+          top: "auto",
+          right: "auto",
+          bottom: "10px",
+          left: "50%",
+          transform: "translateX(-50%)",
+          minWidth: "140px",
+          minHeight: "46px",
+          pointerEvents: "auto"
+        });
         choose.addEventListener("click", async () => {
           const choice = murefaPendingChoice;
           const source = choice && fieldCards[choice.fieldIndex];
