@@ -4163,12 +4163,12 @@ body {
   box-sizing: border-box;
   width: 62px;
   height: 87px;
-  flex-shrink: 0;
-  padding: 3px;
+  flex: 0 0 62px;
+  padding: 0;
   overflow: hidden;
-  border: 1px solid #66778e;
+  border: 1px solid #b8c5d4;
   border-radius: 4px;
-  background: #151c28;
+  background: #52677f;
   filter: brightness(.58);
 }
 .graveyard-list-card .battle-card-face {
