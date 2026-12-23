@@ -4246,7 +4246,7 @@ body {
 
 
 /* キュートの効果対象選択 */
-#game .card-slot.cute-target-selected .game-card {
+#game .card-slot.battle-target-selected .game-card {
   z-index: 8 !important;
   filter: brightness(1.22);
   box-shadow: 0 0 7px 3px rgba(255, 220, 70, .98),
@@ -4256,13 +4256,13 @@ body {
 
 
 /* キュートの対象選択：盤面を覆わず、キャラを直接タップできる */
-#game .cute-target-overlay {
+#game .battle-target-overlay {
   position: absolute;
   inset: 0;
   z-index: 110;
   pointer-events: none;
 }
-#game .cute-target-prompt {
+#game .battle-target-prompt {
   position: absolute;
   left: 50%;
   top: 8%;
@@ -4280,11 +4280,11 @@ body {
   box-shadow: 0 8px 24px #0009;
   pointer-events: none;
 }
-#game .cute-target-prompt.is-lower {
+#game .battle-target-prompt.is-lower {
   top: auto;
   bottom: 9%;
 }
-#game .cute-target-confirm {
+#game .battle-target-confirm {
   position: absolute;
   transform: translate(-50%, -50%);
   min-width: 92px;
@@ -4298,6 +4298,6 @@ body {
   pointer-events: auto;
   z-index: 1;
 }
-#game .cute-target-confirm[hidden] {
+#game .battle-target-confirm[hidden] {
   display: none !important;
 }
