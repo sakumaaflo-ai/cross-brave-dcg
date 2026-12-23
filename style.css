@@ -3649,6 +3649,7 @@ body {
   gap: 6px;
 }
 .base-reveal-row {
+  position: relative;
   display: flex;
   align-items: center;
   width: 100%;
@@ -3657,16 +3658,19 @@ body {
 .base-reveal-row .base-reveal-card {
   flex: 0 0 min(360px, calc(76vw - 82px));
   width: min(360px, calc(76vw - 82px));
+  margin-left: 82px;
 }
 .base-reveal-player-name {
-  flex: 0 0 72px;
+  position: absolute;
+  left: calc(123px - 6vw);
+  top: 50%;
   width: 72px;
+  transform: translateY(-50%) translateX(-14px);
   text-align: center;
   font-size: clamp(11px, 2vw, 16px);
   font-weight: 900;
   letter-spacing: .04em;
   opacity: 0;
-  transform: translateX(-14px);
   transition: opacity .35s ease, transform .35s ease;
 }
 .base-reveal-row.opponent .base-reveal-player-name {
@@ -3679,7 +3683,7 @@ body {
 }
 .base-reveal-cards.base-reveal-names-visible .base-reveal-player-name {
   opacity: 1;
-  transform: translateX(0);
+  transform: translateY(-50%) translateX(0);
 }
 @media (max-height: 650px) {
   .base-reveal-cards { width: min(470px, 96vw); }
