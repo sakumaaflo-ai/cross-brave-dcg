@@ -3641,3 +3641,51 @@ body {
     gap: 6px;
   }
 }
+
+
+/* ベース公開時、各カードの左側にプレイヤー名を後から表示 */
+.base-reveal-cards {
+  width: min(470px, 96vw);
+  gap: 6px;
+}
+.base-reveal-row {
+  display: flex;
+  align-items: center;
+  width: 100%;
+  gap: 10px;
+}
+.base-reveal-row .base-reveal-card {
+  flex: 0 0 min(360px, calc(76vw - 82px));
+  width: min(360px, calc(76vw - 82px));
+}
+.base-reveal-player-name {
+  flex: 0 0 72px;
+  width: 72px;
+  text-align: center;
+  font-size: clamp(11px, 2vw, 16px);
+  font-weight: 900;
+  letter-spacing: .04em;
+  opacity: 0;
+  transform: translateX(-14px);
+  transition: opacity .35s ease, transform .35s ease;
+}
+.base-reveal-row.opponent .base-reveal-player-name {
+  color: #ff6262;
+  text-shadow: 0 0 10px #e3262680;
+}
+.base-reveal-row.player .base-reveal-player-name {
+  color: #65aaff;
+  text-shadow: 0 0 10px #267be880;
+}
+.base-reveal-cards.base-reveal-names-visible .base-reveal-player-name {
+  opacity: 1;
+  transform: translateX(0);
+}
+@media (max-height: 650px) {
+  .base-reveal-cards { width: min(470px, 96vw); }
+  .base-reveal-row { gap: 8px; }
+  .base-reveal-row .base-reveal-card {
+    flex-basis: min(360px, calc(76vw - 80px));
+    width: min(360px, calc(76vw - 80px));
+  }
+}
