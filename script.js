@@ -4711,7 +4711,7 @@ function showBattleScreen() {
           const effectIndex = Number(button.dataset.effectIndex);
           const effect = card.effects?.[effectIndex];
           if (!effect || entry.effectUseTurns?.[effectIndex] === turn) return;
-          if (effect.effectId === "searchMagicToolSkill") {
+          if (getDeckSearchConfig(effect)) {
             entry.effectUseTurns = entry.effectUseTurns || {};
             entry.effectUseTurns[effectIndex] = turn;
             button.disabled = true;
