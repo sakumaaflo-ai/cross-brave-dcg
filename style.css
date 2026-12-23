@@ -4144,7 +4144,7 @@ body {
 }
 .graveyard-browser-list {
   display: grid;
-  grid-template-columns: repeat(auto-fill, 50px);
+  grid-template-columns: repeat(auto-fill, 62px);
   justify-content: start;
   align-content: start;
   gap: 8px;
@@ -4161,8 +4161,8 @@ body {
 }
 .graveyard-list-card {
   box-sizing: border-box;
-  width: 50px;
-  height: 70px;
+  width: 62px;
+  height: 87px;
   flex-shrink: 0;
   padding: 3px;
   overflow: hidden;
@@ -4180,6 +4180,18 @@ body {
   min-height: 0;
   overflow: auto;
   text-align: center;
+}
+.graveyard-detail-content {
+  display: block;
+  flex: 0 0 auto;
+  width: 100%;
+  height: auto;
+  min-width: 0;
+  min-height: 0;
+  max-height: none;
+  overflow: visible;
+  box-sizing: border-box;
+  text-align: left;
 }
 .graveyard-detail-back {
   display: block;
