@@ -3444,12 +3444,6 @@ function showBattleScreen() {
   let opponentHandCount = 5;
   const fieldCards = [null, null, null, null, null];
   const opponentFieldCards = [null, null, null, null, null];
-  // 防御時効果の動作確認用に、プレイヤー側へロットを配置する。
-  fieldCards[2] = { id: "card8253f18b", currentHealth: characterCardData.card8253f18b.health, attackUsed: false };
-  // CPU側の攻撃テスト用キャラクター。
-  opponentFieldCards[0] = { id: "murefaBergerne", currentHealth: characterCardData.murefaBergerne.health, attackUsed: false };
-  opponentFieldCards[2] = { id: "urmaloSaku", currentHealth: characterCardData.urmaloSaku.health, attackUsed: false };
-  opponentFieldCards[4] = { id: "nouzNome", currentHealth: characterCardData.nouzNome.health, attackUsed: false };
   let opponentRetireCount = 0;
   let playerRetireCount = 0;
   const playerRetireCards = [];
