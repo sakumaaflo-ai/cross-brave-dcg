@@ -5317,6 +5317,10 @@ function showBattleScreen() {
       actionButtons.querySelectorAll("button").forEach((button) => button.disabled = false);
       return;
     }
+    // 対象選択が確定した時点で、このターンの使用済みにする。
+    sourceEntry.effectUseTurns = sourceEntry.effectUseTurns || {};
+    const effectIndex = (sourceCard.effects || []).indexOf(effect);
+    if (effectIndex >= 0) sourceEntry.effectUseTurns[effectIndex] = turn;
     await activateOptionalEffect(effect, sourceElement, "player", async () => {
       resources.magic = Number(resources.magic || 0) - cost;
       sourceEntry.resources = resources;
