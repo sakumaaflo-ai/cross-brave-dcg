@@ -3628,15 +3628,16 @@ body {
   }
 }
 
-/* BASE SET見出しをなくした分、公開カードを大きく表示 */
+/* BASE SET見出しをなくした分の余白を使いつつ、2枚が画面内に収まる大きさに調整 */
 .base-reveal-overlay {
   gap: 0;
 }
 .base-reveal-cards {
-  width: min(390px, 78vw);
+  width: min(320px, 68vw);
 }
 @media (max-height: 650px) {
   .base-reveal-cards {
-    width: min(350px, 72vw);
+    width: min(280px, 62vw);
+    gap: 6px;
   }
 }
