@@ -1801,7 +1801,8 @@ body {
 
 /* サイドのベースカードを中央フィールドに隠さずクリック可能にする */
 .side-panel { z-index: 4; pointer-events: none; }
-.side-panel .base-zone { position: relative; z-index: 1; pointer-events: auto; }
+.side-panel .base-zone,
+.side-panel .graveyard-zone { position: relative; z-index: 1; pointer-events: auto; }
 
 
 /* カード移動・参戦・シャッフル演出 */
