@@ -3928,6 +3928,28 @@ function showBattleScreen() {
     const attacker = fieldCards[attackerIndex];
     if (!attacker || attacker.attackUsed || opponentFieldCards.some(Boolean) || phase !== "battle") return;
     const attackerCard = characterCardData[attacker.id] || {};
+    const attackEffect = (attackerCard.effects || []).find((effect) =>
+      effect.condition === "攻撃時" && effect.name === "氷結連弾"
+    );
+    if (attackEffect) {
+      const resources = { ...(attacker.resources || attackerCard.resources || {}) };
+      const magic = Number(resources.magic || 0);
+      const cost = Number(attackEffect.cost?.magic || 0);
+      if (magic >= cost) {
+        const sourceElement = playerFieldArea.querySelectorAll(".card-slot")[attackerIndex];
+        await activateOptionalEffect(attackEffect, sourceElement, "player", async () => {
+          resources.magic = magic - cost;
+          attacker.resources = resources;
+          const sourceCard = sourceElement?.querySelector(".game-card");
+          if (sourceCard) {
+            const resourceValue = sourceCard.querySelector('[data-resource="magic"]');
+            if (resourceValue) resourceValue.textContent = "魔" + resources.magic;
+            showResourceChange(sourceCard, "magic", -cost);
+          }
+          renderBattleCards();
+        });
+      }
+    }
     finishingCardName = attackerCard.name || "不明";
     finishingMethod = "直接攻撃";
     attacker.attackUsed = true;
