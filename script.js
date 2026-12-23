@@ -3823,7 +3823,7 @@ function showBattleScreen() {
           event.stopPropagation();
           if (cuteTargetSelection?.step === "enemy") {
             cuteTargetSelection.enemy = index;
-            renderCuteTargetHighlights();
+            cuteTargetSelection.updatePrompt?.();
             return;
           }
           if (pendingAction === "attack-target" && selectedFieldIndex !== null) {
@@ -3859,7 +3859,7 @@ function showBattleScreen() {
             if (card?.groups?.includes("魔獣")) {
               const selected = cuteTargetSelection.beasts;
               cuteTargetSelection.beasts = selected.includes(index) ? selected.filter((value) => value !== index) : [...selected, index];
-              renderCuteTargetHighlights();
+              cuteTargetSelection.updatePrompt?.();
             }
             return;
           }
@@ -5236,6 +5236,7 @@ function showBattleScreen() {
         }
         renderCuteTargetHighlights();
       };
+      cuteTargetSelection.updatePrompt = updatePrompt;
       const finish = (value) => {
         cuteTargetSelection = null;
         renderCuteTargetHighlights();
