@@ -3956,7 +3956,9 @@ function showBattleScreen() {
     const detail = panel.querySelector(".graveyard-browser-detail");
     const showDetails = (entry, card) => {
       list.hidden = true;
+      list.style.display = "none";
       detail.hidden = false;
+      detail.style.display = "block";
       detail.innerHTML = "";
       const back = document.createElement("button");
       back.type = "button";
@@ -3964,7 +3966,9 @@ function showBattleScreen() {
       back.textContent = "一覧に戻る";
       back.addEventListener("click", () => {
         detail.hidden = true;
+        detail.style.display = "none";
         list.hidden = false;
+        list.style.display = "grid";
       });
       const content = document.createElement("div");
       content.className = "card-detail-text graveyard-detail-content";
@@ -3996,13 +4000,17 @@ function showBattleScreen() {
         addField("消費", values.cost, "cost") +
         addField("効果", values.description, "description") +
         addField("ステータス", values.stats, "stats") + effects;
-      const rubyData = cardRubyDataForBattle[entry.id] || {};
-      content.querySelectorAll("[data-ruby-key]").forEach((element) => {
-        const key = element.dataset.rubyKey;
-        renderBattleDetailText(element, values[key], rubyData[key] || getRubyEntriesForText(values[key]), true, "original");
-      });
+      try {
+        const rubyData = cardRubyDataForBattle[entry.id] || {};
+        content.querySelectorAll("[data-ruby-key]").forEach((element) => {
+          const key = element.dataset.rubyKey;
+          renderBattleDetailText(element, values[key], rubyData[key] || getRubyEntriesForText(values[key]), true, "original");
+        });
+      } catch (error) {
+        content.textContent = [values.name, values.groups, values.health, values.growthCondition, values.condition, values.cost, values.description, values.stats,
+          ...(card.effects || []).flatMap((effect) => [effect.name, effect.condition, effect.description])].filter(Boolean).join("\\n");
+      }
       detail.append(back, content);
-      fitRubyReadings(detail);
     };
     const renderList = () => {
       list.innerHTML = "";
