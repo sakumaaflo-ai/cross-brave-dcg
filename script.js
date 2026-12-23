@@ -3950,10 +3950,12 @@ function showBattleScreen() {
     const title = zoneType === "retire" ? "リタイア" : "冥府";
     const panel = document.createElement("div");
     panel.className = "graveyard-browser";
-    panel.innerHTML = '<div class="graveyard-browser-panel"><button type="button" class="graveyard-browser-close">閉じる ×</button><h2></h2><div class="graveyard-browser-list"></div><div class="graveyard-browser-detail" hidden></div></div>';
+    panel.innerHTML = '<div class="graveyard-browser-panel"><button type="button" class="graveyard-browser-close">閉じる ×</button><h2></h2><input type="search" class="graveyard-search" placeholder="カード名・グループ・効果を検索"><div class="graveyard-browser-list"></div><div class="graveyard-browser-detail" hidden></div></div>';
     panel.querySelector("h2").textContent = title;
     const list = panel.querySelector(".graveyard-browser-list");
+    const searchInput = panel.querySelector(".graveyard-search");
     const detail = panel.querySelector(".graveyard-browser-detail");
+    let searchQuery = "";
     const showDetails = (entry, card) => {
       list.hidden = true;
       list.style.display = "none";
@@ -4004,7 +4006,15 @@ function showBattleScreen() {
         const rubyData = cardRubyDataForBattle[entry.id] || {};
         content.querySelectorAll("[data-ruby-key]").forEach((element) => {
           const key = element.dataset.rubyKey;
-          renderBattleDetailText(element, values[key], rubyData[key] || getRubyEntriesForText(values[key]), true, "original");
+          renderBattleDetailText(element, values[key], rubyData[key] || getRubyEntriesForText(values[key]), true, "original", (term) => {
+            searchInput.value = term;
+            searchQuery = term;
+            detail.hidden = true;
+            detail.style.display = "none";
+            list.hidden = false;
+            list.style.display = "grid";
+            renderList();
+          });
         });
       } catch (error) {
         content.textContent = [values.name, values.groups, values.health, values.growthCondition, values.condition, values.cost, values.description, values.stats,
@@ -4014,8 +4024,10 @@ function showBattleScreen() {
     };
     const renderList = () => {
       list.innerHTML = "";
+      const query = searchQuery.trim().toLocaleLowerCase();
       const visible = cards.map((entry) => ({ entry, card: characterCardData[entry.id] || skillCardData[entry.id] }))
-        .filter(({ card }) => !!card);
+        .filter(({ card }) => !!card)
+        .filter(({ card }) => !query || [card.name, ...(card.groups || []), ...(card.effects || []).flatMap((effect) => [effect.name, effect.description, effect.condition])].join(" ").toLocaleLowerCase().includes(query));
       if (!visible.length) {
         const empty = document.createElement("p");
         empty.textContent = "カードはありません。";
@@ -4031,6 +4043,10 @@ function showBattleScreen() {
         list.appendChild(button);
       });
     };
+    searchInput.addEventListener("input", () => {
+      searchQuery = searchInput.value;
+      renderList();
+    });
     panel.querySelector(".graveyard-browser-close").addEventListener("click", () => panel.remove());
     renderList();
     game.appendChild(panel);
@@ -4525,7 +4541,7 @@ function showBattleScreen() {
     "card6fd081c3": { name: [{ text: "紅蓮拳", reading: "ぐれんけん" }, { text: "壱", reading: "イチ" }] }
   };
 
-  function renderBattleDetailText(target, value, rubyEntries = [], enableSearchLinks = false, sourceView = "original") {
+  function renderBattleDetailText(target, value, rubyEntries = [], enableSearchLinks = false, sourceView = "original", searchHandler = null) {
     const source = String(value ?? "");
     const entries = (rubyEntries || []).filter((entry) => entry && entry.text && entry.reading).sort((a, b) => b.text.length - a.text.length);
     const appendRubyText = (parent, text) => {
@@ -4572,7 +4588,8 @@ function showBattleScreen() {
             appendRubyText(button, part);
             button.addEventListener("click", (event) => {
               event.stopPropagation();
-              battleSearchForTerm(part, sourceView);
+              if (searchHandler) searchHandler(part);
+              else battleSearchForTerm(part, sourceView);
             });
             target.appendChild(button);
           });
