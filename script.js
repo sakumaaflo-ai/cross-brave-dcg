@@ -5111,14 +5111,12 @@ function showBattleScreen() {
     prompt.addEventListener("click", (event) => event.stopPropagation());
     prompt.addEventListener("pointerdown", (event) => event.stopPropagation());
     const activate = await new Promise((resolve) => {
-      prompt.querySelector(".confirm-yes").addEventListener("pointerup", (event) => {
-        if (event.button !== 0) return;
+      prompt.querySelector(".confirm-yes").addEventListener("click", (event) => {
         event.preventDefault();
         event.stopPropagation();
         resolve(true);
       });
-      prompt.querySelector(".confirm-no").addEventListener("pointerup", (event) => {
-        if (event.button !== 0) return;
+      prompt.querySelector(".confirm-no").addEventListener("click", (event) => {
         event.preventDefault();
         event.stopPropagation();
         resolve(false);
