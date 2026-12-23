@@ -2981,7 +2981,6 @@ function showDeckBuilder(deckId) {
           ${addField("条件", richValues[prefix + "condition"], prefix + "condition")}
           ${addField("消費", richValues[prefix + "cost"], prefix + "cost")}
           ${addField("効果", richValues[prefix + "description"], prefix + "description")}
-          ${effect.effectId === "searchMagicToolSkill" ? '<button type="button" class="detail-effect-use" data-effect-index="' + index + '">使用</button>' : ''}
         </section>
       `;
     }).join("");
@@ -4358,7 +4357,7 @@ function showBattleScreen() {
       const costText = effect.costText || (effect.cost ? Object.entries(effect.cost).map(([key,value]) => (resourceNames[key.toLowerCase()] || key) + value).join("／") : "");
       richValues[prefix + "cost"] = costText.replace(/\b(magic|heaven|nether|imagination)(?=\d|$)/gi, (key) => resourceNames[key.toLowerCase()] || key);
       richValues[prefix + "description"] = effect.description || "";
-      return '<section class="detail-effect"><div class="detail-effect-heading"><strong data-ruby-key="' + prefix + 'name"></strong>' + (effect.effectId === "searchMagicToolSkill" ? '<button type="button" class="detail-effect-use" data-effect-index="' + index + '">使用</button>' : '') + '</div>' + addField("条件", richValues[prefix + "condition"], prefix + "condition") + addField("消費", richValues[prefix + "cost"], prefix + "cost") + addField("効果", richValues[prefix + "description"], prefix + "description") + '</section>';
+      return '<section class="detail-effect"><div class="detail-effect-heading"><strong data-ruby-key="' + prefix + 'name"></strong></div>' + addField("条件", richValues[prefix + "condition"], prefix + "condition") + addField("消費", richValues[prefix + "cost"], prefix + "cost") + addField("効果", richValues[prefix + "description"], prefix + "description") + '</section>';
     }).join("");
     target.innerHTML = '<div class="card-detail-layout"><div class="card-detail-art-placeholder" aria-hidden="true"></div><div class="card-detail-text"><div class="detail-card-type">' + category + '</div><h2 class="detail-card-name" data-ruby-key="name"></h2><div class="detail-card-groups" data-ruby-key="groups"></div>' + addField("体力", richValues.health, "health") + addField(isGrowthCharacter ? "成長条件" : "参戦条件", richValues.growthCondition, "growthCondition") + addField("使用条件", richValues.condition, "condition") + addField("消費", richValues.cost, "cost") + addField("効果", richValues.description, "description") + addField("ステータス", richValues.stats, "stats") + effectMarkup + '</div></div>';
     const rubyForCard = cardRubyDataForBattle[id] || {};
