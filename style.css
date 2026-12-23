@@ -4035,8 +4035,10 @@ body {
   font-size: 15px;
 }
 .detail-effect-use {
-  flex: 0 0 auto;
-  padding: 5px 13px;
+  display: block;
+  min-width: 100px;
+  margin: 12px auto 0;
+  padding: 9px 18px;
   border: 1px solid #75bfff;
   border-radius: 5px;
   background: #244d70;
