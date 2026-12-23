@@ -3627,3 +3627,16 @@ body {
     padding: 5px 7px;
   }
 }
+
+/* BASE SET見出しをなくした分、公開カードを大きく表示 */
+.base-reveal-overlay {
+  gap: 0;
+}
+.base-reveal-cards {
+  width: min(390px, 78vw);
+}
+@media (max-height: 650px) {
+  .base-reveal-cards {
+    width: min(350px, 72vw);
+  }
+}
