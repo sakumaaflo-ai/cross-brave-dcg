@@ -4468,8 +4468,6 @@ function showBattleScreen() {
 
   let murefaPendingChoice = null;
 
-  let murefaPendingChoice = null;
-
   function getDeckSearchConfig(effect) {
     if (effect.search && typeof effect.search === "object") return effect.search;
     // 既存のムレファは魔法・魔道具スキルを検索し、選択後に専用の魔力コスト割引を付与する。
