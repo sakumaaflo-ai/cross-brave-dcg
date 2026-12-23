@@ -4000,7 +4000,8 @@ function showBattleScreen() {
         if (!card) return;
         const button = document.createElement("button");
         button.type = "button";
-        button.className = "graveyard-list-card";
+        button.className = "hand-card battle-hand-card";
+        button.style.filter = "brightness(.58)";
         button.appendChild(createBattleCardFace(card, entry));
         button.addEventListener("click", () => showDetails(entry, card));
         list.appendChild(button);
