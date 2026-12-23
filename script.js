@@ -5257,7 +5257,7 @@ function showBattleScreen() {
       updateRetireCounts();
       renderBattleCards();
     });
-    if (!activated) actionButtons.querySelectorAll("button").forEach((button) => button.disabled = false);
+    actionButtons.querySelectorAll("button").forEach((button) => button.disabled = false);
   }
 
   async function activateOptionalEffect(effect, sourceElement, side, resolveEffect, autoActivate = false) {
