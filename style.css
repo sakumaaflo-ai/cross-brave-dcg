@@ -3347,3 +3347,14 @@ body {
     min-height: 0;
   }
 }
+
+
+/* ベースカード詳細の効果欄は通常カードと同じ1列表示 */
+#game .base-deck-detail-panel .base-detail-effects {
+  display: block;
+  width: 100%;
+}
+#game .base-deck-detail-panel .base-detail-effects > * {
+  width: 100%;
+  box-sizing: border-box;
+}
