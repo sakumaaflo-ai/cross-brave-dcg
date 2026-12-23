@@ -4837,12 +4837,6 @@ function showBattleScreen() {
       });
     });
 
-    if (!filteredAvailable.length) {
-      const empty = document.createElement("p");
-      empty.className = "deck-empty";
-      empty.textContent = "対象のカードがありません。";
-      battleSearchResults.appendChild(empty);
-    }
     originalDetail.hidden = true;
     originalDetail.style.display = "none";
     battleSearchCardView.hidden = true;
