@@ -3358,3 +3358,160 @@ body {
   width: 100%;
   box-sizing: border-box;
 }
+
+
+/* 対戦開始時のベースカード：横長カード本体のレイアウト */
+.base-reveal-cards {
+  width: min(760px, 94%);
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: center;
+  gap: 14px;
+}
+.base-reveal-card {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: auto minmax(0, 1fr) auto minmax(0, .8fr);
+  width: 100%;
+  aspect-ratio: 7 / 5;
+  padding: 7px;
+  gap: 5px;
+  overflow: hidden;
+  box-sizing: border-box;
+  text-align: left;
+}
+.base-reveal-card .base-reveal-header {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+.base-reveal-type {
+  font-size: clamp(8px, 1vw, 12px);
+  font-weight: 800;
+  letter-spacing: .06em;
+}
+.base-reveal-card .base-reveal-header strong {
+  min-width: 0;
+  font-size: clamp(10px, 1.4vw, 16px);
+  line-height: 1.15;
+  text-align: center;
+}
+.base-reveal-art {
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  aspect-ratio: 2.15 / 1;
+  box-sizing: border-box;
+  border: 1px solid #9ba9b9;
+  border-radius: 3px;
+  background: #182638;
+}
+.base-reveal-footer {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  min-width: 0;
+  font-size: clamp(8px, 1vw, 12px);
+}
+.base-reveal-effects {
+  display: flex;
+  min-height: 0;
+  flex-direction: column;
+  gap: 3px;
+  overflow: hidden;
+}
+.base-reveal-effect {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  gap: 1px;
+  font-size: clamp(6px, .85vw, 10px);
+  line-height: 1.15;
+  overflow-wrap: anywhere;
+}
+.base-reveal-effect strong {
+  font-size: inherit;
+  color: #f0d18c;
+}
+.base-reveal-card.opponent {
+  transform: none;
+}
+@media (max-width: 620px) {
+  .base-reveal-cards {
+    width: 96%;
+    gap: 6px;
+  }
+  .base-reveal-card {
+    padding: 4px;
+    gap: 3px;
+  }
+  .base-reveal-card .base-reveal-header {
+    gap: 3px;
+  }
+  .base-reveal-card .base-reveal-header strong {
+    font-size: clamp(8px, 2vw, 11px);
+  }
+  .base-reveal-effect {
+    font-size: clamp(5px, 1.35vw, 8px);
+  }
+}
+
+/* 対戦中のベース詳細もデッキ編集と同じ左右レイアウト */
+#game .battle-base-detail-panel {
+  width: min(820px, calc(100% - 24px));
+  height: 500px;
+  max-height: calc(100% - 24px);
+  padding: 48px 18px 14px;
+  overflow: hidden;
+}
+#game .battle-base-detail-panel > .card-detail-layout {
+  display: flex;
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  align-items: flex-start;
+  gap: 20px;
+}
+#game .battle-base-detail-panel .card-detail-art-placeholder {
+  flex: 0 0 250px;
+  width: 250px;
+  height: 250px;
+  min-height: 250px;
+}
+#game .battle-base-detail-panel .card-detail-text {
+  display: block;
+  flex: 1 1 0;
+  width: 0;
+  height: 100%;
+  min-width: 0;
+  min-height: 0;
+  overflow-x: hidden;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 0 8px 12px 0;
+}
+#game .battle-base-detail-panel .base-detail-effects {
+  display: block;
+  width: 100%;
+}
+#game .battle-base-detail-panel .base-detail-effects > * {
+  width: 100%;
+  box-sizing: border-box;
+}
+@media (max-width: 620px) {
+  #game .battle-base-detail-panel {
+    width: calc(100% - 16px);
+    padding-left: 12px;
+    padding-right: 12px;
+  }
+  #game .battle-base-detail-panel > .card-detail-layout {
+    gap: 12px;
+  }
+  #game .battle-base-detail-panel .card-detail-art-placeholder {
+    flex-basis: 34%;
+    width: 34%;
+    height: auto;
+    min-height: 0;
+  }
+}
