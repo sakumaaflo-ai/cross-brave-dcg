@@ -4456,8 +4456,7 @@ function showBattleScreen() {
     battleSearchView.hidden = true;
     battleSearchCardView.hidden = false;
     const layout = battleSearchCardView.querySelector(".battle-search-card-layout");
-    layout.innerHTML = '<div class="card-detail-layout"></div>';
-    renderBattleSearchDetail(layout.firstElementChild, id, card);
+    renderBattleSearchDetail(layout, id, card);
   }
 
   let murefaPendingChoice = null;
