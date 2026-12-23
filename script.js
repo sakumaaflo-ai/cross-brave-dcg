@@ -4357,7 +4357,7 @@ function showBattleScreen() {
       const costText = effect.costText || (effect.cost ? Object.entries(effect.cost).map(([key,value]) => (resourceNames[key.toLowerCase()] || key) + value).join("／") : "");
       richValues[prefix + "cost"] = costText.replace(/\b(magic|heaven|nether|imagination)(?=\d|$)/gi, (key) => resourceNames[key.toLowerCase()] || key);
       richValues[prefix + "description"] = effect.description || "";
-      return '<section class="detail-effect"><strong data-ruby-key="' + prefix + 'name"></strong>' + addField("条件", richValues[prefix + "condition"], prefix + "condition") + addField("消費", richValues[prefix + "cost"], prefix + "cost") + addField("効果", richValues[prefix + "description"], prefix + "description") + '</section>';
+      return '<section class="detail-effect"><div class="detail-effect-heading"><strong data-ruby-key="' + prefix + 'name"></strong>' + (effect.effectId === "searchMagicToolSkill" ? '<button type="button" class="detail-effect-use" data-effect-index="' + index + '">使用</button>' : '') + '</div>' + addField("条件", richValues[prefix + "condition"], prefix + "condition") + addField("消費", richValues[prefix + "cost"], prefix + "cost") + addField("効果", richValues[prefix + "description"], prefix + "description") + '</section>';
     }).join("");
     target.innerHTML = '<div class="card-detail-layout"><div class="card-detail-art-placeholder" aria-hidden="true"></div><div class="card-detail-text"><div class="detail-card-type">' + category + '</div><h2 class="detail-card-name" data-ruby-key="name"></h2><div class="detail-card-groups" data-ruby-key="groups"></div>' + addField("体力", richValues.health, "health") + addField(isGrowthCharacter ? "成長条件" : "参戦条件", richValues.growthCondition, "growthCondition") + addField("使用条件", richValues.condition, "condition") + addField("消費", richValues.cost, "cost") + addField("効果", richValues.description, "description") + addField("ステータス", richValues.stats, "stats") + effectMarkup + '</div></div>';
     const rubyForCard = cardRubyDataForBattle[id] || {};
@@ -4466,6 +4466,27 @@ function showBattleScreen() {
 
   let murefaPendingChoice = null;
 
+  async function activateMurefaSearchEffect(fieldIndex, effect) {
+    const sourceElement = playerFieldArea.querySelectorAll(".card-slot")[fieldIndex];
+    const sourceCard = sourceElement?.querySelector(".game-card");
+    const board = game.querySelector(".battle-board");
+    if (!fieldCards[fieldIndex] || owner !== "player") return;
+    sourceCard?.classList.add("effect-glow-player");
+    const cutin = document.createElement("div");
+    cutin.className = "effect-activation-cutin player";
+    cutin.textContent = effect.name;
+    board.appendChild(cutin);
+    await waitForDrawMotion(550);
+    cutin.classList.add("is-exiting");
+    await new Promise((resolve) => {
+      cutin.addEventListener("animationend", resolve, { once: true });
+      window.setTimeout(resolve, 250);
+    });
+    cutin.remove();
+    sourceCard?.classList.remove("effect-glow-player");
+    showMurefaSkillSearch(fieldIndex);
+  }
+
   function showMurefaSkillSearch(fieldIndex) {
     const sourceEntry = fieldCards[fieldIndex];
     if (!sourceEntry || owner !== "player") return;
@@ -4519,13 +4540,13 @@ function showBattleScreen() {
           if (!choice || !source || currentIndex < 0) return;
           const selectedId = choice.id;
           const selectedCard = skillCardData[selectedId];
+          murefaPendingChoice = null;
+          closeBattleCardActions();
           battleDeck.splice(currentIndex, 1);
           source.skillCostDiscounts = source.skillCostDiscounts || {};
           source.skillCostDiscounts[selectedId] = { amount: 1, turn };
-          murefaPendingChoice = null;
-          await addCardsToHand([selectedId]);
           renderDeckCounts();
-          closeBattleCardActions();
+          await addCardsToHand([selectedId]);
         });
         actions.append(back, choose);
         battleSearchCardView.appendChild(actions);
@@ -4639,13 +4660,14 @@ function showBattleScreen() {
     renderBattleCardInfo(card, entry, entry.id);
     actionButtons.innerHTML = "";
     actionMessage.textContent = "";
-    const selfActivatedEffect = (card.effects || []).find((effect) => effect.effectId === "searchMagicToolSkill");
-    if (owner === "player" && selfActivatedEffect) {
-      const effectButton = document.createElement("button");
-      effectButton.type = "button";
-      effectButton.textContent = "効果";
-      effectButton.addEventListener("click", () => showMurefaSkillSearch(index));
-      actionButtons.appendChild(effectButton);
+    if (owner === "player") {
+      actionInfo.querySelectorAll(".detail-effect-use").forEach((button) => {
+        button.addEventListener("click", () => {
+          const effectIndex = Number(button.dataset.effectIndex);
+          const effect = card.effects?.[effectIndex];
+          if (effect?.effectId === "searchMagicToolSkill") activateMurefaSearchEffect(index, effect);
+        });
+      });
     }
     if (owner === "player" && phase === "battle" && !entry.attackUsed) {
       const attack = document.createElement("button");
