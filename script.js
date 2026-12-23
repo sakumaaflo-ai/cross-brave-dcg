@@ -3452,8 +3452,6 @@ function showBattleScreen() {
     if (display) display.textContent = "●".repeat(playerBaseDurability);
     if (playerBaseDurability === 0) finishGame("lose");
   }
-  const testEnemyId = Object.keys(characterCardData)[0];
-  if (testEnemyId) opponentFieldCards[2] = { id: testEnemyId, currentHealth: characterCardData[testEnemyId].health, testEnemy: true };
   let drawReturnMode = false;
   let initialMulliganMode = false;
   let drawOverlay = null;
