@@ -61,6 +61,13 @@ const characterCardData = {
     effects: [{
       name: "千年の魔導士",
       condition: "なし",
+      search: {
+        categories: [
+          { cardType: "character", groups: ["魔導士協会"] },
+          { cardType: "skill", groups: ["魔法"] }
+        ],
+        heading: "デッキから手札に加えるカードを選んでね。"
+      },
       description: "デッキから【魔導士協会】のキャラ1体か【魔法】のスキル1枚を手札に加える。ベースが《私立マジポリア魔法学園》なら、どちらも手札に加えることができる。"
     }]
   },
@@ -4534,6 +4541,14 @@ function showBattleScreen() {
       return found ? { ...found, deckIndex } : null;
     }).filter((item) => {
       if (!item) return false;
+      const categoryMatch = Array.isArray(config.categories) && config.categories.length
+        ? config.categories.some((category) =>
+            (!category.cardType || category.cardType === "any" || item.cardType === category.cardType) &&
+            (!Array.isArray(category.groups) || !category.groups.length || category.groups.some((group) => (item.card.groups || []).includes(group))) &&
+            (!Array.isArray(category.names) || !category.names.length || category.names.includes(item.card.name) || category.names.includes(item.id))
+          )
+        : true;
+      if (!categoryMatch) return false;
       if (config.cardType && config.cardType !== "any" && item.cardType !== config.cardType) return false;
       if (Array.isArray(config.groups) && config.groups.length && !config.groups.some((group) => (item.card.groups || []).includes(group))) return false;
       if (Array.isArray(config.names) && config.names.length && !config.names.includes(item.card.name) && !config.names.includes(item.id)) return false;
@@ -4645,7 +4660,7 @@ function showBattleScreen() {
       richValues[prefix + "cost"] = cost.replace(/\b(magic|heaven|nether|imagination)(?=\d|$)/gi, (key) => names[key.toLowerCase()] || key);
       richValues[prefix + "description"] = effect.description || "";
       const usedThisTurn = entry?.effectUseTurns?.[index] === turn;
-      return '<section class="detail-effect"><strong data-ruby-key="' + prefix + 'name"></strong>' + addField("条件", richValues[prefix + "condition"], prefix + "condition") + addField("消費", richValues[prefix + "cost"], prefix + "cost") + addField("効果", richValues[prefix + "description"], prefix + "description") + (effect.effectId === "searchMagicToolSkill" ? '<button type="button" class="detail-effect-use" data-effect-index="' + index + '"' + (usedThisTurn ? ' disabled' : '') + '>使用</button>' : "") + '</section>';
+      return '<section class="detail-effect"><strong data-ruby-key="' + prefix + 'name"></strong>' + addField("条件", richValues[prefix + "condition"], prefix + "condition") + addField("消費", richValues[prefix + "cost"], prefix + "cost") + addField("効果", richValues[prefix + "description"], prefix + "description") + (getDeckSearchConfig(effect) ? '<button type="button" class="detail-effect-use" data-effect-index="' + index + '"' + (usedThisTurn ? ' disabled' : '') + '>使用</button>' : "") + '</section>';
     }).join("");
     actionType.textContent = category;
     actionName.textContent = "";
