@@ -4258,7 +4258,7 @@ function showBattleScreen() {
       await playAttackMotion(attackerIndex, targetCard, attackerCard.name, false, opponentFieldArea);
       attacker.attackUsed = true;
       defender.currentHealth = Math.max(0, (defender.currentHealth ?? defenderCard.health ?? 0) - damage);
-      if (damage > 0) showDamageNumber(targetSlot, damage);
+      showDamageNumber(targetSlot, damage);
       await playDamageFlash(targetSlot);
       if (defender.currentHealth <= 0 && fieldCards[defenderIndex] === defender) {
         fieldCards[defenderIndex] = null;
@@ -4450,7 +4450,7 @@ function showBattleScreen() {
     await playAttackMotion(attackerIndex, opponentFieldArea.querySelectorAll(".card-slot")[enemyIndex]?.querySelector(".game-card"), attackerCard.name);
     const damagedSlot = opponentFieldArea.querySelectorAll(".card-slot")[enemyIndex];
     enemy.currentHealth = Math.max(0, (enemy.currentHealth ?? defenderCard.health ?? 0) - damage);
-    if (damage > 0) showDamageNumber(damagedSlot, damage);
+    showDamageNumber(damagedSlot, damage);
     await playDamageFlash(damagedSlot);
     if (enemy.currentHealth <= 0) {
       opponentFieldCards[enemyIndex] = null;
