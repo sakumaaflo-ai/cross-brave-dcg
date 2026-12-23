@@ -4460,7 +4460,7 @@ function showBattleScreen() {
     const name = overlay.querySelector(".detail-card-name");
     const durability = overlay.querySelector(".base-detail-durability");
     const effects = overlay.querySelector(".base-detail-effects");
-    renderDetailText(name, card.name, getRubyEntriesForText(card.name));
+    name.textContent = card.name;
     durability.textContent = "●".repeat(card.durability || 0);
     effects.innerHTML = "";
     (card.effects || []).forEach((effect) => {
@@ -4475,16 +4475,15 @@ function showBattleScreen() {
       descriptionLabel.className = "detail-field";
       descriptionLabel.innerHTML = "<strong>効果</strong>";
       const description = document.createElement("span");
-      renderDetailText(effectName, effect.name || "効果", getRubyEntriesForText(effect.name));
-      renderDetailText(condition, effect.condition || "なし", getRubyEntriesForText(effect.condition));
-      renderDetailText(description, effect.description || "", getRubyEntriesForText(effect.description), true);
+      effectName.textContent = effect.name || "効果";
+      condition.textContent = effect.condition || "なし";
+      description.textContent = effect.description || "";
       conditionLabel.appendChild(condition);
       descriptionLabel.appendChild(description);
       section.append(effectName, conditionLabel, descriptionLabel);
       effects.appendChild(section);
     });
     overlay.hidden = false;
-    fitRubyReadings(overlay);
   }
 
   game.addEventListener("click", (event) => {
@@ -4585,6 +4584,7 @@ function showBattleScreen() {
     const cards = document.createElement("div");
     cards.className = "base-reveal-cards";
     cards.append(makeBase(opponentCard, "opponent"), makeBase(playerCard, "player"));
+    cards.classList.add("base-reveal-entering");
     reveal.append(heading, cards);
     board.appendChild(reveal);
     window.setTimeout(() => {
@@ -4602,7 +4602,7 @@ function showBattleScreen() {
         await addCardsToHand(battleDeck.splice(0, 5));
         showInitialMulligan();
       }, 420);
-    }, 900);
+    }, 1450);
   }
 
   function showGameStart() {
