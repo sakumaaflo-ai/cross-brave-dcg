@@ -3448,6 +3448,16 @@ function showBattleScreen() {
   const opponentRetireCards = [];
   const playerNetherCards = [];
   const opponentNetherCards = [];
+  // リタイア・冥府は、各ボタン自身でポインター操作を受け取る。
+  // 盤面側のドラッグ・クリック処理に妨げられないよう capture で開く。
+  game.querySelectorAll(".graveyard-zone").forEach((zone) => {
+    zone.addEventListener("pointerup", (event) => {
+      if (event.button !== 0) return;
+      event.preventDefault();
+      event.stopPropagation();
+      openGraveyard(zone.dataset.zoneOwner, zone.dataset.zoneType);
+    }, true);
+  });
   let opponentBaseDurability = opponentCard.durability || 5;
   if (opponentBaseArea) opponentBaseArea.innerHTML = '<span>' + opponentCard.name + '</span><span class="opponent-base-durability">' + "●".repeat(opponentBaseDurability) + '</span>';
   let playerBaseDurability = playerCard.durability || 5;
@@ -4001,8 +4011,7 @@ function showBattleScreen() {
         .filter(({ card }) => !!card);
       if (!visible.length) {
         const empty = document.createElement("p");
-        empty.className = "deck-empty";
-        empty.textContent = "このゾーンにカードはありません。";
+        empty.textContent = "カードはありません。";
         list.appendChild(empty);
         return;
       }
@@ -5143,12 +5152,6 @@ function showBattleScreen() {
   }
 
   game.addEventListener("click", (event) => {
-    const graveyard = event.target.closest(".graveyard-zone");
-    if (graveyard) {
-      event.preventDefault();
-      openGraveyard(graveyard.dataset.zoneOwner, graveyard.dataset.zoneType);
-      return;
-    }
     const base = event.target.closest(".base-zone");
     const card = event.target.closest(".hand-card, .game-card");
     if (base) {
