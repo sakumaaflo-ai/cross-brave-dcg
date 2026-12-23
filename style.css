@@ -3526,3 +3526,63 @@ body {
 .base-reveal-card.opponent > * {
   transform: none;
 }
+
+
+/* ベース公開演出：上下配置と正面衝突アニメーション */
+.base-reveal-cards {
+  display: flex;
+  flex-direction: column;
+  width: min(680px, 88%);
+  gap: 14px;
+  perspective: 900px;
+}
+.base-reveal-card {
+  width: 100%;
+  aspect-ratio: 16 / 5;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: auto minmax(0, 1fr) auto minmax(0, .8fr);
+  gap: 4px;
+  padding: 7px 12px;
+}
+.base-reveal-card.opponent > * {
+  transform: rotate(180deg);
+}
+.base-reveal-cards.base-reveal-entering .base-reveal-card.opponent {
+  animation: base-enter-from-top .72s cubic-bezier(.16,.82,.25,1) both;
+}
+.base-reveal-cards.base-reveal-entering .base-reveal-card.player {
+  animation: base-enter-from-bottom .72s cubic-bezier(.16,.82,.25,1) both;
+}
+.base-reveal-cards.base-reveal-entering .base-reveal-card.opponent > * {
+  animation: base-inner-unflip .72s ease-out both;
+}
+@keyframes base-enter-from-top {
+  0% { transform: translateY(-115vh) scale(.82); opacity: .2; }
+  68% { transform: translateY(5px) scale(1.035); opacity: 1; }
+  82% { transform: translateY(-7px) scale(.99); }
+  100% { transform: translateY(0) scale(1); }
+}
+@keyframes base-enter-from-bottom {
+  0% { transform: translateY(115vh) scale(.82); opacity: .2; }
+  68% { transform: translateY(-5px) scale(1.035); opacity: 1; }
+  82% { transform: translateY(7px) scale(.99); }
+  100% { transform: translateY(0) scale(1); }
+}
+@keyframes base-inner-unflip {
+  0%, 100% { transform: rotate(180deg); }
+}
+.base-reveal-overlay:has(.base-reveal-entering) {
+  animation: base-clash-flash .72s ease-out both;
+}
+@keyframes base-clash-flash {
+  0%, 58% { background-color: rgba(4,9,15,.94); }
+  68% { background-color: rgba(220,235,255,.98); }
+  78% { background-color: rgba(4,9,15,.94); }
+  84% { background-color: rgba(180,210,255,.48); }
+  100% { background-color: rgba(4,9,15,.94); }
+}
+@media (max-height: 650px) {
+  .base-reveal-overlay { gap: 7px; padding: 8px; }
+  .base-reveal-cards { width: min(600px, 82%); gap: 7px; }
+  .base-reveal-card { padding: 5px 9px; }
+}
