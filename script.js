@@ -3445,8 +3445,17 @@ function showBattleScreen() {
   let nextCardInstance = 5;
   let opponentDeckCount = 35;
   let opponentHandCount = 5;
-  const fieldCards = [null, null, null, null, null];
-  const opponentFieldCards = [null, null, null, null, null];
+  const fieldCards = [
+    { id: "cardfa16286b", currentHealth: 3, resources: { magic: 7 } },
+    { id: "card6a021166", currentHealth: 2, resources: {} },
+    { id: "card6a021166", currentHealth: 2, resources: {} },
+    { id: "card6a021166", currentHealth: 2, resources: {} },
+    { id: "card6a021166", currentHealth: 2, resources: {} }
+  ];
+  const opponentFieldCards = [
+    { id: "card5c79b559", currentHealth: 5, resources: {} },
+    null, null, null, null
+  ];
   let opponentRetireCount = 0;
   let playerRetireCount = 0;
   const playerRetireCards = [];
