@@ -5316,25 +5316,38 @@ function showBattleScreen() {
     }
     const sourceElement = playerFieldArea.querySelectorAll(".card-slot")[fieldIndex];
     actionButtons.querySelectorAll("button").forEach((button) => button.disabled = true);
-    await activateOptionalEffect(effect, sourceElement, "player", async () => {
-      const choice = await chooseBattleFieldTargets([{
-        key: "enemy",
-        side: "opponent",
-        prompt: "ダメージを与える敵を選択してください。"
-      }]);
-      if (!choice || fieldCards[fieldIndex] !== sourceEntry) return;
-      sourceEntry.effectUseTurns = sourceEntry.effectUseTurns || {};
-      const effectIndex = (sourceCard.effects || []).indexOf(effect);
-      if (effectIndex >= 0) sourceEntry.effectUseTurns[effectIndex] = turn;
 
+    // 先に対象を選択し、決定後に効果名を表示する。
+    const choice = await chooseBattleFieldTargets([{
+      key: "enemy",
+      side: "opponent",
+      prompt: "ダメージを与える敵を選択してください。"
+    }]);
+    if (!choice || fieldCards[fieldIndex] !== sourceEntry) {
+      actionButtons.querySelectorAll("button").forEach((button) => button.disabled = false);
+      return;
+    }
+
+    sourceEntry.effectUseTurns = sourceEntry.effectUseTurns || {};
+    const effectIndex = (sourceCard.effects || []).indexOf(effect);
+    if (effectIndex >= 0) sourceEntry.effectUseTurns[effectIndex] = turn;
+
+    await activateOptionalEffect(effect, sourceElement, "player", async () => {
       resources.magic = Number(resources.magic || 0) - magicCost;
       resources.heaven = Number(resources.heaven || 0) - heavenCost;
       sourceEntry.resources = resources;
       const sourceFace = sourceElement?.querySelector(".game-card");
-      for (const [resource, cost, prefix] of [["magic", magicCost, "魔"], ["heaven", heavenCost, "天"]]) {
-        const value = sourceFace?.querySelector('[data-resource="' + resource + '"]');
-        if (value) value.textContent = prefix + resources[resource];
-        if (cost) showResourceChange(sourceFace, resource, -cost);
+
+      if (magicCost) {
+        const magicValue = sourceFace?.querySelector('[data-resource="magic"]');
+        if (magicValue) magicValue.textContent = "魔" + resources.magic;
+        showResourceChange(sourceFace, "magic", -magicCost);
+        await waitForDrawMotion(300);
+      }
+      if (heavenCost) {
+        const heavenValue = sourceFace?.querySelector('[data-resource="heaven"]');
+        if (heavenValue) heavenValue.textContent = "天" + resources.heaven;
+        showResourceChange(sourceFace, "heaven", -heavenCost);
       }
       if (magicCost || heavenCost) await waitForDrawMotion(950);
 
@@ -5352,7 +5365,7 @@ function showBattleScreen() {
       }
       updateRetireCounts();
       renderBattleCards();
-    });
+    }, true);
     actionButtons.querySelectorAll("button").forEach((button) => button.disabled = false);
   }
 
