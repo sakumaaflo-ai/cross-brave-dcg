@@ -3711,7 +3711,6 @@ body {
   font-size: clamp(76px, 18vw, 180px);
   line-height: 1;
   font-weight: 1000;
-  font-style: italic;
   letter-spacing: .06em;
   text-align: center;
   transform: scale(.75);
