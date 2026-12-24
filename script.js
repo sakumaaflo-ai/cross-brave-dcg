@@ -3476,7 +3476,7 @@ function showBattleScreen() {
   const fieldCards = [
     null,
     null,
-    { id: "card3fb1476e", currentHealth: 8, resources: { magic: 5, heaven: 5, nether: 5 } },
+    { id: "card87bee882", currentHealth: 5, resources: { magic: 3 } },
     null,
     null
   ];
