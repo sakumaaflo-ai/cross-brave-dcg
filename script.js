@@ -4594,11 +4594,13 @@ function showBattleScreen() {
   const battleSearchView = cardActionOverlay.querySelector(".battle-card-search-view");
   const battleSearchCardView = cardActionOverlay.querySelector(".battle-search-card-view");
   let battleSearchQuery = "";
+  let battleSearchNameIncludes = false;
   const battleSearchResults = cardActionOverlay.querySelector(".battle-search-results");
   let battleSearchReturnView = "original";
 
-  function battleSearchForTerm(term, sourceView = "original") {
+  function battleSearchForTerm(term, sourceView = "original", nameIncludes = false) {
     battleSearchReturnView = sourceView;
+    battleSearchNameIncludes = nameIncludes;
     battleSearchResults.classList.remove("murefa-skill-choice-list");
     cardActionOverlay.querySelector(".murefa-skill-choice-heading").hidden = true;
     battleSearchQuery = String(term || "").trim();
@@ -4613,9 +4615,11 @@ function showBattleScreen() {
   function renderBattleSearchResults() {
     const query = battleSearchQuery;
     const groupMatches = battleAllCards.filter(({ card }) => (card.groups || []).includes(query));
-    const visible = groupMatches.length
-      ? groupMatches
-      : battleAllCards.filter(({ card }) => (card.name || "") === query);
+    const visible = battleSearchNameIncludes
+      ? battleAllCards.filter(({ card }) => (card.name || "").includes(query))
+      : groupMatches.length
+        ? groupMatches
+        : battleAllCards.filter(({ card }) => (card.name || "") === query);
     battleSearchResults.innerHTML = "";
     visible.forEach(({ id, card, category }) => {
       const item = document.createElement("button");
@@ -4727,8 +4731,8 @@ function showBattleScreen() {
             appendRubyText(button, part);
             button.addEventListener("click", (event) => {
               event.stopPropagation();
-              if (searchHandler) searchHandler(part);
-              else battleSearchForTerm(part, sourceView);
+              if (searchHandler) searchHandler(part, opener === "『");
+              else battleSearchForTerm(part, sourceView, opener === "『");
             });
             target.appendChild(button);
           });
