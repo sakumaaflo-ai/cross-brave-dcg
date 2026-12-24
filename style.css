@@ -4428,3 +4428,75 @@ body {
 .battle-menu-confirm {
   z-index: 400;
 }
+
+
+/* 対戦中の使用デッキ確認 */
+.battle-deck-view-overlay {
+  position: absolute;
+  z-index: 410;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: clamp(10px, 2vw, 24px);
+  box-sizing: border-box;
+}
+.battle-deck-view-backdrop {
+  position: absolute;
+  inset: 0;
+  background: rgba(3, 8, 16, .72);
+}
+.battle-deck-view-panel {
+  position: relative;
+  z-index: 1;
+  width: min(620px, 92%);
+  max-height: 88%;
+  display: flex;
+  flex-direction: column;
+  color: #f3f6fb;
+  background: linear-gradient(155deg, #263b54, #111e2e 78%);
+  border: 1px solid rgba(174, 202, 232, .45);
+  border-radius: 12px;
+  box-shadow: 0 12px 34px rgba(0,0,0,.45);
+  padding: 18px;
+  box-sizing: border-box;
+}
+.battle-deck-view-panel header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 12px;
+}
+.battle-deck-view-panel h2 { margin: 0; font-size: 1.25rem; }
+.battle-deck-view-panel button {
+  color: inherit;
+  background: rgba(255,255,255,.12);
+  border: 1px solid rgba(255,255,255,.25);
+  border-radius: 7px;
+  padding: 8px 12px;
+}
+.battle-deck-view-base {
+  padding: 10px 12px;
+  background: rgba(255,255,255,.1);
+  border-radius: 7px;
+  font-weight: 700;
+}
+.battle-deck-view-count { margin: 12px 0 8px; font-weight: 700; }
+.battle-deck-view-list { overflow-y: auto; min-height: 0; }
+.battle-deck-view-row {
+  display: grid;
+  grid-template-columns: 88px minmax(0, 1fr) 42px;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 10px;
+  border-bottom: 1px solid rgba(255,255,255,.12);
+}
+.battle-deck-view-row span { font-size: .68rem; opacity: .72; }
+.battle-deck-view-row strong { min-width: 0; overflow-wrap: anywhere; }
+.battle-deck-view-row b { text-align: right; }
+@media (max-width: 600px) {
+  .battle-deck-view-panel { width: 96%; padding: 13px; }
+  .battle-deck-view-row { grid-template-columns: 68px minmax(0, 1fr) 36px; gap: 7px; padding: 8px 6px; }
+  .battle-deck-view-row span { font-size: .58rem; }
+}
