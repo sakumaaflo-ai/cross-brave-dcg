@@ -3944,9 +3944,11 @@ body {
 }
 .effect-activation-cutin.player {
   color: #83caff;
+  translate: 0 -38px;
 }
 .effect-activation-cutin.opponent {
   color: #ff8585;
+  translate: 0 38px;
 }
 @keyframes effect-activation-slash {
   from { opacity: 0; transform: translateX(-28px); }
