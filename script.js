@@ -1540,6 +1540,7 @@ const characterCardData = {
       {
         "name": "優しいヤクザ",
         "condition": "常時",
+        "effectId": "continuousYakuzaLock",
         "description": "このキャラがいる限り、敵は攻撃力500以下の自キャラを攻撃できない。"
       },
       {
