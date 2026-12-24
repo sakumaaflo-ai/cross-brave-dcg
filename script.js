@@ -3981,9 +3981,11 @@ function showBattleScreen() {
           if (targetStep && (targetStep.side === "opponent" || targetStep.side === "both") && (!targetStep.filter || targetStep.filter("opponent", index, opponentFieldCards[index]))) {
             const chosen = battleFieldSelection.selected[targetStep.key] || [];
             const already = chosen.some((item) => item.side === "opponent" && item.index === index);
-            battleFieldSelection.selected[targetStep.key] = targetStep.multiple
-              ? (already ? chosen.filter((item) => !(item.side === "opponent" && item.index === index)) : (chosen.length >= (targetStep.maxSelections ?? Infinity) ? chosen : [...chosen, { side: "opponent", index }]))
-              : [{ side: "opponent", index }];
+            battleFieldSelection.selected[targetStep.key] = already
+              ? chosen.filter((item) => !(item.side === "opponent" && item.index === index))
+              : (targetStep.multiple
+                ? (chosen.length >= (targetStep.maxSelections ?? Infinity) ? chosen : [...chosen, { side: "opponent", index }])
+                : [{ side: "opponent", index }]);
             battleFieldSelection.updatePrompt?.();
             return;
           }
@@ -4034,9 +4036,11 @@ function showBattleScreen() {
           if (targetStep && (targetStep.side === "player" || targetStep.side === "both") && (!targetStep.filter || targetStep.filter("player", index, fieldCards[index]))) {
             const chosen = battleFieldSelection.selected[targetStep.key] || [];
             const already = chosen.some((item) => item.side === "player" && item.index === index);
-            battleFieldSelection.selected[targetStep.key] = targetStep.multiple
-              ? (already ? chosen.filter((item) => !(item.side === "player" && item.index === index)) : (chosen.length >= (targetStep.maxSelections ?? Infinity) ? chosen : [...chosen, { side: "player", index }]))
-              : [{ side: "player", index }];
+            battleFieldSelection.selected[targetStep.key] = already
+              ? chosen.filter((item) => !(item.side === "player" && item.index === index))
+              : (targetStep.multiple
+                ? (chosen.length >= (targetStep.maxSelections ?? Infinity) ? chosen : [...chosen, { side: "player", index }])
+                : [{ side: "player", index }]);
             battleFieldSelection.updatePrompt?.();
             return;
           }
