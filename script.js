@@ -2313,9 +2313,10 @@ const skillCardData = {
     "groups": [
       "ヴァンプ"
     ],
-    "condition": "【ヴァンプ】",
-    "description": "自キャラか敵1体に1ダメージを与え、使用者の体力と魔力を全回復する。",
-    "sourceText": "skill\n\n**吸血**\n\n【ヴァンプ】\n\nイラスト（正方形のフレーム）\n\n条件：【ヴァンプ】\n\n効果：自キャラか敵1体に1ダメージを与え、使用者の体力と魔力を全回復する。"
+    "condition": "体力2以下の【ヴァンプ】",
+    "effectId": "vampireAbsorb",
+    "description": "使用者の攻撃力より防御力の低い、自キャラか敵1体に1ダメージを与える。その後、使用者の体力と魔力を全回復する。",
+    "sourceText": "skill\n\n**吸血**\n\n【ヴァンプ】\n\nイラスト（正方形のフレーム）\n\n条件：体力2以下の【ヴァンプ】\n\n効果：使用者の攻撃力より防御力の低い、自キャラか敵1体に1ダメージを与える。その後、使用者の体力と魔力を全回復する。"
   },
   "card4cfc336a": {
     "type": "skill",
@@ -2335,6 +2336,7 @@ const skillCardData = {
       "魔道具"
     ],
     "condition": "自分のメインフェイズ時",
+    "effectId": "magicPotionHeal",
     "description": "使用者の体力を3回復する。",
     "sourceText": "skill\n\n**魔法薬**\n\n【魔道具】\n\nイラスト（正方形のフレーム）\n\n条件：自分のメインフェイズ時\n\n効果：使用者の体力を3回復する。"
   },
@@ -2357,6 +2359,7 @@ const skillCardData = {
       "ヴァンプ"
     ],
     "condition": "【ヴァンプ】",
+    "effectId": "bloodJuice",
     "description": "使用者の体力と魔力を全回復する。",
     "sourceText": "skill\n\n**ブラッドジュース**\n\n【道具／ヴァンプ】\n\nイラスト（正方形のフレーム）\n\n条件：【ヴァンプ】\n\n効果：使用者の体力と魔力を全回復する。"
   },
@@ -2516,6 +2519,29 @@ const skillCardData = {
     "sourceText": "skill\n\n**死霊の進軍**\n\n【魔法】\n\nイラスト（正方形のフレーム）\n\n条件：『マリカ・マウト』\n\n消費：魔力15 冥力10\n\n効果：リタイア・冥府からキャラを任意の数だけ参戦させる。\n\n---"
   }
 };
+
+// 回復効果は説明文から共通データを付与し、カード個別の処理に依存させない。
+Object.values(characterCardData).forEach((card) => {
+  (card.effects || []).forEach((effect) => {
+    const description = effect.description || "";
+    if (effect.name === "痛み止め" || /防御力を\s*\+/.test(description)) return;
+    const selfFull = description.match(/このキャラの体力を全回復/);
+    const selfHeal = description.match(/このキャラの体力を(\d+)回復/);
+    const allyHeal = description.match(/(?:【([^】]+)】の)?(?:他の)?自キャラ1体の体力を(\d+)回復/);
+    if (selfFull) {
+      effect.effectId = "recoverSelfHealth";
+      effect.healFull = true;
+    } else if (selfHeal) {
+      effect.effectId = "recoverSelfHealth";
+      effect.healAmount = Number(selfHeal[1]);
+    } else if (allyHeal) {
+      effect.effectId = "recoverAllyHealth";
+      effect.healAmount = Number(allyHeal[2]);
+      effect.healGroup = allyHeal[1] || "";
+      effect.excludeSource = /他の自キャラ1体/.test(description);
+    }
+  });
+});
 
 // デッキはカードIDの配列で管理する。同名カードは最大3枚.
 const DECK_SIZE = 40;
@@ -4228,13 +4254,63 @@ function showBattleScreen() {
   // リタイア・冥府は空でも、敵味方どちらも一覧を開ける。
   // ゲーム全体のクリック委譲で処理し、他のポインター操作と競合させない。
 
+  function canUseSkillWithUser(skill, user) {
+    const userCard = characterCardData[user?.id] || {};
+    const groups = userCard.groups || [];
+    if (skill?.effectId === "vampireAbsorb") {
+      return groups.includes("ヴァンプ") && Number(user?.currentHealth ?? userCard.health ?? 0) <= 2;
+    }
+    if (skill?.effectId === "bloodJuice") return groups.includes("ヴァンプ");
+    return true;
+  }
+
+  function restoreUserHealthAndMagic(user, userIndex) {
+    if (!user || fieldCards[userIndex] !== user) return;
+    const card = characterCardData[user.id] || {};
+    const slot = playerFieldArea.querySelectorAll(".card-slot")[userIndex];
+    const currentHealth = Number(user.currentHealth ?? card.health ?? 0);
+    applyHealthChange(user, card, slot, Math.max(0, Number(card.health || 0) - currentHealth));
+    user.resources = { ...(user.resources || card.resources || {}) };
+    if (card.resources && Object.prototype.hasOwnProperty.call(card.resources, "magic")) {
+      const currentMagic = Number(user.resources.magic ?? 0);
+      applyResourceChange(user, card, slot?.querySelector(".game-card"), "magic", Math.max(0, Number(card.resources.magic || 0) - currentMagic));
+    }
+  }
+
   async function useSkillFromHand(handIndex) {
     if (pendingAction !== "attack-target" || selectedFieldIndex === null) return;
-    const user = fieldCards[selectedFieldIndex];
+    const userIndex = selectedFieldIndex;
+    const user = fieldCards[userIndex];
     const skillEntry = handCards[handIndex];
     const skill = skillEntry && skillCardData[skillEntry.id];
     if (!user || !hasAttackRemaining(user) || !skill || isTomahawkMultiAttack(user)) return;
-    const userIndex = selectedFieldIndex;
+    if (!canUseSkillWithUser(skill, user)) {
+      actionMessage.textContent = "使用条件を満たしていません。";
+      return;
+    }
+
+    let drainTarget = null;
+    if (skill.effectId === "vampireAbsorb") {
+      const attackPower = getEffectiveAttack(user, fieldCards);
+      const hasTarget = fieldCards.some((entry) => entry && getEffectiveDefense(entry) < attackPower) ||
+        opponentFieldCards.some((entry) => entry && getEffectiveDefense(entry) < attackPower);
+      if (!hasTarget) {
+        cardActionOverlay.hidden = true;
+        await showBattleNotice("対象にできるキャラがいません。");
+        return;
+      }
+      cardActionOverlay.hidden = true;
+      const choice = await chooseBattleFieldTargets([{
+        key: "target",
+        side: "both",
+        includeSide: true,
+        prompt: "1ダメージを与えるキャラを選択してください。",
+        filter: (side, index, entry) => Boolean(entry && getEffectiveDefense(entry) < attackPower)
+      }]);
+      if (!choice || fieldCards[userIndex] !== user) return;
+      drainTarget = choice.target[0];
+    }
+
     const source = playerHandArea.querySelector(`.battle-hand-card[data-hand-index="${handIndex}"]`)?.getBoundingClientRect();
     const targetSlot = playerFieldArea.querySelectorAll(".card-slot")[userIndex];
     const target = targetSlot?.getBoundingClientRect();
@@ -4252,6 +4328,7 @@ function showBattleScreen() {
       user.resources.magic = Number(user.resources.magic || 0) - discountedMagicCost;
       delete user.skillCostDiscounts[skillEntry.id];
     }
+
     consumeAttackRight(user);
     handCards.splice(handIndex, 1);
     closeBattleCardActions();
@@ -4272,6 +4349,34 @@ function showBattleScreen() {
       await waitForDrawMotion(700);
       overlay.remove();
     }
+
+    if (skill.effectId === "vampireAbsorb" && drainTarget) {
+      const targetField = drainTarget.side === "player" ? fieldCards : opponentFieldCards;
+      const targetArea = drainTarget.side === "player" ? playerFieldArea : opponentFieldArea;
+      const damagedEntry = targetField[drainTarget.index];
+      if (damagedEntry) {
+        const damagedCard = characterCardData[damagedEntry.id] || {};
+        const damagedSlot = targetArea.querySelectorAll(".card-slot")[drainTarget.index];
+        damagedEntry.currentHealth = Math.max(0, Number(damagedEntry.currentHealth ?? damagedCard.health ?? 0) - 1);
+        showDamageNumber(damagedSlot, 1);
+        await playDamageFlash(damagedSlot);
+        if (damagedEntry.currentHealth <= 0 && targetField[drainTarget.index] === damagedEntry) {
+          targetField[drainTarget.index] = null;
+          sendCardToGraveyard(drainTarget.side, "retire", damagedEntry);
+        }
+        updateRetireCounts();
+        renderBattleCards();
+      }
+    }
+
+    if (skill.effectId === "vampireAbsorb" || skill.effectId === "bloodJuice") {
+      restoreUserHealthAndMagic(user, userIndex);
+    } else if (skill.effectId === "magicPotionHeal" && fieldCards[userIndex] === user) {
+      const userCard = characterCardData[user.id] || {};
+      const current = Number(user.currentHealth ?? userCard.health ?? 0);
+      applyHealthChange(user, userCard, playerFieldArea.querySelectorAll(".card-slot")[userIndex], Math.min(3, Number(userCard.health || 0) - current));
+    }
+
     sendCardToGraveyard("player", "retire", skillEntry);
     renderBattleCards();
     actionType.textContent = "SKILL RESOLVED";
@@ -5273,7 +5378,7 @@ function showBattleScreen() {
       richValues[prefix + "cost"] = cost.replace(/\b(magic|heaven|nether|imagination)(?=\d|$)/gi, (key) => names[key.toLowerCase()] || key);
       richValues[prefix + "description"] = effect.description || "";
       const usedThisTurn = entry?.effectUseTurns?.[index] === turn;
-      return '<section class="detail-effect"><strong data-ruby-key="' + prefix + 'name"></strong>' + addField("条件", richValues[prefix + "condition"], prefix + "condition") + addField("消費", richValues[prefix + "cost"], prefix + "cost") + addField("効果", richValues[prefix + "description"], prefix + "description") + ((getDeckSearchConfig(effect) || ["cuteSacrificeBeasts", "fusioDangerousBrat", "statModifier", "meltUltimatePower", "meltMagicFlight", "tomahawkAllEnemies"].includes(effect.effectId)) && effect.condition === "自分のメインフェイズ時" ? '<button type="button" class="detail-effect-use" data-effect-index="' + index + '"' + (usedThisTurn || phase !== "main" || !canPayResourceCost(entry, card, effect.cost) ? ' disabled' : '') + '>使用</button>' : "") + '</section>';
+      return '<section class="detail-effect"><strong data-ruby-key="' + prefix + 'name"></strong>' + addField("条件", richValues[prefix + "condition"], prefix + "condition") + addField("消費", richValues[prefix + "cost"], prefix + "cost") + addField("効果", richValues[prefix + "description"], prefix + "description") + ((getDeckSearchConfig(effect) || ["cuteSacrificeBeasts", "fusioDangerousBrat", "statModifier", "meltUltimatePower", "meltMagicFlight", "tomahawkAllEnemies", "recoverSelfHealth", "recoverAllyHealth"].includes(effect.effectId)) && effect.condition === "自分のメインフェイズ時" ? '<button type="button" class="detail-effect-use" data-effect-index="' + index + '"' + (usedThisTurn || phase !== "main" || !canPayResourceCost(entry, card, effect.cost) ? ' disabled' : '') + '>使用</button>' : "") + '</section>';
     }).join("");
     actionType.textContent = category;
     actionName.textContent = "";
@@ -5365,6 +5470,8 @@ function showBattleScreen() {
             entry.effectUseTurns[effectIndex] = turn;
             button.disabled = true;
             activateDeckSearchEffect(index, effect);
+          } else if (effect.effectId === "recoverSelfHealth" || effect.effectId === "recoverAllyHealth") {
+            activateHealingEffect(index, effect, effectIndex);
           } else if (effect.effectId === "statModifier") {
             if (!canPayResourceCost(entry, card, effect.cost)) return;
             entry.effectUseTurns = entry.effectUseTurns || {};
@@ -5427,6 +5534,8 @@ function showBattleScreen() {
       const use = document.createElement("button");
       use.type = "button";
       use.textContent = "使用";
+      use.disabled = !canUseSkillWithUser(card, fieldCards[selectedFieldIndex]);
+      if (use.disabled) actionMessage.textContent = "使用条件を満たしていません。";
       use.addEventListener("click", () => {
         useSkillFromHand(index);
       });
@@ -5524,7 +5633,7 @@ function showBattleScreen() {
         title.classList.toggle("is-lower", step.side === "opponent");
         execute.hidden = selected.length < (step.minSelections ?? 1);
         const boardRect = board.getBoundingClientRect();
-        if (step.side === "opponent") {
+        if (step.side === "opponent" || step.side === "both") {
           const enemyRect = opponentFieldArea.getBoundingClientRect();
           const playerRect = playerFieldArea.getBoundingClientRect();
           positionButton(enemyRect.left + enemyRect.width / 2, (enemyRect.bottom + playerRect.top) / 2);
@@ -5566,7 +5675,8 @@ function showBattleScreen() {
         } else {
           const result = {};
           for (const [key, items] of Object.entries(battleFieldSelection.selected)) {
-            result[key] = items.map((item) => item.index);
+            const step = battleFieldSelection.steps.find((item) => item.key === key);
+            result[key] = items.map((item) => step?.includeSide ? { side: item.side, index: item.index } : item.index);
           }
           finish(result);
         }
@@ -5861,6 +5971,71 @@ function showBattleScreen() {
   async function activateManualEffect(effect, sourceElement, side, resolveEffect) {
     // 起動効果は確認を挟まず、効果名表示の退場後に処理を行う。
     return activateOptionalEffect(effect, sourceElement, side, resolveEffect, false, false);
+  }
+
+  function showBattleNotice(message) {
+    const board = game.querySelector(".battle-board");
+    const notice = document.createElement("div");
+    notice.className = "battle-confirm-overlay";
+    notice.innerHTML = '<div class="battle-confirm-panel"><p></p><div><button type="button" class="confirm-yes">閉じる</button></div></div>';
+    notice.querySelector("p").textContent = message;
+    board.appendChild(notice);
+    notice.addEventListener("click", (event) => event.stopPropagation());
+    notice.addEventListener("pointerdown", (event) => event.stopPropagation());
+    return new Promise((resolve) => {
+      notice.querySelector(".confirm-yes").addEventListener("click", () => {
+        notice.remove();
+        resolve();
+      }, { once: true });
+    });
+  }
+
+  async function activateHealingEffect(fieldIndex, effect, effectIndex) {
+    const sourceEntry = fieldCards[fieldIndex];
+    const sourceCard = characterCardData[sourceEntry?.id] || {};
+    const sourceSlot = playerFieldArea.querySelectorAll(".card-slot")[fieldIndex];
+    if (!sourceEntry || !sourceCard || !canPayResourceCost(sourceEntry, sourceCard, effect.cost)) return;
+
+    let targetIndex = fieldIndex;
+    if (effect.effectId === "recoverAllyHealth") {
+      const hasTarget = fieldCards.some((entry) => {
+        if (!entry || (effect.excludeSource && entry === sourceEntry)) return false;
+        const card = characterCardData[entry.id] || {};
+        return !effect.healGroup || (card.groups || []).includes(effect.healGroup);
+      });
+      if (!hasTarget) {
+        await showBattleNotice("回復対象となる自キャラがいません。");
+        return;
+      }
+      const choice = await chooseBattleFieldTargets([{
+        key: "target",
+        side: "player",
+        prompt: "体力を回復する自キャラを選択してください。",
+        filter: (side, index, entry) => {
+          if (!entry || (effect.excludeSource && entry === sourceEntry)) return false;
+          const card = characterCardData[entry.id] || {};
+          return !effect.healGroup || (card.groups || []).includes(effect.healGroup);
+        }
+      }]);
+      if (!choice || fieldCards[fieldIndex] !== sourceEntry) return;
+      targetIndex = choice.target[0];
+    }
+
+    sourceEntry.effectUseTurns = sourceEntry.effectUseTurns || {};
+    sourceEntry.effectUseTurns[effectIndex] = turn;
+    await activateManualEffect(effect, sourceSlot, "player", async () => {
+      if (effect.cost && Object.values(effect.cost).some((value) => Number(value) > 0)) {
+        if (!await consumeResourceCost(sourceEntry, sourceCard, sourceSlot, effect.cost)) return;
+      }
+      const targetEntry = fieldCards[targetIndex];
+      if (!targetEntry) return;
+      const targetCard = characterCardData[targetEntry.id] || {};
+      const targetSlot = playerFieldArea.querySelectorAll(".card-slot")[targetIndex];
+      const current = Number(targetEntry.currentHealth ?? targetCard.health ?? 0);
+      const amount = effect.healFull ? Math.max(0, Number(targetCard.health || 0) - current) : Number(effect.healAmount || 0);
+      applyHealthChange(targetEntry, targetCard, targetSlot, amount);
+      renderBattleCards();
+    });
   }
 
   async function resolveEntryEffects(entry, card, side = "player", slotIndex = -1) {
