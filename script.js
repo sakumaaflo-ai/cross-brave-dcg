@@ -1773,7 +1773,7 @@ const characterCardData = {
           { "target": "self", "stat": "attack", "amount": 200 },
           { "target": "self", "stat": "defense", "amount": 200 }
         ],
-        "duration": "turn",
+        "duration": "permanent",
         "description": "このキャラの攻撃力と防御力を+200する。"
       }
     ],
@@ -3770,7 +3770,7 @@ function showBattleScreen() {
 
   function getEffectiveAttack(entry, field) {
     const card = characterCardData[entry?.id] || {};
-    let attack = entry?.currentAttack ?? card.attack ?? 0;
+    let attack = (entry?.currentAttack ?? card.attack ?? 0) + Number(entry?.permanentAttackBonus || 0);
     const baseCard = field === fieldCards ? playerCard : opponentCard;
     for (const active of getActiveContinuousEffects(field, baseCard)) {
       const id = active.effect.effectId;
@@ -3783,7 +3783,7 @@ function showBattleScreen() {
 
   function getEffectiveDefense(entry) {
     const card = characterCardData[entry?.id] || {};
-    return entry?.currentDefense ?? card.defense ?? 0;
+    return (entry?.currentDefense ?? card.defense ?? 0) + Number(entry?.permanentDefenseBonus || 0);
   }
 
   function getNormalAttackTargetIndices(defendingField) {
@@ -4237,9 +4237,16 @@ function showBattleScreen() {
           : [];
       for (const target of targets) {
         const card = characterCardData[target?.id] || {};
-        const key = change.stat === "defense" ? "currentDefense" : "currentAttack";
+        const permanent = effect.duration === "permanent";
+        const key = change.stat === "defense"
+          ? (permanent ? "permanentDefenseBonus" : "currentDefense")
+          : (permanent ? "permanentAttackBonus" : "currentAttack");
         const base = change.stat === "defense" ? card.defense : card.attack;
-        target[key] = Number(target[key] ?? base ?? 0) + Number(change.amount || 0);
+        if (permanent) {
+          target[key] = Number(target[key] || 0) + Number(change.amount || 0);
+        } else {
+          target[key] = Number(target[key] ?? base ?? 0) + Number(change.amount || 0);
+        }
       }
     }
     renderBattleCards();
@@ -5194,7 +5201,7 @@ function showBattleScreen() {
             entry.effectUseTurns = entry.effectUseTurns || {};
             entry.effectUseTurns[effectIndex] = turn;
             button.disabled = true;
-            activateOptionalEffect(effect, playerFieldArea.querySelectorAll(".card-slot")[index], "player", async () => {
+            activateManualEffect(effect, playerFieldArea.querySelectorAll(".card-slot")[index], "player", async () => {
               for (const [key, value] of costs) {
                 resources[key] = Number(resources[key] || 0) - Number(value || 0);
                 const sourceCard = playerFieldArea.querySelectorAll(".card-slot")[index]?.querySelector(".game-card");
@@ -5556,10 +5563,10 @@ function showBattleScreen() {
     actionButtons.querySelectorAll("button").forEach((button) => button.disabled = false);
   }
 
-  async function activateOptionalEffect(effect, sourceElement, side, resolveEffect, autoActivate = false) {
+  async function activateOptionalEffect(effect, sourceElement, side, resolveEffect, autoActivate = false, requiresConfirmation = true) {
     const board = game.querySelector(".battle-board");
-    let activate = autoActivate;
-    if (!autoActivate) {
+    let activate = autoActivate || !requiresConfirmation;
+    if (!autoActivate && requiresConfirmation) {
       const prompt = document.createElement("div");
       prompt.className = "battle-confirm-overlay effect-confirm-overlay";
       prompt.innerHTML = '<div class="battle-confirm-panel"><p></p><div><button type="button" class="confirm-yes">はい</button><button type="button" class="confirm-no">いいえ</button></div></div>';
@@ -5607,6 +5614,11 @@ function showBattleScreen() {
       if (!alreadyGlowing) sourceCard?.classList.remove(glowClass);
     }
     return true;
+  }
+
+  async function activateManualEffect(effect, sourceElement, side, resolveEffect) {
+    // 起動効果は確認を挟まず、効果名表示の退場後に処理を行う。
+    return activateOptionalEffect(effect, sourceElement, side, resolveEffect, false, false);
   }
 
   async function resolveEntryEffects(entry, card, side = "player", slotIndex = -1) {
