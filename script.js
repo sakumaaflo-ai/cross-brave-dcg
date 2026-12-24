@@ -349,7 +349,9 @@ const characterCardData = {
       {
         "name": "激烈紅蓮拳",
         "condition": "攻撃時",
-        "effectId": "increaseAttack500",
+        "effectId": "statModifier",
+        "statChanges": [{ "target": "self", "stat": "attack", "amount": 500 }],
+        "duration": "turn",
         "cost": { "magic": 1 },
         "costText": "魔力1",
         "description": "このターンこのキャラの攻撃力を+500する。"
@@ -682,7 +684,9 @@ const characterCardData = {
       },
       {
         "name": "炎のライブ",
-        "effectId": "increaseAllAlliesAttack200",
+        "effectId": "statModifier",
+        "statChanges": [{ "target": "allAllies", "stat": "attack", "amount": 200 }],
+        "duration": "turn",
         "condition": "攻撃時",
         "cost": { "magic": 2 },
         "costText": "魔力2",
@@ -1764,6 +1768,12 @@ const characterCardData = {
       {
         "name": "ヒーローへの憧れ",
         "condition": "自分のメインフェイズ時",
+        "effectId": "statModifier",
+        "statChanges": [
+          { "target": "self", "stat": "attack", "amount": 200 },
+          { "target": "self", "stat": "defense", "amount": 200 }
+        ],
+        "duration": "turn",
         "description": "このキャラの攻撃力と防御力を+200する。"
       }
     ],
@@ -4216,6 +4226,25 @@ function showBattleScreen() {
     cardActionOverlay.hidden = false;
   }
 
+  function applyStatModifierEffect(effect, sourceEntry, side = "player") {
+    const changes = Array.isArray(effect.statChanges) ? effect.statChanges : [];
+    const allies = side === "player" ? fieldCards : opponentFieldCards;
+    for (const change of changes) {
+      const targets = change.target === "self"
+        ? [sourceEntry]
+        : change.target === "allAllies"
+          ? allies.filter(Boolean)
+          : [];
+      for (const target of targets) {
+        const card = characterCardData[target?.id] || {};
+        const key = change.stat === "defense" ? "currentDefense" : "currentAttack";
+        const base = change.stat === "defense" ? card.defense : card.attack;
+        target[key] = Number(target[key] ?? base ?? 0) + Number(change.amount || 0);
+      }
+    }
+    renderBattleCards();
+  }
+
   async function resolveAttackEffects(attacker, attackerCard, attackerIndex) {
     for (const effect of attackerCard.effects || []) {
       if (effect.condition !== "攻撃時") continue;
@@ -4239,19 +4268,8 @@ function showBattleScreen() {
           }
         }
 
-        if (effect.effectId === "increaseAttack500") {
-          attacker.currentAttack = (attacker.currentAttack ?? attackerCard.attack ?? 0) + 500;
-          renderBattleCards();
-          return;
-        }
-
-        if (effect.effectId === "increaseAllAlliesAttack200") {
-          fieldCards.forEach((ally) => {
-            if (!ally) return;
-            const allyCard = characterCardData[ally.id] || {};
-            ally.currentAttack = (ally.currentAttack ?? allyCard.attack ?? 0) + 200;
-          });
-          renderBattleCards();
+        if (effect.effectId === "statModifier") {
+          applyStatModifierEffect(effect, attacker, "player");
           return;
         }
 
@@ -5083,7 +5101,7 @@ function showBattleScreen() {
       richValues[prefix + "cost"] = cost.replace(/\b(magic|heaven|nether|imagination)(?=\d|$)/gi, (key) => names[key.toLowerCase()] || key);
       richValues[prefix + "description"] = effect.description || "";
       const usedThisTurn = entry?.effectUseTurns?.[index] === turn;
-      return '<section class="detail-effect"><strong data-ruby-key="' + prefix + 'name"></strong>' + addField("条件", richValues[prefix + "condition"], prefix + "condition") + addField("消費", richValues[prefix + "cost"], prefix + "cost") + addField("効果", richValues[prefix + "description"], prefix + "description") + ((getDeckSearchConfig(effect) || ["cuteSacrificeBeasts", "fusioDangerousBrat"].includes(effect.effectId)) && effect.condition === "自分のメインフェイズ時" ? '<button type="button" class="detail-effect-use" data-effect-index="' + index + '"' + (usedThisTurn || phase !== "main" || effect.effectId === "cuteSacrificeBeasts" && Number(entry?.resources?.magic ?? card.resources?.magic ?? 0) < Number(effect.cost?.magic || 0) || effect.effectId === "fusioDangerousBrat" && (Number(entry?.resources?.magic ?? card.resources?.magic ?? 0) < Number(effect.cost?.magic || 0) || Number(entry?.resources?.heaven ?? card.resources?.heaven ?? 0) < Number(effect.cost?.heaven || 0)) ? ' disabled' : '') + '>使用</button>' : "") + '</section>';
+      return '<section class="detail-effect"><strong data-ruby-key="' + prefix + 'name"></strong>' + addField("条件", richValues[prefix + "condition"], prefix + "condition") + addField("消費", richValues[prefix + "cost"], prefix + "cost") + addField("効果", richValues[prefix + "description"], prefix + "description") + ((getDeckSearchConfig(effect) || ["cuteSacrificeBeasts", "fusioDangerousBrat", "statModifier"].includes(effect.effectId)) && effect.condition === "自分のメインフェイズ時" ? '<button type="button" class="detail-effect-use" data-effect-index="' + index + '"' + (usedThisTurn || phase !== "main" || effect.effectId === "cuteSacrificeBeasts" && Number(entry?.resources?.magic ?? card.resources?.magic ?? 0) < Number(effect.cost?.magic || 0) || effect.effectId === "fusioDangerousBrat" && (Number(entry?.resources?.magic ?? card.resources?.magic ?? 0) < Number(effect.cost?.magic || 0) || Number(entry?.resources?.heaven ?? card.resources?.heaven ?? 0) < Number(effect.cost?.heaven || 0)) ? ' disabled' : '') + '>使用</button>' : "") + '</section>';
     }).join("");
     actionType.textContent = category;
     actionName.textContent = "";
@@ -5169,6 +5187,20 @@ function showBattleScreen() {
             entry.effectUseTurns[effectIndex] = turn;
             button.disabled = true;
             activateDeckSearchEffect(index, effect);
+          } else if (effect.effectId === "statModifier") {
+            const costs = Object.entries(effect.cost || {});
+            const resources = { ...(entry.resources || card.resources || {}) };
+            if (costs.some(([key, value]) => Number(resources[key] || 0) < Number(value || 0))) return;
+            entry.effectUseTurns = entry.effectUseTurns || {};
+            entry.effectUseTurns[effectIndex] = turn;
+            button.disabled = true;
+            activateOptionalEffect(effect, playerFieldArea.querySelectorAll(".card-slot")[index], "player", async () => {
+              for (const [key, value] of costs) {
+                resources[key] = Number(resources[key] || 0) - Number(value || 0);
+              }
+              entry.resources = resources;
+              applyStatModifierEffect(effect, entry, "player");
+            });
           }
         });
       });
