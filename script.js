@@ -3500,11 +3500,11 @@ function showBattleScreen() {
   const battleMenuOverlay = game.querySelector(".battle-menu-overlay");
   const closeBattleMenu = () => {
     battleMenuOverlay.hidden = true;
-    battleMenuButton?.focus();
+    battleMenuButton?.focus({ preventScroll: true });
   };
   battleMenuButton?.addEventListener("click", () => {
     battleMenuOverlay.hidden = false;
-    battleMenuOverlay.querySelector(".battle-menu-close")?.focus();
+    battleMenuOverlay.querySelector(".battle-menu-close")?.focus({ preventScroll: true });
   });
   battleMenuOverlay.querySelector(".battle-menu-close")?.addEventListener("click", closeBattleMenu);
   battleMenuOverlay.querySelector(".battle-menu-backdrop")?.addEventListener("click", closeBattleMenu);
