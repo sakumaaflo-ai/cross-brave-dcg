@@ -3910,6 +3910,13 @@ body {
 .effect-confirm-overlay {
   z-index: 120;
 }
+.growth-target-glow {
+  z-index: 6 !important;
+  filter: brightness(1.18);
+  box-shadow: 0 0 7px 3px rgba(255, 218, 72, .98),
+              0 0 17px 7px rgba(255, 205, 45, .78),
+              0 0 30px 11px rgba(255, 190, 25, .48) !important;
+}
 .effect-glow-player {
   z-index: 6 !important;
   filter: brightness(1.2);
