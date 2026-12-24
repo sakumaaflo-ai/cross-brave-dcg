@@ -3487,7 +3487,7 @@ function showBattleScreen() {
     null,
     { id: "card995ce90d", currentHealth: 6, resources: { magic: 7 } },
     null,
-    { id: "cardac570e3a", currentHealth: 6, resources: {} }
+    { id: "card6a021166", currentHealth: 2, resources: {} }
   ];
   let opponentRetireCount = 0;
   let playerRetireCount = 0;
@@ -4027,9 +4027,9 @@ function showBattleScreen() {
           const point = document.elementFromPoint(event.clientX, event.clientY);
           const targetSlot = point?.closest(".opponent-field .card-slot");
           const enemyExists = opponentFieldCards.some(Boolean);
-          const allowedAttackTargets = getNormalAttackTargetIndices(opponentFieldCards);
+          const draggingAttacker = selectedFieldIndex === null ? null : fieldCards[selectedFieldIndex];
           opponentFieldArea.querySelectorAll(".card-slot").forEach((slot, targetIndex) => {
-            slot.classList.toggle("attack-target", enemyExists && allowedAttackTargets.includes(targetIndex) && slot === targetSlot);
+            slot.classList.toggle("attack-target", enemyExists && canAttackEnemy(draggingAttacker, targetIndex) && slot === targetSlot);
           });
           const rect = opponentFieldArea.getBoundingClientRect();
           const overOpponentField = event.clientX >= rect.left && event.clientX <= rect.right && event.clientY >= rect.top && event.clientY <= rect.bottom;
@@ -4068,7 +4068,7 @@ function showBattleScreen() {
           }
           if (cancelled) {
             selectedFieldIndex = null;
-          } else if (enemyExists && targetIndex >= 0 && getNormalAttackTargetIndices(opponentFieldCards).includes(targetIndex)) {
+          } else if (enemyExists && targetIndex >= 0 && canAttackEnemy(fieldCards[selectedFieldIndex], targetIndex)) {
             await resolveNormalAttack(targetIndex);
           } else if (validBaseAttack) {
             await resolveBaseAttack();
