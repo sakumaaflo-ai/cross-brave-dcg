@@ -322,7 +322,9 @@ const characterCardData = {
     "effects": [
       {
         "name": "融け合いし力",
+        "effectId": "meltUltimatePower",
         "condition": "自分のメインフェイズ時",
+        "cost": { "magic": 3, "heaven": 3, "nether": 3 },
         "costText": "魔力3／天力3／冥力3",
         "description": "敵3体をリタイアさせる。"
       }
@@ -3912,7 +3914,7 @@ function showBattleScreen() {
             const chosen = battleFieldSelection.selected[targetStep.key] || [];
             const already = chosen.some((item) => item.side === "opponent" && item.index === index);
             battleFieldSelection.selected[targetStep.key] = targetStep.multiple
-              ? (already ? chosen.filter((item) => !(item.side === "opponent" && item.index === index)) : [...chosen, { side: "opponent", index }])
+              ? (already ? chosen.filter((item) => !(item.side === "opponent" && item.index === index)) : (chosen.length >= (targetStep.maxSelections ?? Infinity) ? chosen : [...chosen, { side: "opponent", index }]))
               : [{ side: "opponent", index }];
             battleFieldSelection.updatePrompt?.();
             return;
@@ -3949,7 +3951,7 @@ function showBattleScreen() {
             const chosen = battleFieldSelection.selected[targetStep.key] || [];
             const already = chosen.some((item) => item.side === "player" && item.index === index);
             battleFieldSelection.selected[targetStep.key] = targetStep.multiple
-              ? (already ? chosen.filter((item) => !(item.side === "player" && item.index === index)) : [...chosen, { side: "player", index }])
+              ? (already ? chosen.filter((item) => !(item.side === "player" && item.index === index)) : (chosen.length >= (targetStep.maxSelections ?? Infinity) ? chosen : [...chosen, { side: "player", index }]))
               : [{ side: "player", index }];
             battleFieldSelection.updatePrompt?.();
             return;
@@ -5124,7 +5126,7 @@ function showBattleScreen() {
       richValues[prefix + "cost"] = cost.replace(/\b(magic|heaven|nether|imagination)(?=\d|$)/gi, (key) => names[key.toLowerCase()] || key);
       richValues[prefix + "description"] = effect.description || "";
       const usedThisTurn = entry?.effectUseTurns?.[index] === turn;
-      return '<section class="detail-effect"><strong data-ruby-key="' + prefix + 'name"></strong>' + addField("条件", richValues[prefix + "condition"], prefix + "condition") + addField("消費", richValues[prefix + "cost"], prefix + "cost") + addField("効果", richValues[prefix + "description"], prefix + "description") + ((getDeckSearchConfig(effect) || ["cuteSacrificeBeasts", "fusioDangerousBrat", "statModifier"].includes(effect.effectId)) && effect.condition === "自分のメインフェイズ時" ? '<button type="button" class="detail-effect-use" data-effect-index="' + index + '"' + (usedThisTurn || phase !== "main" || !canPayResourceCost(entry, card, effect.cost) ? ' disabled' : '') + '>使用</button>' : "") + '</section>';
+      return '<section class="detail-effect"><strong data-ruby-key="' + prefix + 'name"></strong>' + addField("条件", richValues[prefix + "condition"], prefix + "condition") + addField("消費", richValues[prefix + "cost"], prefix + "cost") + addField("効果", richValues[prefix + "description"], prefix + "description") + ((getDeckSearchConfig(effect) || ["cuteSacrificeBeasts", "fusioDangerousBrat", "statModifier", "meltUltimatePower"].includes(effect.effectId)) && effect.condition === "自分のメインフェイズ時" ? '<button type="button" class="detail-effect-use" data-effect-index="' + index + '"' + (usedThisTurn || phase !== "main" || !canPayResourceCost(entry, card, effect.cost) ? ' disabled' : '') + '>使用</button>' : "") + '</section>';
     }).join("");
     actionType.textContent = category;
     actionName.textContent = "";
@@ -5205,6 +5207,8 @@ function showBattleScreen() {
             activateCuteSacrificeEffect(index, effect);
           } else if (effect.effectId === "fusioDangerousBrat") {
             activateFushioEffect(index, effect);
+          } else if (effect.effectId === "meltUltimatePower") {
+            activateMeltUltimateEffect(index, effect);
           } else if (getDeckSearchConfig(effect)) {
             entry.effectUseTurns = entry.effectUseTurns || {};
             entry.effectUseTurns[effectIndex] = turn;
@@ -5441,6 +5445,60 @@ function showBattleScreen() {
         prompt: "対象の敵を選択してください。"
       }
     ]).then((choice) => choice ? { beasts: choice.beasts || [], enemy: choice.enemy?.[0] ?? null } : null);
+  }
+
+  async function activateMeltUltimateEffect(fieldIndex, effect) {
+    const sourceEntry = fieldCards[fieldIndex];
+    const sourceCard = sourceEntry && characterCardData[sourceEntry.id];
+    if (!sourceEntry || !sourceCard || owner !== "player" || phase !== "main") return;
+    if (!canPayResourceCost(sourceEntry, sourceCard, effect.cost)) return;
+
+    const availableEnemies = opponentFieldCards.filter(Boolean).length;
+    if (availableEnemies < 3) {
+      window.alert("対象にできる敵が3体いません。");
+      return;
+    }
+
+    const sourceElement = playerFieldArea.querySelectorAll(".card-slot")[fieldIndex];
+    actionButtons.querySelectorAll("button").forEach((button) => button.disabled = true);
+
+    const choice = await chooseBattleFieldTargets([{
+      key: "enemies",
+      side: "opponent",
+      multiple: true,
+      minSelections: 3,
+      maxSelections: 3,
+      prompt: "リタイアさせる敵3体を選択してください。"
+    }]);
+
+    if (!choice || choice.enemies?.length !== 3 || fieldCards[fieldIndex] !== sourceEntry) {
+      actionButtons.querySelectorAll("button").forEach((button) => button.disabled = false);
+      return;
+    }
+
+    const targets = choice.enemies.map((index) => ({ index, entry: opponentFieldCards[index] }));
+    if (targets.some((target) => !target.entry)) {
+      actionButtons.querySelectorAll("button").forEach((button) => button.disabled = false);
+      renderBattleCards();
+      return;
+    }
+
+    sourceEntry.effectUseTurns = sourceEntry.effectUseTurns || {};
+    const effectIndex = (sourceCard.effects || []).indexOf(effect);
+    if (effectIndex >= 0) sourceEntry.effectUseTurns[effectIndex] = turn;
+
+    await activateManualEffect(effect, sourceElement, "player", async () => {
+      consumeResourceCost(sourceEntry, sourceCard, sourceElement, effect.cost);
+      for (const target of targets) {
+        if (opponentFieldCards[target.index] !== target.entry) continue;
+        opponentFieldCards[target.index] = null;
+        sendCardToGraveyard("opponent", "retire", target.entry);
+      }
+      updateRetireCounts();
+      renderBattleCards();
+    });
+
+    actionButtons.querySelectorAll("button").forEach((button) => button.disabled = false);
   }
 
   async function activateFushioEffect(fieldIndex, effect) {
