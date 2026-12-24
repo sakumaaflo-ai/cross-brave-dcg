@@ -4521,7 +4521,12 @@ function showBattleScreen() {
       const stats = document.createElement("div");
       stats.className = "battle-card-stats";
       const isPlayerEntry = fieldCards.includes(entry);
-      const attackValue = getEffectiveAttack(entry, isPlayerEntry ? fieldCards : opponentFieldCards);
+      const isOpponentEntry = opponentFieldCards.includes(entry);
+      const attackValue = isPlayerEntry
+        ? getEffectiveAttack(entry, fieldCards)
+        : isOpponentEntry
+          ? getEffectiveAttack(entry, opponentFieldCards)
+          : (entry.currentAttack ?? card.attack);
       const defenseValue = getEffectiveDefense(entry);
       const attackText = document.createElement("span");
       attackText.textContent = attackValue ?? "—";
