@@ -5101,7 +5101,7 @@ function showBattleScreen() {
       richValues[prefix + "cost"] = cost.replace(/\b(magic|heaven|nether|imagination)(?=\d|$)/gi, (key) => names[key.toLowerCase()] || key);
       richValues[prefix + "description"] = effect.description || "";
       const usedThisTurn = entry?.effectUseTurns?.[index] === turn;
-      return '<section class="detail-effect"><strong data-ruby-key="' + prefix + 'name"></strong>' + addField("条件", richValues[prefix + "condition"], prefix + "condition") + addField("消費", richValues[prefix + "cost"], prefix + "cost") + addField("効果", richValues[prefix + "description"], prefix + "description") + ((getDeckSearchConfig(effect) || ["cuteSacrificeBeasts", "fusioDangerousBrat", "statModifier"].includes(effect.effectId)) && effect.condition === "自分のメインフェイズ時" ? '<button type="button" class="detail-effect-use" data-effect-index="' + index + '"' + (usedThisTurn || phase !== "main" || effect.effectId === "cuteSacrificeBeasts" && Number(entry?.resources?.magic ?? card.resources?.magic ?? 0) < Number(effect.cost?.magic || 0) || effect.effectId === "fusioDangerousBrat" && (Number(entry?.resources?.magic ?? card.resources?.magic ?? 0) < Number(effect.cost?.magic || 0) || Number(entry?.resources?.heaven ?? card.resources?.heaven ?? 0) < Number(effect.cost?.heaven || 0)) ? ' disabled' : '') + '>使用</button>' : "") + '</section>';
+      return '<section class="detail-effect"><strong data-ruby-key="' + prefix + 'name"></strong>' + addField("条件", richValues[prefix + "condition"], prefix + "condition") + addField("消費", richValues[prefix + "cost"], prefix + "cost") + addField("効果", richValues[prefix + "description"], prefix + "description") + ((getDeckSearchConfig(effect) || ["cuteSacrificeBeasts", "fusioDangerousBrat", "statModifier"].includes(effect.effectId)) && effect.condition === "自分のメインフェイズ時" ? '<button type="button" class="detail-effect-use" data-effect-index="' + index + '"' + (usedThisTurn || phase !== "main" || effect.effectId === "cuteSacrificeBeasts" && Number(entry?.resources?.magic ?? card.resources?.magic ?? 0) < Number(effect.cost?.magic || 0) || effect.effectId === "fusioDangerousBrat" && (Number(entry?.resources?.magic ?? card.resources?.magic ?? 0) < Number(effect.cost?.magic || 0) || Number(entry?.resources?.heaven ?? card.resources?.heaven ?? 0) < Number(effect.cost?.heaven || 0)) || effect.effectId === "statModifier" && Object.entries(effect.cost || {}).some(([key, value]) => Number(entry?.resources?.[key] ?? card.resources?.[key] ?? 0) < Number(value || 0)) ? ' disabled' : '') + '>使用</button>' : "") + '</section>';
     }).join("");
     actionType.textContent = category;
     actionName.textContent = "";
@@ -5197,6 +5197,10 @@ function showBattleScreen() {
             activateOptionalEffect(effect, playerFieldArea.querySelectorAll(".card-slot")[index], "player", async () => {
               for (const [key, value] of costs) {
                 resources[key] = Number(resources[key] || 0) - Number(value || 0);
+                const sourceCard = playerFieldArea.querySelectorAll(".card-slot")[index]?.querySelector(".game-card");
+                const resourceValue = sourceCard?.querySelector('[data-resource="' + key + '"]');
+                if (resourceValue) resourceValue.textContent = (resourceShortNames[key] || key) + resources[key];
+                if (value && sourceCard) showResourceChange(sourceCard, key, -Number(value));
               }
               entry.resources = resources;
               applyStatModifierEffect(effect, entry, "player");
