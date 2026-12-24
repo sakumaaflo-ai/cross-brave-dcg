@@ -744,7 +744,9 @@ const characterCardData = {
     "effects": [
       {
         "name": "投げ斧の乱舞",
+        "effectId": "tomahawkAllEnemies",
         "condition": "自分のメインフェイズ時",
+        "cost": { "magic": 4 },
         "costText": "魔力4",
         "description": "このターンこのキャラは敵全員に1回ずつ攻撃できる。このターンこのキャラはスキルを使えない。"
       }
@@ -3829,7 +3831,8 @@ function showBattleScreen() {
       button.appendChild(createBattleCardFace(card, { currentHealth: card.health }));
       if (card.type === "skill") {
         button.classList.add("is-skill-card");
-        if (pendingAction === "attack-target" && owner === "player" && phase === "battle") button.classList.add("attack-skill-target");
+        const selectedAttacker = selectedFieldIndex === null ? null : fieldCards[selectedFieldIndex];
+        if (pendingAction === "attack-target" && owner === "player" && phase === "battle" && !isTomahawkMultiAttack(selectedAttacker)) button.classList.add("attack-skill-target");
       }
       if (drawReturnMode) button.classList.add("draw-selectable");
       button.addEventListener("click", (event) => {
@@ -3920,7 +3923,10 @@ function showBattleScreen() {
       banner.textContent = "BASE ATTACK!!";
       opponentFieldArea.appendChild(banner);
     }
-    const normalAttackTargets = getNormalAttackTargetIndices(opponentFieldCards);
+    const normalAttackTargets = getNormalAttackTargetIndices(opponentFieldCards).filter((index) => {
+      const attacker = selectedFieldIndex === null ? null : fieldCards[selectedFieldIndex];
+      return pendingAction === "attack-target" && canAttackEnemy(attacker, index);
+    });
     [...opponentFieldArea.querySelectorAll(".card-slot")].forEach((slot, index) => {
       slot.innerHTML = "";
       slot.classList.toggle("occupied", !!opponentFieldCards[index]);
@@ -3947,7 +3953,7 @@ function showBattleScreen() {
             return;
           }
           if (pendingAction === "attack-target" && selectedFieldIndex !== null) {
-            if (getNormalAttackTargetIndices(opponentFieldCards).includes(index)) resolveNormalAttack(index);
+            if (canAttackEnemy(fieldCards[selectedFieldIndex], index)) resolveNormalAttack(index);
           } else {
             showOpponentFieldCardDetails(index);
           }
@@ -4222,7 +4228,7 @@ function showBattleScreen() {
     const user = fieldCards[selectedFieldIndex];
     const skillEntry = handCards[handIndex];
     const skill = skillEntry && skillCardData[skillEntry.id];
-    if (!user || !hasAttackRemaining(user) || !skill) return;
+    if (!user || !hasAttackRemaining(user) || !skill || isTomahawkMultiAttack(user)) return;
     const userIndex = selectedFieldIndex;
     const source = playerHandArea.querySelector(`.battle-hand-card[data-hand-index="${handIndex}"]`)?.getBoundingClientRect();
     const targetSlot = playerFieldArea.querySelectorAll(".card-slot")[userIndex];
@@ -4539,8 +4545,24 @@ function showBattleScreen() {
     return entry?.extraAttacksTurn === turn ? 2 : 1;
   }
 
+  function isTomahawkMultiAttack(entry) {
+    return entry?.tomahawkAllEnemiesTurn === turn;
+  }
+
+  function canAttackEnemy(entry, enemyIndex) {
+    if (!entry || !opponentFieldCards[enemyIndex] || !getNormalAttackTargetIndices(opponentFieldCards).includes(enemyIndex)) return false;
+    if (isTomahawkMultiAttack(entry)) {
+      return !entry.tomahawkAttackResolving && !(entry.tomahawkAttackedTargets || []).includes(opponentFieldCards[enemyIndex]);
+    }
+    return hasAttackRemaining(entry);
+  }
+
   function hasAttackRemaining(entry) {
     if (!entry) return false;
+    if (isTomahawkMultiAttack(entry)) {
+      const attacked = entry.tomahawkAttackedTargets || [];
+      return opponentFieldCards.some((enemy, index) => enemy && !attacked.includes(enemy) && getNormalAttackTargetIndices(opponentFieldCards).includes(index));
+    }
     const used = Number(entry.attacksUsedThisTurn ?? (entry.attackUsed ? 1 : 0));
     return used < getAttackLimit(entry);
   }
@@ -5188,7 +5210,7 @@ function showBattleScreen() {
       richValues[prefix + "cost"] = cost.replace(/\b(magic|heaven|nether|imagination)(?=\d|$)/gi, (key) => names[key.toLowerCase()] || key);
       richValues[prefix + "description"] = effect.description || "";
       const usedThisTurn = entry?.effectUseTurns?.[index] === turn;
-      return '<section class="detail-effect"><strong data-ruby-key="' + prefix + 'name"></strong>' + addField("条件", richValues[prefix + "condition"], prefix + "condition") + addField("消費", richValues[prefix + "cost"], prefix + "cost") + addField("効果", richValues[prefix + "description"], prefix + "description") + ((getDeckSearchConfig(effect) || ["cuteSacrificeBeasts", "fusioDangerousBrat", "statModifier", "meltUltimatePower", "meltMagicFlight"].includes(effect.effectId)) && effect.condition === "自分のメインフェイズ時" ? '<button type="button" class="detail-effect-use" data-effect-index="' + index + '"' + (usedThisTurn || phase !== "main" || !canPayResourceCost(entry, card, effect.cost) ? ' disabled' : '') + '>使用</button>' : "") + '</section>';
+      return '<section class="detail-effect"><strong data-ruby-key="' + prefix + 'name"></strong>' + addField("条件", richValues[prefix + "condition"], prefix + "condition") + addField("消費", richValues[prefix + "cost"], prefix + "cost") + addField("効果", richValues[prefix + "description"], prefix + "description") + ((getDeckSearchConfig(effect) || ["cuteSacrificeBeasts", "fusioDangerousBrat", "statModifier", "meltUltimatePower", "meltMagicFlight", "tomahawkAllEnemies"].includes(effect.effectId)) && effect.condition === "自分のメインフェイズ時" ? '<button type="button" class="detail-effect-use" data-effect-index="' + index + '"' + (usedThisTurn || phase !== "main" || !canPayResourceCost(entry, card, effect.cost) ? ' disabled' : '') + '>使用</button>' : "") + '</section>';
     }).join("");
     actionType.textContent = category;
     actionName.textContent = "";
@@ -5273,6 +5295,8 @@ function showBattleScreen() {
             activateFushioEffect(index, effect);
           } else if (effect.effectId === "meltUltimatePower") {
             activateMeltUltimateEffect(index, effect);
+          } else if (effect.effectId === "tomahawkAllEnemies") {
+            activateTomahawkEffect(index, effect);
           } else if (getDeckSearchConfig(effect)) {
             entry.effectUseTurns = entry.effectUseTurns || {};
             entry.effectUseTurns[effectIndex] = turn;
@@ -5303,7 +5327,7 @@ function showBattleScreen() {
         playerHandArea.querySelectorAll(".battle-hand-card").forEach((button) => {
           const handEntry = handCards[Number(button.dataset.handIndex)];
           const handCard = handEntry && skillCardData[handEntry.id];
-          button.classList.toggle("attack-skill-target", !!handCard);
+          button.classList.toggle("attack-skill-target", !!handCard && !isTomahawkMultiAttack(entry));
         });
         renderBattleCards();
       });
@@ -5532,6 +5556,25 @@ function showBattleScreen() {
     await activateManualEffect(effect, sourceElement, "player", async () => {
       if (!await consumeResourceCost(sourceEntry, sourceCard, sourceElement, effect.cost)) return;
       sourceEntry.extraAttacksTurn = turn;
+      renderBattleCards();
+    });
+  }
+
+  async function activateTomahawkEffect(fieldIndex, effect) {
+    const sourceEntry = fieldCards[fieldIndex];
+    const sourceCard = sourceEntry && characterCardData[sourceEntry.id];
+    if (!sourceEntry || !sourceCard || owner !== "player" || phase !== "main" || !canPayResourceCost(sourceEntry, sourceCard, effect.cost)) return;
+    const effectIndex = (sourceCard.effects || []).indexOf(effect);
+    if (effectIndex < 0 || sourceEntry.effectUseTurns?.[effectIndex] === turn) return;
+
+    sourceEntry.effectUseTurns = sourceEntry.effectUseTurns || {};
+    sourceEntry.effectUseTurns[effectIndex] = turn;
+    const sourceElement = playerFieldArea.querySelectorAll(".card-slot")[fieldIndex];
+    await activateManualEffect(effect, sourceElement, "player", async () => {
+      if (!await consumeResourceCost(sourceEntry, sourceCard, sourceElement, effect.cost)) return;
+      sourceEntry.tomahawkAllEnemiesTurn = turn;
+      sourceEntry.tomahawkAttackedTargets = [];
+      sourceEntry.tomahawkAttackResolving = false;
       renderBattleCards();
     });
   }
