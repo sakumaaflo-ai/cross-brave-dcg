@@ -5045,7 +5045,7 @@ function showBattleScreen() {
     showDeckSearchChoices(fieldIndex, effect, config);
   }
 
-  function showDeckSearchChoices(fieldIndex, effect, config) {
+  async function showDeckSearchChoices(fieldIndex, effect, config) {
     const sourceEntry = fieldCards[fieldIndex];
     if (!sourceEntry || owner !== "player") return;
     murefaPendingChoice = null;
@@ -5109,16 +5109,17 @@ function showBattleScreen() {
     });
 
     if (!filteredAvailable.length) {
-      battleSearchResults.innerHTML = "";
-      const emptyMessage = document.createElement("div");
-      emptyMessage.className = "murefa-search-zone-empty";
-      emptyMessage.textContent = "該当カードがありません。";
-      battleSearchResults.appendChild(emptyMessage);
       cardActionOverlay.classList.remove("murefa-effect-active");
-      cardActionOverlay.querySelector(".battle-card-action-close").hidden = false;
       deckSearchGlowFieldIndex = null;
       const sourceCard = playerFieldArea.querySelectorAll(".card-slot")[fieldIndex]?.querySelector(".game-card");
       sourceCard?.classList.remove("effect-glow-player");
+      closeBattleCardActions();
+      if (zones.includes("deck")) {
+        shuffleDeck(battleDeck);
+        renderDeckCounts();
+        await animateDeckShuffle();
+      }
+      window.alert("該当カードがありません。");
       return;
     }
 
