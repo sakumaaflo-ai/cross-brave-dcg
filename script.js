@@ -4490,6 +4490,21 @@ function showBattleScreen() {
     }
   }
 
+  function canPayResourceCost(entry, card, cost = {}) {
+    const resources = entry?.resources || card?.resources || {};
+    return Object.entries(cost).every(([key, value]) => Number(resources[key] || 0) >= Number(value || 0));
+  }
+
+  function consumeResourceCost(entry, card, cardElement, cost = {}) {
+    if (!entry || !card || !canPayResourceCost(entry, card, cost)) return false;
+    const resourceCard = cardElement?.querySelector(".game-card") || cardElement;
+    for (const [key, value] of Object.entries(cost)) {
+      const amount = Number(value || 0);
+      if (amount > 0) applyResourceChange(entry, card, resourceCard, key, -amount);
+    }
+    return true;
+  }
+
   function createHealthPips(card, entry = {}) {
     const healthArea = document.createElement("div");
     healthArea.className = "battle-card-health";
@@ -5108,7 +5123,7 @@ function showBattleScreen() {
       richValues[prefix + "cost"] = cost.replace(/\b(magic|heaven|nether|imagination)(?=\d|$)/gi, (key) => names[key.toLowerCase()] || key);
       richValues[prefix + "description"] = effect.description || "";
       const usedThisTurn = entry?.effectUseTurns?.[index] === turn;
-      return '<section class="detail-effect"><strong data-ruby-key="' + prefix + 'name"></strong>' + addField("条件", richValues[prefix + "condition"], prefix + "condition") + addField("消費", richValues[prefix + "cost"], prefix + "cost") + addField("効果", richValues[prefix + "description"], prefix + "description") + ((getDeckSearchConfig(effect) || ["cuteSacrificeBeasts", "fusioDangerousBrat", "statModifier"].includes(effect.effectId)) && effect.condition === "自分のメインフェイズ時" ? '<button type="button" class="detail-effect-use" data-effect-index="' + index + '"' + (usedThisTurn || phase !== "main" || effect.effectId === "cuteSacrificeBeasts" && Number(entry?.resources?.magic ?? card.resources?.magic ?? 0) < Number(effect.cost?.magic || 0) || effect.effectId === "fusioDangerousBrat" && (Number(entry?.resources?.magic ?? card.resources?.magic ?? 0) < Number(effect.cost?.magic || 0) || Number(entry?.resources?.heaven ?? card.resources?.heaven ?? 0) < Number(effect.cost?.heaven || 0)) || effect.effectId === "statModifier" && Object.entries(effect.cost || {}).some(([key, value]) => Number(entry?.resources?.[key] ?? card.resources?.[key] ?? 0) < Number(value || 0)) ? ' disabled' : '') + '>使用</button>' : "") + '</section>';
+      return '<section class="detail-effect"><strong data-ruby-key="' + prefix + 'name"></strong>' + addField("条件", richValues[prefix + "condition"], prefix + "condition") + addField("消費", richValues[prefix + "cost"], prefix + "cost") + addField("効果", richValues[prefix + "description"], prefix + "description") + ((getDeckSearchConfig(effect) || ["cuteSacrificeBeasts", "fusioDangerousBrat", "statModifier"].includes(effect.effectId)) && effect.condition === "自分のメインフェイズ時" ? '<button type="button" class="detail-effect-use" data-effect-index="' + index + '"' + (usedThisTurn || phase !== "main" || !canPayResourceCost(entry, card, effect.cost) ? ' disabled' : '') + '>使用</button>' : "") + '</section>';
     }).join("");
     actionType.textContent = category;
     actionName.textContent = "";
@@ -5195,21 +5210,12 @@ function showBattleScreen() {
             button.disabled = true;
             activateDeckSearchEffect(index, effect);
           } else if (effect.effectId === "statModifier") {
-            const costs = Object.entries(effect.cost || {});
-            const resources = { ...(entry.resources || card.resources || {}) };
-            if (costs.some(([key, value]) => Number(resources[key] || 0) < Number(value || 0))) return;
+            if (!canPayResourceCost(entry, card, effect.cost)) return;
             entry.effectUseTurns = entry.effectUseTurns || {};
             entry.effectUseTurns[effectIndex] = turn;
             button.disabled = true;
             activateManualEffect(effect, playerFieldArea.querySelectorAll(".card-slot")[index], "player", async () => {
-              for (const [key, value] of costs) {
-                resources[key] = Number(resources[key] || 0) - Number(value || 0);
-                const sourceCard = playerFieldArea.querySelectorAll(".card-slot")[index]?.querySelector(".game-card");
-                const resourceValue = sourceCard?.querySelector('[data-resource="' + key + '"]');
-                if (resourceValue) resourceValue.textContent = (resourceShortNames[key] || key) + resources[key];
-                if (value && sourceCard) showResourceChange(sourceCard, key, -Number(value));
-              }
-              entry.resources = resources;
+              consumeResourceCost(entry, card, playerFieldArea.querySelectorAll(".card-slot")[index], effect.cost);
               applyStatModifierEffect(effect, entry, "player");
             });
           }
@@ -5440,10 +5446,9 @@ function showBattleScreen() {
     const sourceEntry = fieldCards[fieldIndex];
     const sourceCard = sourceEntry && characterCardData[sourceEntry.id];
     if (!sourceEntry || !sourceCard || owner !== "player" || phase !== "main") return;
-    const resources = { ...(sourceEntry.resources || sourceCard.resources || {}) };
     const magicCost = Number(effect.cost?.magic || 0);
     const heavenCost = Number(effect.cost?.heaven || 0);
-    if (Number(resources.magic || 0) < magicCost || Number(resources.heaven || 0) < heavenCost) return;
+    if (!canPayResourceCost(sourceEntry, sourceCard, effect.cost)) return;
     if (!opponentFieldCards.some(Boolean)) {
       window.alert("ダメージを与える敵がいません。");
       return;
@@ -5467,11 +5472,6 @@ function showBattleScreen() {
     if (effectIndex >= 0) sourceEntry.effectUseTurns[effectIndex] = turn;
 
     await activateOptionalEffect(effect, sourceElement, "player", async () => {
-      resources.magic = Number(resources.magic || 0) - magicCost;
-      resources.heaven = Number(resources.heaven || 0) - heavenCost;
-      sourceEntry.resources = resources;
-      const sourceFace = sourceElement?.querySelector(".game-card");
-
       const targetIndex = choice.enemy?.[0];
       const target = opponentFieldCards[targetIndex];
       if (!target) { renderBattleCards(); return; }
@@ -5479,20 +5479,14 @@ function showBattleScreen() {
       const targetSlot = opponentFieldArea.querySelectorAll(".card-slot")[targetIndex];
 
       // 1つ目の消費演出と同時にダメージを発生させ、2つ目の消費演出だけ少し遅らせる。
-      if (magicCost) {
-        const magicValue = sourceFace?.querySelector('[data-resource="magic"]');
-        if (magicValue) magicValue.textContent = "魔" + resources.magic;
-        showResourceChange(sourceFace, "magic", -magicCost);
-      }
+      if (magicCost) consumeResourceCost(sourceEntry, sourceCard, sourceElement, { magic: magicCost });
       target.currentHealth = Math.max(0, (target.currentHealth ?? targetCard.health ?? 0) - 2);
       showDamageNumber(targetSlot, 2);
       const damageFlash = playDamageFlash(targetSlot);
 
       if (heavenCost) {
         if (magicCost) await waitForDrawMotion(300);
-        const heavenValue = sourceFace?.querySelector('[data-resource="heaven"]');
-        if (heavenValue) heavenValue.textContent = "天" + resources.heaven;
-        showResourceChange(sourceFace, "heaven", -heavenCost);
+        consumeResourceCost(sourceEntry, sourceCard, sourceElement, { heaven: heavenCost });
       }
       await damageFlash;
       if (target.currentHealth <= 0 && opponentFieldCards[targetIndex] === target) {
@@ -5509,9 +5503,8 @@ function showBattleScreen() {
     const sourceEntry = fieldCards[fieldIndex];
     const sourceCard = sourceEntry && characterCardData[sourceEntry.id];
     if (!sourceEntry || !sourceCard || owner !== "player" || phase !== "main") return;
-    const resources = { ...(sourceEntry.resources || sourceCard.resources || {}) };
     const cost = Number(effect.cost?.magic || 0);
-    if (Number(resources.magic || 0) < cost) return;
+    if (!canPayResourceCost(sourceEntry, sourceCard, effect.cost)) return;
     const sourceElement = playerFieldArea.querySelectorAll(".card-slot")[fieldIndex];
     actionButtons.querySelectorAll("button").forEach((button) => button.disabled = true);
 
@@ -5526,15 +5519,10 @@ function showBattleScreen() {
     const effectIndex = (sourceCard.effects || []).indexOf(effect);
     if (effectIndex >= 0) sourceEntry.effectUseTurns[effectIndex] = turn;
     await activateOptionalEffect(effect, sourceElement, "player", async () => {
-      resources.magic = Number(resources.magic || 0) - cost;
-      sourceEntry.resources = resources;
       const target = opponentFieldCards[choice.enemy];
       if (!target) { renderBattleCards(); return; }
-      const sourceFace = sourceElement?.querySelector(".game-card");
-      const resourceValue = sourceFace?.querySelector('[data-resource="magic"]');
-      if (resourceValue) resourceValue.textContent = "魔" + resources.magic;
       if (cost) {
-        showResourceChange(sourceFace, "magic", -cost);
+        consumeResourceCost(sourceEntry, sourceCard, sourceElement, effect.cost);
         // 魔力消費の表示が終わってから、リタイア処理へ進む。
         await waitForDrawMotion(950);
       }
