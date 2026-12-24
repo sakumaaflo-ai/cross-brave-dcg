@@ -4645,7 +4645,7 @@ function showBattleScreen() {
     const defenderCard = characterCardData[enemy.id] || {};
     await resolveAttackEffects(attacker, attackerCard, attackerIndex);
     if (!opponentFieldCards[enemyIndex]) {
-      attacker.attackUsed = true;
+      consumeAttackRight(attacker);
       pendingAction = null;
       selectedFieldIndex = null;
       playerHandArea.classList.remove("attack-skill-selecting");
@@ -4660,7 +4660,7 @@ function showBattleScreen() {
     const damage = Math.max(0, calculatedDamage - damageReduction);
     const defenderHealthBeforeAttack = enemy.currentHealth ?? defenderCard.health ?? 0;
     const breakthrough = damage > defenderHealthBeforeAttack;
-    attacker.attackUsed = true;
+    consumeAttackRight(attacker);
     pendingAction = null;
     selectedFieldIndex = null;
     playerHandArea.classList.remove("attack-skill-selecting");
