@@ -4332,6 +4332,7 @@ function showBattleScreen() {
     selectedFieldIndex = null;
     playerHandArea.classList.remove("attack-skill-selecting");
     playerHandArea.querySelectorAll(".battle-hand-card").forEach((button) => button.classList.remove("attack-skill-target"));
+    deckSearchGlowFieldIndex = userIndex;
     renderBattleCards();
 
     const source = playerHandArea.querySelector(`.battle-hand-card[data-hand-index="${handIndex}"]`)?.getBoundingClientRect();
@@ -4408,6 +4409,7 @@ function showBattleScreen() {
       }, true, false);
     } finally {
       skillOnField?.remove();
+      deckSearchGlowFieldIndex = null;
     }
 
     sendCardToGraveyard("player", "retire", skillEntry);
