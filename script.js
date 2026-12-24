@@ -3463,6 +3463,21 @@ function showBattleScreen() {
       </div>
 
       <button class="battle-menu" aria-label="メニュー">≡</button>
+      <div class="battle-menu-overlay" hidden>
+        <div class="battle-menu-backdrop"></div>
+        <section class="battle-menu-panel" role="dialog" aria-modal="true" aria-label="対戦メニュー">
+          <div class="battle-menu-heading">
+            <h2>MENU</h2>
+            <button type="button" class="battle-menu-close" aria-label="メニューを閉じる">×</button>
+          </div>
+          <div class="battle-menu-items">
+            <button type="button" data-menu-action="surrender">降参</button>
+            <button type="button" data-menu-action="retry">やり直す <small>CPU戦のみ</small></button>
+            <button type="button" data-menu-action="deck">使用デッキ確認</button>
+            <button type="button" class="is-unimplemented" disabled>サウンド設定 <small>未実装</small></button>
+          </div>
+        </section>
+      </div>
       <div class="card-detail-overlay" hidden>
         <div class="card-detail base-detail">
           <button class="card-detail-close">閉じる</button>
@@ -3481,6 +3496,19 @@ function showBattleScreen() {
     </div>
   `;
 
+  const battleMenuButton = game.querySelector(".battle-menu");
+  const battleMenuOverlay = game.querySelector(".battle-menu-overlay");
+  const closeBattleMenu = () => {
+    battleMenuOverlay.hidden = true;
+    battleMenuButton?.focus();
+  };
+  battleMenuButton?.addEventListener("click", () => {
+    battleMenuOverlay.hidden = false;
+    battleMenuOverlay.querySelector(".battle-menu-close")?.focus();
+  });
+  battleMenuOverlay.querySelector(".battle-menu-close")?.addEventListener("click", closeBattleMenu);
+  battleMenuOverlay.querySelector(".battle-menu-backdrop")?.addEventListener("click", closeBattleMenu);
+  battleMenuOverlay.querySelector(".battle-menu-panel")?.addEventListener("click", (event) => event.stopPropagation());
   const playerBase = game.querySelector(".player-base");
   const decks = getSavedDecks();
   const activeDeckId = localStorage.getItem("crossBraveActiveDeckId");
