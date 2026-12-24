@@ -4337,53 +4337,60 @@ function showBattleScreen() {
       const updatedUserCard = playerFieldArea.querySelectorAll(".card-slot")[userIndex]?.querySelector(".game-card");
       if (updatedUserCard) showResourceChange(updatedUserCard, "magic", -discountedMagicCost);
     }
+
+    let skillOnField = null;
     if (source && target) {
-      const overlay = document.createElement("div");
-      overlay.className = "battle-skill-overlay-card";
-      overlay.appendChild(createBattleCardFace(skill, {}));
-      overlay.style.left = target.left + "px";
-      overlay.style.top = (target.top - target.height * 0.55) + "px";
-      overlay.style.width = target.width + "px";
-      overlay.style.height = target.height + "px";
-      game.querySelector(".battle-board").appendChild(overlay);
+      skillOnField = document.createElement("div");
+      skillOnField.className = "battle-skill-overlay-card";
+      skillOnField.appendChild(createBattleCardFace(skill, {}));
+      skillOnField.style.left = target.left + "px";
+      skillOnField.style.top = (target.top - target.height * 0.55) + "px";
+      skillOnField.style.width = target.width + "px";
+      skillOnField.style.height = target.height + "px";
+      game.querySelector(".battle-board").appendChild(skillOnField);
       await waitForDrawMotion(700);
-      overlay.remove();
     }
 
-    if (skill.effectId === "vampireAbsorb" && drainTarget) {
-      const targetField = drainTarget.side === "player" ? fieldCards : opponentFieldCards;
-      const targetArea = drainTarget.side === "player" ? playerFieldArea : opponentFieldArea;
-      const damagedEntry = targetField[drainTarget.index];
-      if (damagedEntry) {
-        const damagedCard = characterCardData[damagedEntry.id] || {};
-        const damagedSlot = targetArea.querySelectorAll(".card-slot")[drainTarget.index];
-        damagedEntry.currentHealth = Math.max(0, Number(damagedEntry.currentHealth ?? damagedCard.health ?? 0) - 1);
-        showDamageNumber(damagedSlot, 1);
-        await playDamageFlash(damagedSlot);
-        if (damagedEntry.currentHealth <= 0 && targetField[drainTarget.index] === damagedEntry) {
-          targetField[drainTarget.index] = null;
-          sendCardToGraveyard(drainTarget.side, "retire", damagedEntry);
+    try {
+      await activateOptionalEffect({ name: skill.name }, targetSlot, "player", async () => {
+        if (skill.effectId === "vampireAbsorb" && drainTarget) {
+          const targetField = drainTarget.side === "player" ? fieldCards : opponentFieldCards;
+          const targetArea = drainTarget.side === "player" ? playerFieldArea : opponentFieldArea;
+          const damagedEntry = targetField[drainTarget.index];
+          if (damagedEntry) {
+            const damagedCard = characterCardData[damagedEntry.id] || {};
+            const damagedSlot = targetArea.querySelectorAll(".card-slot")[drainTarget.index];
+            damagedEntry.currentHealth = Math.max(0, Number(damagedEntry.currentHealth ?? damagedCard.health ?? 0) - 1);
+            showDamageNumber(damagedSlot, 1);
+            await playDamageFlash(damagedSlot);
+            if (damagedEntry.currentHealth <= 0 && targetField[drainTarget.index] === damagedEntry) {
+              targetField[drainTarget.index] = null;
+              sendCardToGraveyard(drainTarget.side, "retire", damagedEntry);
+            }
+            updateRetireCounts();
+            renderBattleCards();
+          }
         }
-        updateRetireCounts();
-        renderBattleCards();
-      }
-    }
 
-    if (skill.effectId === "vampireAbsorb" || skill.effectId === "bloodJuice") {
-      restoreUserHealthAndMagic(user, userIndex);
-    } else if (skill.effectId === "magicPotionHeal" && fieldCards[userIndex] === user) {
-      const userCard = characterCardData[user.id] || {};
-      const current = Number(user.currentHealth ?? userCard.health ?? 0);
-      applyHealthChange(user, userCard, playerFieldArea.querySelectorAll(".card-slot")[userIndex]?.querySelector(".game-card"), Math.min(3, Number(userCard.health || 0) - current));
+        if (skill.effectId === "vampireAbsorb" || skill.effectId === "bloodJuice") {
+          restoreUserHealthAndMagic(user, userIndex);
+        } else if (skill.effectId === "magicPotionHeal" && fieldCards[userIndex] === user) {
+          const userCard = characterCardData[user.id] || {};
+          const current = Number(user.currentHealth ?? userCard.health ?? 0);
+          applyHealthChange(user, userCard, playerFieldArea.querySelectorAll(".card-slot")[userIndex]?.querySelector(".game-card"), Math.min(3, Number(userCard.health || 0) - current));
+        }
+      }, true, false);
+    } finally {
+      skillOnField?.remove();
     }
 
     sendCardToGraveyard("player", "retire", skillEntry);
     renderBattleCards();
     actionType.textContent = "SKILL RESOLVED";
     actionName.textContent = skill.name;
-    actionInfo.textContent = skill.description || "技の効果処理";
+    actionInfo.textContent = skill.description || "スキルの効果処理";
     actionButtons.innerHTML = "";
-    actionMessage.textContent = "効果処理完了。技カードはリタイアへ。攻撃権を1つ消費したよ。";
+    actionMessage.textContent = "効果処理完了。スキルカードはリタイアへ。攻撃権を1つ消費したよ。";
     cardActionOverlay.hidden = false;
   }
 
