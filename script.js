@@ -3948,6 +3948,16 @@ function showBattleScreen() {
             suppressNextFieldClick = false;
             return;
           }
+          if (pendingAction === "growth" && selectedHandIndex !== null) {
+            const handIndex = selectedHandIndex;
+            growHandCard(handIndex, index).then((completed) => {
+              if (!completed) {
+                actionMessage.textContent = "そのキャラは成長条件を満たしていません。";
+                cardActionOverlay.hidden = false;
+              }
+            });
+            return;
+          }
           const targetStep = battleFieldSelection?.steps[battleFieldSelection.stepIndex];
           if (targetStep && (targetStep.side === "player" || targetStep.side === "both") && (!targetStep.filter || targetStep.filter("player", index, fieldCards[index]))) {
             const chosen = battleFieldSelection.selected[targetStep.key] || [];
@@ -5773,15 +5783,11 @@ function showBattleScreen() {
     const previousCurrentHealth = Number(target.currentHealth ?? previousMaxHealth);
     const damageTaken = Math.max(0, previousMaxHealth - previousCurrentHealth);
     const nextResources = {};
-    for (const key of new Set([
-      ...Object.keys(previousCard.resources || {}),
-      ...Object.keys(target.resources || {}),
-      ...Object.keys(growthCard.resources || {})
-    ])) {
+    for (const key of Object.keys(growthCard.resources || {})) {
       const previousStarting = Number(previousCard.resources?.[key] ?? 0);
       const previousRemaining = Number(target.resources?.[key] ?? previousStarting);
       const spent = Math.max(0, previousStarting - previousRemaining);
-      nextResources[key] = Math.max(0, Number(growthCard.resources?.[key] ?? 0) - spent);
+      nextResources[key] = Math.max(0, Number(growthCard.resources[key] ?? 0) - spent);
     }
 
     fieldCards[slotIndex] = {
