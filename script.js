@@ -3471,16 +3471,17 @@ function showBattleScreen() {
   let opponentHandCount = 5;
   const fieldCards = [
     null,
-    { id: "card995ce90d", currentHealth: 6, resources: { magic: 7 } },
-    { id: "cardfa16286b", currentHealth: 3, resources: { magic: 7 } },
-    { id: "cardd77b9d21", currentHealth: 4, resources: {} },
+    null,
+    { id: "card3fb1476e", currentHealth: 8, resources: { magic: 5, heaven: 5, nether: 5 } },
+    null,
     null
   ];
   const opponentFieldCards = [
     { id: "carda5afe863", currentHealth: 3, resources: {} },
+    null,
     { id: "card995ce90d", currentHealth: 6, resources: { magic: 7 } },
-    { id: "cardac570e3a", currentHealth: 6, resources: {} },
-    null, null
+    null,
+    { id: "cardac570e3a", currentHealth: 6, resources: {} }
   ];
   let opponentRetireCount = 0;
   let playerRetireCount = 0;
