@@ -5849,7 +5849,11 @@ function showBattleScreen() {
       }
       const config = getDeckSearchConfig(effect);
       if (config && side === "player" && slotIndex >= 0) {
+        if (!canPayResourceCost(entry, card, effect.cost)) continue;
         await activateOptionalEffect(effect, sourceElement, side, async () => {
+          if (effect.cost && Object.values(effect.cost).some((value) => Number(value) > 0)) {
+            if (!await consumeResourceCost(entry, card, sourceElement, effect.cost)) return;
+          }
           showDeckSearchChoices(slotIndex, effect, config);
         });
       }
