@@ -5114,12 +5114,25 @@ function showBattleScreen() {
       const sourceCard = playerFieldArea.querySelectorAll(".card-slot")[fieldIndex]?.querySelector(".game-card");
       sourceCard?.classList.remove("effect-glow-player");
       closeBattleCardActions();
+      const board = game.querySelector(".battle-board");
+      const notice = document.createElement("div");
+      notice.className = "battle-confirm-overlay";
+      notice.innerHTML = '<div class="battle-confirm-panel"><p></p><div><button type="button" class="confirm-yes">閉じる</button></div></div>';
+      notice.querySelector("p").textContent = "該当カードがありません。";
+      board.appendChild(notice);
+      notice.addEventListener("click", (event) => event.stopPropagation());
+      notice.addEventListener("pointerdown", (event) => event.stopPropagation());
+      await new Promise((resolve) => {
+        notice.querySelector(".confirm-yes").addEventListener("click", () => {
+          notice.remove();
+          resolve();
+        }, { once: true });
+      });
       if (zones.includes("deck")) {
         shuffleDeck(battleDeck);
         renderDeckCounts();
         await animateDeckShuffle();
       }
-      window.alert("該当カードがありません。");
       return;
     }
 
