@@ -4310,3 +4310,108 @@ body {
 #game .battle-target-confirm[hidden] {
   display: none !important;
 }
+
+
+/* 対戦中メニュー */
+.battle-menu-overlay {
+  position: fixed;
+  z-index: 300;
+  inset: 0;
+  display: flex;
+  align-items: stretch;
+}
+.battle-menu-overlay[hidden] { display: none; }
+.battle-menu-backdrop {
+  position: absolute;
+  inset: 0;
+  background: rgba(3, 8, 16, .62);
+  animation: battle-menu-backdrop-in .18s ease-out;
+}
+.battle-menu-panel {
+  position: relative;
+  z-index: 1;
+  width: 50vw;
+  max-width: 440px;
+  min-width: 280px;
+  height: 100%;
+  box-sizing: border-box;
+  padding: clamp(18px, 3vw, 32px);
+  color: #f3f6fb;
+  background: linear-gradient(155deg, #263b54, #111e2e 78%);
+  border-right: 1px solid rgba(174, 202, 232, .45);
+  box-shadow: 12px 0 34px rgba(0, 0, 0, .38);
+  animation: battle-menu-panel-in .22s ease-out;
+}
+.battle-menu-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-bottom: 18px;
+  border-bottom: 1px solid rgba(190, 210, 235, .25);
+}
+.battle-menu-heading h2 {
+  margin: 0;
+  font-size: clamp(22px, 3vw, 30px);
+  letter-spacing: .18em;
+}
+.battle-menu-close {
+  width: 42px;
+  height: 42px;
+  border: 1px solid rgba(210, 225, 245, .45);
+  border-radius: 6px;
+  color: #fff;
+  background: rgba(255, 255, 255, .08);
+  font-size: 28px;
+  line-height: 1;
+}
+.battle-menu-items {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding-top: 24px;
+}
+.battle-menu-items button {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  width: 100%;
+  min-height: 58px;
+  padding: 12px 16px;
+  border: 1px solid rgba(174, 202, 232, .35);
+  border-radius: 7px;
+  color: #f5f8ff;
+  background: linear-gradient(180deg, rgba(73, 100, 132, .8), rgba(34, 52, 75, .95));
+  font: inherit;
+  font-size: clamp(15px, 2vw, 18px);
+  font-weight: 700;
+  text-align: left;
+}
+.battle-menu-items button small {
+  color: #bdcadd;
+  font-size: 11px;
+  font-weight: 500;
+  white-space: nowrap;
+}
+.battle-menu-items button:disabled {
+  opacity: .42;
+  cursor: not-allowed;
+}
+@keyframes battle-menu-panel-in {
+  from { transform: translateX(-100%); }
+  to { transform: translateX(0); }
+}
+@keyframes battle-menu-backdrop-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+@media (max-width: 620px) {
+  .battle-menu-panel {
+    width: 50vw;
+    min-width: 0;
+    padding: 16px 12px;
+  }
+  .battle-menu-items { gap: 9px; padding-top: 18px; }
+  .battle-menu-items button { min-height: 52px; padding: 10px; font-size: 13px; }
+  .battle-menu-items button small { font-size: 9px; }
+}
