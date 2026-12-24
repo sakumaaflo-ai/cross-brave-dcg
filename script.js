@@ -293,7 +293,9 @@ const characterCardData = {
     "effects": [
       {
         "name": "魔力飛翔",
+        "effectId": "meltMagicFlight",
         "condition": "自分のメインフェイズ時",
+        "cost": { "magic": 1 },
         "costText": "魔力1",
         "description": "このターン2回攻撃できる。"
       }
@@ -3930,7 +3932,7 @@ function showBattleScreen() {
     [...playerFieldArea.querySelectorAll(".card-slot")].forEach((slot, index) => {
       slot.innerHTML = "";
       slot.classList.toggle("occupied", !!fieldCards[index]);
-      slot.classList.toggle("attack-available", owner === "player" && phase === "battle" && !!fieldCards[index] && !fieldCards[index].attackUsed);
+      slot.classList.toggle("attack-available", owner === "player" && phase === "battle" && !!fieldCards[index] && hasAttackRemaining(fieldCards[index]));
       if (fieldCards[index]) {
         const card = characterCardData[fieldCards[index].id] || {};
         const placed = document.createElement("button");
@@ -3960,7 +3962,7 @@ function showBattleScreen() {
         });
         placed.addEventListener("pointerdown", (event) => {
           const entry = fieldCards[index];
-          if (owner !== "player" || phase !== "battle" || !entry || entry.attackUsed || event.button !== 0 || event.isPrimary === false) return;
+          if (owner !== "player" || phase !== "battle" || !entry || !hasAttackRemaining(entry) || event.button !== 0 || event.isPrimary === false) return;
           fieldPointerDrag = { index, pointerId: event.pointerId, startX: event.clientX, startY: event.clientY, dragging: false };
         });
         placed.addEventListener("pointermove", (event) => {
@@ -4180,7 +4182,7 @@ function showBattleScreen() {
     const user = fieldCards[selectedFieldIndex];
     const skillEntry = handCards[handIndex];
     const skill = skillEntry && skillCardData[skillEntry.id];
-    if (!user || user.attackUsed || !skill) return;
+    if (!user || !hasAttackRemaining(user) || !skill) return;
     const userIndex = selectedFieldIndex;
     const source = playerHandArea.querySelector(`.battle-hand-card[data-hand-index="${handIndex}"]`)?.getBoundingClientRect();
     const targetSlot = playerFieldArea.querySelectorAll(".card-slot")[userIndex];
@@ -4199,7 +4201,7 @@ function showBattleScreen() {
       user.resources.magic = Number(user.resources.magic || 0) - discountedMagicCost;
       delete user.skillCostDiscounts[skillEntry.id];
     }
-    user.attackUsed = true;
+    consumeAttackRight(user);
     handCards.splice(handIndex, 1);
     closeBattleCardActions();
     renderBattleCards();
@@ -4338,12 +4340,12 @@ function showBattleScreen() {
     if (gameEnded) return;
     const attackerIndex = selectedFieldIndex;
     const attacker = fieldCards[attackerIndex];
-    if (!attacker || attacker.attackUsed || opponentFieldCards.some(Boolean) || phase !== "battle") return;
+    if (!attacker || !hasAttackRemaining(attacker) || opponentFieldCards.some(Boolean) || phase !== "battle") return;
     const attackerCard = characterCardData[attacker.id] || {};
     await resolveAttackEffects(attacker, attackerCard, attackerIndex);
     finishingCardName = attackerCard.name || "不明";
     finishingMethod = "直接攻撃";
-    attacker.attackUsed = true;
+    consumeAttackRight(attacker);
     pendingAction = null;
     selectedFieldIndex = null;
     playerHandArea.classList.remove("attack-skill-selecting");
@@ -4493,6 +4495,23 @@ function showBattleScreen() {
     }
   }
 
+  function getAttackLimit(entry) {
+    return entry?.extraAttacksTurn === turn ? 2 : 1;
+  }
+
+  function hasAttackRemaining(entry) {
+    if (!entry) return false;
+    const used = Number(entry.attacksUsedThisTurn ?? (entry.attackUsed ? 1 : 0));
+    return used < getAttackLimit(entry);
+  }
+
+  function consumeAttackRight(entry) {
+    if (!entry || !hasAttackRemaining(entry)) return false;
+    entry.attacksUsedThisTurn = Number(entry.attacksUsedThisTurn ?? (entry.attackUsed ? 1 : 0)) + 1;
+    entry.attackUsed = entry.attacksUsedThisTurn >= getAttackLimit(entry);
+    return true;
+  }
+
   function canPayResourceCost(entry, card, cost = {}) {
     const resources = entry?.resources || card?.resources || {};
     return Object.entries(cost).every(([key, value]) => Number(resources[key] || 0) >= Number(value || 0));
@@ -4621,7 +4640,7 @@ function showBattleScreen() {
     const attackerIndex = selectedFieldIndex;
     const attacker = fieldCards[attackerIndex];
     const enemy = opponentFieldCards[enemyIndex];
-    if (!attacker || attacker.attackUsed || !enemy || !getNormalAttackTargetIndices(opponentFieldCards).includes(enemyIndex)) return;
+    if (!attacker || !hasAttackRemaining(attacker) || !enemy || !getNormalAttackTargetIndices(opponentFieldCards).includes(enemyIndex)) return;
     const attackerCard = characterCardData[attacker.id] || {};
     const defenderCard = characterCardData[enemy.id] || {};
     await resolveAttackEffects(attacker, attackerCard, attackerIndex);
@@ -5129,7 +5148,7 @@ function showBattleScreen() {
       richValues[prefix + "cost"] = cost.replace(/\b(magic|heaven|nether|imagination)(?=\d|$)/gi, (key) => names[key.toLowerCase()] || key);
       richValues[prefix + "description"] = effect.description || "";
       const usedThisTurn = entry?.effectUseTurns?.[index] === turn;
-      return '<section class="detail-effect"><strong data-ruby-key="' + prefix + 'name"></strong>' + addField("条件", richValues[prefix + "condition"], prefix + "condition") + addField("消費", richValues[prefix + "cost"], prefix + "cost") + addField("効果", richValues[prefix + "description"], prefix + "description") + ((getDeckSearchConfig(effect) || ["cuteSacrificeBeasts", "fusioDangerousBrat", "statModifier", "meltUltimatePower"].includes(effect.effectId)) && effect.condition === "自分のメインフェイズ時" ? '<button type="button" class="detail-effect-use" data-effect-index="' + index + '"' + (usedThisTurn || phase !== "main" || !canPayResourceCost(entry, card, effect.cost) ? ' disabled' : '') + '>使用</button>' : "") + '</section>';
+      return '<section class="detail-effect"><strong data-ruby-key="' + prefix + 'name"></strong>' + addField("条件", richValues[prefix + "condition"], prefix + "condition") + addField("消費", richValues[prefix + "cost"], prefix + "cost") + addField("効果", richValues[prefix + "description"], prefix + "description") + ((getDeckSearchConfig(effect) || ["cuteSacrificeBeasts", "fusioDangerousBrat", "statModifier", "meltUltimatePower", "meltMagicFlight"].includes(effect.effectId)) && effect.condition === "自分のメインフェイズ時" ? '<button type="button" class="detail-effect-use" data-effect-index="' + index + '"' + (usedThisTurn || phase !== "main" || !canPayResourceCost(entry, card, effect.cost) ? ' disabled' : '') + '>使用</button>' : "") + '</section>';
     }).join("");
     actionType.textContent = category;
     actionName.textContent = "";
@@ -5206,7 +5225,9 @@ function showBattleScreen() {
           if (!effect || phase !== "main" || entry.effectUseTurns?.[effectIndex] === turn) return;
           // 起動効果は使用ボタンを押した時点で詳細を閉じ、以降は対象選択・効果名表示・効果処理へ進む。
           cardActionOverlay.hidden = true;
-          if (effect.effectId === "cuteSacrificeBeasts") {
+          if (effect.effectId === "meltMagicFlight") {
+            activateMeltMagicFlightEffect(index, effect);
+          } else if (effect.effectId === "cuteSacrificeBeasts") {
             activateCuteSacrificeEffect(index, effect);
           } else if (effect.effectId === "fusioDangerousBrat") {
             activateFushioEffect(index, effect);
@@ -5230,7 +5251,7 @@ function showBattleScreen() {
         });
       });
     }
-    if (owner === "player" && phase === "battle" && !entry.attackUsed) {
+    if (owner === "player" && phase === "battle" && hasAttackRemaining(entry)) {
       const attack = document.createElement("button");
       attack.type = "button";
       attack.textContent = "攻撃／スキル";
@@ -5448,6 +5469,23 @@ function showBattleScreen() {
         prompt: "対象の敵を選択してください。"
       }
     ]).then((choice) => choice ? { beasts: choice.beasts || [], enemy: choice.enemy?.[0] ?? null } : null);
+  }
+
+  async function activateMeltMagicFlightEffect(fieldIndex, effect) {
+    const sourceEntry = fieldCards[fieldIndex];
+    const sourceCard = sourceEntry && characterCardData[sourceEntry.id];
+    if (!sourceEntry || !sourceCard || owner !== "player" || phase !== "main" || !canPayResourceCost(sourceEntry, sourceCard, effect.cost)) return;
+    const effectIndex = (sourceCard.effects || []).indexOf(effect);
+    if (effectIndex < 0 || sourceEntry.effectUseTurns?.[effectIndex] === turn) return;
+
+    sourceEntry.effectUseTurns = sourceEntry.effectUseTurns || {};
+    sourceEntry.effectUseTurns[effectIndex] = turn;
+    const sourceElement = playerFieldArea.querySelectorAll(".card-slot")[fieldIndex];
+    await activateManualEffect(effect, sourceElement, "player", async () => {
+      if (!await consumeResourceCost(sourceEntry, sourceCard, sourceElement, effect.cost)) return;
+      sourceEntry.extraAttacksTurn = turn;
+      renderBattleCards();
+    });
   }
 
   async function activateMeltUltimateEffect(fieldIndex, effect) {
@@ -5960,7 +5998,7 @@ function showBattleScreen() {
 
   function beginPlayerTurn() {
     owner = "player";
-    fieldCards.forEach((entry) => { if (entry) { entry.attackUsed = false; delete entry.currentAttack; delete entry.currentDefense; } });
+    fieldCards.forEach((entry) => { if (entry) { entry.attackUsed = false; entry.attacksUsedThisTurn = 0; delete entry.extraAttacksTurn; delete entry.currentAttack; delete entry.currentDefense; } });
     normalDeployUsed = false;
     phase = "draw";
     completed = [];
