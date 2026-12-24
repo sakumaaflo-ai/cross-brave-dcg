@@ -3842,7 +3842,7 @@ function showBattleScreen() {
         showBattleCardActions(index);
       });
       button.addEventListener("pointerdown", (event) => {
-        if (card.type === "skill" || owner !== "player" || phase !== "main" || normalDeployUsed || drawReturnMode || event.button !== 0) return;
+        if (card.type === "skill" || card.growthCondition || owner !== "player" || phase !== "main" || normalDeployUsed || drawReturnMode || event.button !== 0) return;
         pointerDrag = { index, pointerId: event.pointerId, startX: event.clientX, startY: event.clientY, dragging: false };
       });
       button.addEventListener("pointermove", (event) => {
@@ -5305,26 +5305,32 @@ function showBattleScreen() {
       });
       actionButtons.appendChild(use);
     } else if (isCharacter) {
+      const isGrowth = Boolean(card.growthCondition);
       const deploy = document.createElement("button");
       deploy.type = "button";
-      deploy.textContent = "参戦";
+      deploy.textContent = isGrowth ? "成長" : "参戦";
       deploy.disabled = owner !== "player" || phase !== "main" || normalDeployUsed;
       deploy.addEventListener("click", () => {
         if (owner !== "player" || phase !== "main") {
-          actionMessage.textContent = "通常の参戦はメインフェイズのみだよ。";
+          actionMessage.textContent = "参戦・成長はメインフェイズのみ行えます。";
           return;
         }
         if (normalDeployUsed) {
-          actionMessage.textContent = "通常の参戦は1ターンに1回までだよ。";
+          actionMessage.textContent = "参戦・成長は1ターンに1回までです。";
           return;
         }
-        pendingAction = "deploy";
+        pendingAction = isGrowth ? "growth" : "deploy";
         cardActionOverlay.hidden = true;
         playerFieldArea.classList.add("selecting-slot");
         playerFieldArea.querySelectorAll(".card-slot").forEach((slot, slotIndex) => {
-          slot.classList.toggle("slot-target", !fieldCards[slotIndex]);
+          const valid = isGrowth
+            ? isValidGrowthTarget(card, fieldCards[slotIndex])
+            : !fieldCards[slotIndex];
+          slot.classList.toggle("slot-target", valid);
         });
-        actionMessage.textContent = "参戦させる枠を選択してください。";
+        actionMessage.textContent = isGrowth
+          ? "成長させる自分のキャラを選択してください。"
+          : "参戦させる枠を選択してください。";
       });
       actionButtons.appendChild(deploy);
     }
@@ -5730,6 +5736,71 @@ function showBattleScreen() {
     }
   }
 
+  function isValidGrowthTarget(growthCard, targetEntry) {
+    if (!growthCard?.growthCondition || !targetEntry?.id) return false;
+    const condition = growthCard.growthCondition;
+    const targetNames = [...condition.matchAll(/《([^》]+)》/g)].map((match) => match[1]);
+    const requiredTargetName = targetNames[targetNames.length - 1];
+    const targetCard = characterCardData[targetEntry.id];
+    if (!targetCard || (requiredTargetName && targetCard.name !== requiredTargetName)) return false;
+
+    const requiredAlly = condition.match(/自キャラに『([^』]+)』がいる時/);
+    if (requiredAlly && !fieldCards.some((entry) => entry && entry !== targetEntry &&
+      characterCardData[entry.id]?.name === requiredAlly[1])) return false;
+
+    const limit = condition.match(/(体力|魔力|天力|冥力|想像力)(\d+)以下/);
+    if (limit) {
+      const value = Number(limit[2]);
+      const resourceKey = { 魔力: "magic", 天力: "heaven", 冥力: "nether", 想像力: "imagination" }[limit[1]];
+      const currentValue = limit[1] === "体力"
+        ? Number(targetEntry.currentHealth ?? targetCard.health ?? 0)
+        : Number(targetEntry.resources?.[resourceKey] ?? targetCard.resources?.[resourceKey] ?? 0);
+      if (currentValue > value) return false;
+    }
+    return Boolean(requiredTargetName);
+  }
+
+  async function growHandCard(handIndex, slotIndex) {
+    const entry = handCards[handIndex];
+    const growthCard = entry && characterCardData[entry.id];
+    const target = fieldCards[slotIndex];
+    if (!entry || !growthCard || !isValidGrowthTarget(growthCard, target) ||
+        owner !== "player" || phase !== "main" || normalDeployUsed) return false;
+
+    const previousCard = characterCardData[target.id] || {};
+    const sourceRect = playerHandArea.querySelector(`.battle-hand-card[data-hand-index="${handIndex}"]`)?.getBoundingClientRect();
+    const previousMaxHealth = Number(previousCard.health ?? target.currentHealth ?? 0);
+    const previousCurrentHealth = Number(target.currentHealth ?? previousMaxHealth);
+    const damageTaken = Math.max(0, previousMaxHealth - previousCurrentHealth);
+    const nextResources = {};
+    for (const key of new Set([
+      ...Object.keys(previousCard.resources || {}),
+      ...Object.keys(target.resources || {}),
+      ...Object.keys(growthCard.resources || {})
+    ])) {
+      const previousStarting = Number(previousCard.resources?.[key] ?? 0);
+      const previousRemaining = Number(target.resources?.[key] ?? previousStarting);
+      const spent = Math.max(0, previousStarting - previousRemaining);
+      nextResources[key] = Math.max(0, Number(growthCard.resources?.[key] ?? 0) - spent);
+    }
+
+    fieldCards[slotIndex] = {
+      ...target,
+      id: entry.id,
+      currentHealth: Math.max(0, Number(growthCard.health ?? 0) - damageTaken),
+      resources: nextResources,
+      growthStack: [...(target.growthStack || []), target.id]
+    };
+    handCards.splice(handIndex, 1);
+    normalDeployUsed = true;
+    closeBattleCardActions();
+    renderBattleCards();
+    const destination = playerFieldArea.querySelectorAll(".card-slot")[slotIndex];
+    await animateCardTransfer(sourceRect, destination?.getBoundingClientRect(), growthCard.name, { slam: true });
+    await resolveEntryEffects(fieldCards[slotIndex], growthCard, "player", slotIndex);
+    return true;
+  }
+
   async function deployHandCard(handIndex, slotIndex) {
     const entry = handCards[handIndex];
     if (!entry || fieldCards[slotIndex] || owner !== "player" || phase !== "main" || normalDeployUsed) return false;
@@ -5752,11 +5823,17 @@ function showBattleScreen() {
     if (!slot || !playerFieldArea.contains(slot)) return;
     const slotIndex = [...playerFieldArea.querySelectorAll(".card-slot")].indexOf(slot);
     if (slotIndex < 0) return;
-    if (pendingAction === "deploy" && selectedHandIndex !== null) {
+    if ((pendingAction === "deploy" || pendingAction === "growth") && selectedHandIndex !== null) {
       const handIndex = selectedHandIndex;
-      deployHandCard(handIndex, slotIndex).then((deployed) => {
-        if (!deployed) {
-          actionMessage.textContent = "その枠には参戦できないよ。";
+      const action = pendingAction;
+      const operation = action === "growth"
+        ? growHandCard(handIndex, slotIndex)
+        : deployHandCard(handIndex, slotIndex);
+      operation.then((completed) => {
+        if (!completed) {
+          actionMessage.textContent = action === "growth"
+            ? "そのキャラは成長条件を満たしていません。"
+            : "その枠には参戦できません。";
           cardActionOverlay.hidden = false;
         }
       });
