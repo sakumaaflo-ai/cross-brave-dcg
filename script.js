@@ -3472,7 +3472,7 @@ function showBattleScreen() {
           </div>
           <div class="battle-menu-items">
             <button type="button" data-menu-action="surrender">降参</button>
-            <button type="button" data-menu-action="retry">やり直す <small>CPU戦のみ</small></button>
+            <button type="button" data-menu-action="retry">やり直す</button>
             <button type="button" data-menu-action="deck">使用デッキ確認</button>
             <button type="button" class="is-unimplemented" disabled>サウンド設定 <small>未実装</small></button>
           </div>
@@ -3498,6 +3498,9 @@ function showBattleScreen() {
 
   const battleMenuButton = game.querySelector(".battle-menu");
   const battleMenuOverlay = game.querySelector(".battle-menu-overlay");
+  const retryMenuButton = battleMenuOverlay.querySelector('[data-menu-action="retry"]');
+  if (localStorage.getItem("crossBraveBattleMode") === "online") retryMenuButton?.remove();
+  retryMenuButton?.addEventListener("click", () => showBattleScreen());
   const closeBattleMenu = () => {
     battleMenuOverlay.hidden = true;
     battleMenuButton?.focus({ preventScroll: true });
