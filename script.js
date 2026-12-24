@@ -4498,12 +4498,15 @@ function showBattleScreen() {
     return Object.entries(cost).every(([key, value]) => Number(resources[key] || 0) >= Number(value || 0));
   }
 
-  function consumeResourceCost(entry, card, cardElement, cost = {}) {
+  async function consumeResourceCost(entry, card, cardElement, cost = {}) {
     if (!entry || !card || !canPayResourceCost(entry, card, cost)) return false;
     const resourceCard = cardElement?.querySelector(".game-card") || cardElement;
-    for (const [key, value] of Object.entries(cost)) {
-      const amount = Number(value || 0);
-      if (amount > 0) applyResourceChange(entry, card, resourceCard, key, -amount);
+    const costs = Object.entries(cost).filter(([, value]) => Number(value || 0) > 0);
+    for (let index = 0; index < costs.length; index++) {
+      const [key, value] = costs[index];
+      applyResourceChange(entry, card, resourceCard, key, -Number(value));
+      // 複数種類の資源表示が重ならないよう、ごく短い間隔で順番に演出する。
+      if (index < costs.length - 1) await new Promise((resolve) => setTimeout(resolve, 75));
     }
     return true;
   }
@@ -5220,7 +5223,7 @@ function showBattleScreen() {
             entry.effectUseTurns[effectIndex] = turn;
             button.disabled = true;
             activateManualEffect(effect, playerFieldArea.querySelectorAll(".card-slot")[index], "player", async () => {
-              consumeResourceCost(entry, card, playerFieldArea.querySelectorAll(".card-slot")[index], effect.cost);
+              await consumeResourceCost(entry, card, playerFieldArea.querySelectorAll(".card-slot")[index], effect.cost);
               applyStatModifierEffect(effect, entry, "player");
             });
           }
@@ -5454,8 +5457,8 @@ function showBattleScreen() {
     if (!canPayResourceCost(sourceEntry, sourceCard, effect.cost)) return;
 
     const availableEnemies = opponentFieldCards.filter(Boolean).length;
-    if (availableEnemies < 3) {
-      window.alert("対象にできる敵が3体いません。");
+    if (availableEnemies < 1) {
+      window.alert("対象にできる敵がいません。");
       return;
     }
 
@@ -5466,12 +5469,12 @@ function showBattleScreen() {
       key: "enemies",
       side: "opponent",
       multiple: true,
-      minSelections: 3,
+      minSelections: 1,
       maxSelections: 3,
-      prompt: "リタイアさせる敵3体を選択してください。"
+      prompt: "リタイアさせる敵を3体まで選択してください。"
     }]);
 
-    if (!choice || choice.enemies?.length !== 3 || fieldCards[fieldIndex] !== sourceEntry) {
+    if (!choice || !choice.enemies?.length || fieldCards[fieldIndex] !== sourceEntry) {
       actionButtons.querySelectorAll("button").forEach((button) => button.disabled = false);
       return;
     }
@@ -5488,7 +5491,7 @@ function showBattleScreen() {
     if (effectIndex >= 0) sourceEntry.effectUseTurns[effectIndex] = turn;
 
     await activateManualEffect(effect, sourceElement, "player", async () => {
-      consumeResourceCost(sourceEntry, sourceCard, sourceElement, effect.cost);
+      await consumeResourceCost(sourceEntry, sourceCard, sourceElement, effect.cost);
       for (const target of targets) {
         if (opponentFieldCards[target.index] !== target.entry) continue;
         opponentFieldCards[target.index] = null;
@@ -5538,14 +5541,14 @@ function showBattleScreen() {
       const targetSlot = opponentFieldArea.querySelectorAll(".card-slot")[targetIndex];
 
       // 1つ目の消費演出と同時にダメージを発生させ、2つ目の消費演出だけ少し遅らせる。
-      if (magicCost) consumeResourceCost(sourceEntry, sourceCard, sourceElement, { magic: magicCost });
+      if (magicCost) await consumeResourceCost(sourceEntry, sourceCard, sourceElement, { magic: magicCost });
       target.currentHealth = Math.max(0, (target.currentHealth ?? targetCard.health ?? 0) - 2);
       showDamageNumber(targetSlot, 2);
       const damageFlash = playDamageFlash(targetSlot);
 
       if (heavenCost) {
         if (magicCost) await waitForDrawMotion(300);
-        consumeResourceCost(sourceEntry, sourceCard, sourceElement, { heaven: heavenCost });
+        await consumeResourceCost(sourceEntry, sourceCard, sourceElement, { heaven: heavenCost });
       }
       await damageFlash;
       if (target.currentHealth <= 0 && opponentFieldCards[targetIndex] === target) {
@@ -5581,7 +5584,7 @@ function showBattleScreen() {
       const target = opponentFieldCards[choice.enemy];
       if (!target) { renderBattleCards(); return; }
       if (cost) {
-        consumeResourceCost(sourceEntry, sourceCard, sourceElement, effect.cost);
+        await consumeResourceCost(sourceEntry, sourceCard, sourceElement, effect.cost);
         // 魔力消費の表示が終わってから、リタイア処理へ進む。
         await waitForDrawMotion(950);
       }
