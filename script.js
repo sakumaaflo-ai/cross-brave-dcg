@@ -406,6 +406,7 @@ const characterCardData = {
       {
         "name": "筋肉アイドル",
         "condition": "常時",
+        "effectId": "continuousHulkLock",
         "description": "このキャラがいる限り、敵は防御力700以下の他の自キャラを攻撃できない。"
       }
     ],
@@ -815,6 +816,7 @@ const characterCardData = {
       {
         "name": "バレットへの忠誠",
         "condition": "自キャラに『バレット』がいる常時",
+        "effectId": "continuousPuncherBuff",
         "description": "このキャラの攻撃力を+300する。"
       },
       {
@@ -1484,6 +1486,7 @@ const characterCardData = {
       {
         "name": "優しいヤクザ",
         "condition": "常時",
+        "effectId": "continuousYakuzaLock",
         "description": "このキャラがいる限り、敵は攻撃力500以下の自キャラを攻撃できない。"
       },
       {
@@ -1781,6 +1784,7 @@ const characterCardData = {
       {
         "name": "本物のヒーロー",
         "condition": "常時",
+        "effectId": "continuousHeroLock",
         "description": "このキャラがいる限り、敵は他の自キャラを攻撃できない。"
       }
     ],
@@ -3251,6 +3255,8 @@ const baseCardData = {
       {
         "name": "魔獄王の支配",
         "condition": "常時",
+        "effectId": "continuousGroupAttack300",
+        "targetGroup": "魔獄軍",
         "description": "【魔獄軍】の自キャラの攻撃力を+300する。"
       }
     ],
@@ -3334,6 +3340,8 @@ const baseCardData = {
       {
         "name": "濃密なる魔力",
         "condition": "常時",
+        "effectId": "continuousGroupAttack300",
+        "targetGroup": "魔獣",
         "description": "【魔獣】の自キャラの攻撃力を+300する。"
       }
     ],
@@ -3728,17 +3736,65 @@ function showBattleScreen() {
   let confirmOverlay = null;
   let cutin = null;
 
-  function getNormalAttackTargetIndices(defendingField) {
-    const hulks = [];
-    defendingField.forEach((entry, index) => {
-      if (entry && entry.id === "card5c79b559") hulks.push(index);
+  // 常時効果はフィールドとベースから毎回集計し、カード個別の処理に依存しない形で適用する。
+  function getActiveContinuousEffects(field, baseCard) {
+    const active = [];
+    field.forEach((entry, index) => {
+      if (!entry) return;
+      const card = characterCardData[entry.id] || {};
+      (card.effects || []).forEach((effect) => {
+        if (effect.condition === "常時" ||
+            (effect.condition === "自キャラに『バレット』がいる常時" &&
+             field.some((ally) => ally && (characterCardData[ally.id]?.name || "").includes("バレット")))) {
+          active.push({ effect, source: entry, sourceIndex: index, sourceCard: card });
+        }
+      });
     });
+    (baseCard?.effects || []).forEach((effect) => {
+      if (effect.condition === "常時") active.push({ effect, source: null, sourceIndex: -1, sourceCard: baseCard });
+    });
+    return active;
+  }
+
+  function getEffectiveAttack(entry, field) {
+    const card = characterCardData[entry?.id] || {};
+    let attack = entry?.currentAttack ?? card.attack ?? 0;
+    const baseCard = field === fieldCards ? playerCard : opponentCard;
+    for (const active of getActiveContinuousEffects(field, baseCard)) {
+      const id = active.effect.effectId;
+      if (id === "continuousPuncherBuff" && active.source === entry) attack += 300;
+      if (id === "continuousGroupAttack300" &&
+          (card.groups || []).includes(active.effect.targetGroup)) attack += 300;
+    }
+    return attack;
+  }
+
+  function getEffectiveDefense(entry) {
+    const card = characterCardData[entry?.id] || {};
+    return entry?.currentDefense ?? card.defense ?? 0;
+  }
+
+  function getNormalAttackTargetIndices(defendingField) {
+    const baseCard = defendingField === fieldCards ? playerCard : opponentCard;
+    const activeEffects = getActiveContinuousEffects(defendingField, baseCard);
     return defendingField.map((entry, index) => {
       if (!entry) return -1;
       const card = characterCardData[entry.id] || {};
-      const defense = entry.currentDefense ?? card.defense ?? 0;
-      const protectedByAnotherHulk = defense <= 700 && hulks.some((hulkIndex) => hulkIndex !== index);
-      return protectedByAnotherHulk ? -1 : index;
+      const attack = getEffectiveAttack(entry, defendingField);
+      const defense = getEffectiveDefense(entry);
+      const blocked = activeEffects.some(({ effect, source, sourceIndex }) => {
+        switch (effect.effectId) {
+          case "continuousHulkLock":
+            return sourceIndex !== index && defense <= 700;
+          case "continuousYakuzaLock":
+            return attack <= 500;
+          case "continuousHeroLock":
+            return sourceIndex !== index;
+          default:
+            return false;
+        }
+      });
+      return blocked ? -1 : index;
     }).filter((index) => index >= 0);
   }
 
@@ -4324,8 +4380,9 @@ function showBattleScreen() {
       try {
         const damageReduction = await resolveDefenseEffects(defender, defenderCard, defenderIndex, "player");
         if (gameEnded || fieldCards[defenderIndex] !== defender) continue;
-        const defense = defenderCard.defense || 0;
-        const calculatedDamage = defense > 0 && (attacker.currentAttack ?? attackerCard.attack) > defense ? Math.floor((attacker.currentAttack ?? attackerCard.attack) / defense) : 0;
+        const defense = getEffectiveDefense(defender);
+        const attackPower = getEffectiveAttack(attacker, opponentFieldCards);
+        const calculatedDamage = defense > 0 && attackPower > defense ? Math.floor(attackPower / defense) : 0;
         const damage = Math.max(0, calculatedDamage - damageReduction);
         const targetSlot = playerFieldArea.querySelectorAll(".card-slot")[defenderIndex];
         const targetCard = targetSlot?.querySelector(".game-card");
@@ -4462,8 +4519,9 @@ function showBattleScreen() {
     if (card.attack != null || card.defense != null) {
       const stats = document.createElement("div");
       stats.className = "battle-card-stats";
-      const attackValue = entry.currentAttack ?? card.attack;
-      const defenseValue = entry.currentDefense ?? card.defense;
+      const isPlayerEntry = fieldCards.includes(entry);
+      const attackValue = getEffectiveAttack(entry, isPlayerEntry ? fieldCards : opponentFieldCards);
+      const defenseValue = getEffectiveDefense(entry);
       const attackText = document.createElement("span");
       attackText.textContent = attackValue ?? "—";
       if (card.attack != null && attackValue !== card.attack) attackText.style.color = attackValue > card.attack ? "#55aaff" : "#ff5555";
@@ -4522,8 +4580,8 @@ function showBattleScreen() {
       return;
     }
     const damageReduction = await resolveDefenseEffects(enemy, defenderCard, enemyIndex);
-    const defense = defenderCard.defense || 0;
-    const attackPower = attacker.currentAttack ?? attackerCard.attack ?? 0;
+    const defense = getEffectiveDefense(enemy);
+    const attackPower = getEffectiveAttack(attacker, fieldCards);
     const calculatedDamage = defense > 0 && attackPower > defense ? Math.floor(attackPower / defense) : 0;
     const damage = Math.max(0, calculatedDamage - damageReduction);
     const defenderHealthBeforeAttack = enemy.currentHealth ?? defenderCard.health ?? 0;
