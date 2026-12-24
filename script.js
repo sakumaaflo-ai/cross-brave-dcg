@@ -3941,6 +3941,11 @@ function showBattleScreen() {
         placed.appendChild(createBattleCardFace(card, fieldCards[index]));
         slot.appendChild(placed);
         if (deckSearchGlowFieldIndex === index) placed.classList.add("effect-glow-player");
+        if (pendingAction === "growth" && selectedHandIndex !== null) {
+          const growthEntry = handCards[selectedHandIndex];
+          const growthCard = growthEntry && characterCardData[growthEntry.id];
+          if (growthCard && isValidGrowthTarget(growthCard, fieldCards[index])) placed.classList.add("growth-target-glow");
+        }
         if (card.health != null) slot.appendChild(createHealthPips(card, fieldCards[index]));
         placed.addEventListener("click", (event) => {
           event.stopPropagation();
@@ -5316,10 +5321,11 @@ function showBattleScreen() {
       actionButtons.appendChild(use);
     } else if (isCharacter) {
       const isGrowth = Boolean(card.growthCondition);
+      const hasGrowthTarget = isGrowth && fieldCards.some((target) => isValidGrowthTarget(card, target));
       const deploy = document.createElement("button");
       deploy.type = "button";
       deploy.textContent = isGrowth ? "成長" : "参戦";
-      deploy.disabled = owner !== "player" || phase !== "main" || normalDeployUsed;
+      deploy.disabled = owner !== "player" || phase !== "main" || normalDeployUsed || (isGrowth && !hasGrowthTarget);
       deploy.addEventListener("click", () => {
         if (owner !== "player" || phase !== "main") {
           actionMessage.textContent = "参戦・成長はメインフェイズのみ行えます。";
@@ -5337,6 +5343,7 @@ function showBattleScreen() {
             ? isValidGrowthTarget(card, fieldCards[slotIndex])
             : !fieldCards[slotIndex];
           slot.classList.toggle("slot-target", valid);
+          slot.querySelector(".game-card")?.classList.toggle("growth-target-glow", isGrowth && valid);
         });
         actionMessage.textContent = isGrowth
           ? "成長させる自分のキャラを選択してください。"
