@@ -3498,6 +3498,23 @@ function showBattleScreen() {
 
   const battleMenuButton = game.querySelector(".battle-menu");
   const battleMenuOverlay = game.querySelector(".battle-menu-overlay");
+  const surrenderMenuButton = battleMenuOverlay.querySelector('[data-menu-action="surrender"]');
+  surrenderMenuButton?.addEventListener("click", () => {
+    const confirmOverlay = document.createElement("div");
+    confirmOverlay.className = "battle-confirm-overlay battle-menu-confirm";
+    confirmOverlay.innerHTML = '<div class="battle-confirm-panel"><p>降参しますか？</p><div><button type="button" class="confirm-yes">はい</button><button type="button" class="confirm-no">いいえ</button></div></div>';
+    confirmOverlay.addEventListener("click", (event) => {
+      if (event.target === confirmOverlay) confirmOverlay.remove();
+      event.stopPropagation();
+    });
+    confirmOverlay.querySelector(".confirm-no").addEventListener("click", () => confirmOverlay.remove());
+    confirmOverlay.querySelector(".confirm-yes").addEventListener("click", () => {
+      confirmOverlay.remove();
+      battleMenuOverlay.hidden = true;
+      finishGame("lose", "降参");
+    });
+    game.querySelector(".battle-board").appendChild(confirmOverlay);
+  });
   const retryMenuButton = battleMenuOverlay.querySelector('[data-menu-action="retry"]');
   if (localStorage.getItem("crossBraveBattleMode") === "online") retryMenuButton?.remove();
   retryMenuButton?.addEventListener("click", () => {
@@ -3583,7 +3600,7 @@ function showBattleScreen() {
   let gameEnded = false;
   let finishingCardName = "不明";
   let finishingMethod = "ベース耐久値を0にした";
-  function finishGame(result) {
+  function finishGame(result, finishReason = null) {
     if (gameEnded) return;
     gameEnded = true;
     pendingAction = null;
@@ -3605,7 +3622,7 @@ function showBattleScreen() {
           '<div class="battle-result-stats">' +
             '<div class="battle-result-row"><span>ターン数</span><strong>' + turn + '</strong></div>' +
             '<div class="battle-result-row"><span>フィニッシャー</span><strong>' + finisher + '</strong></div>' +
-            '<div class="battle-result-row"><span>決着方法</span><strong>' + (result === "win" ? finishingMethod : "自分のベース耐久値が0") + '</strong></div>' +
+            '<div class="battle-result-row"><span>決着方法</span><strong>' + (finishReason || (result === "win" ? finishingMethod : "自分のベース耐久値が0")) + '</strong></div>' +
             '<div class="battle-result-row"><span>自分のベース</span><strong>' + "●".repeat(playerBaseDurability) + '</strong></div>' +
             '<div class="battle-result-row"><span>相手のベース</span><strong>' + "●".repeat(opponentBaseDurability) + '</strong></div>' +
           '</div>' +
