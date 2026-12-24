@@ -406,10 +406,10 @@ const characterCardData = {
       {
         "name": "筋肉アイドル",
         "condition": "常時",
-        "description": "このキャラがいる限り、敵は他のキャラを攻撃できない。"
+        "description": "このキャラがいる限り、敵は防御力700以下の他の自キャラを攻撃できない。"
       }
     ],
-    "sourceText": "character\n\n**ハルクス・ジェン・フートラッド**\n\n【人間／アイドル／メルト一行】\n\n体力●●●●●\n\nイラスト（正方形のフレーム）\n\n**謎の情報網**\n\n条件：参戦時\n\n効果：自分は1枚ドローする。\n\n**筋肉アイドル**\n\n条件：常時\n\n効果：このキャラがいる限り、敵は他のキャラを攻撃できない。\n\n**攻800 防700**"
+    "sourceText": "character\n\n**ハルクス・ジェン・フートラッド**\n\n【人間／アイドル／メルト一行】\n\n体力●●●●●\n\nイラスト（正方形のフレーム）\n\n**謎の情報網**\n\n条件：参戦時\n\n効果：自分は1枚ドローする。\n\n**筋肉アイドル**\n\n条件：常時\n\n効果：このキャラがいる限り、敵は防御力700以下の他の自キャラを攻撃できない。\n\n**攻800 防700**"
   },
   "cardac312739": {
     "type": "character",
@@ -3733,7 +3733,13 @@ function showBattleScreen() {
     defendingField.forEach((entry, index) => {
       if (entry && entry.id === "card5c79b559") hulks.push(index);
     });
-    return hulks.length ? hulks : defendingField.map((entry, index) => entry ? index : -1).filter((index) => index >= 0);
+    return defendingField.map((entry, index) => {
+      if (!entry) return -1;
+      const card = characterCardData[entry.id] || {};
+      const defense = entry.currentDefense ?? card.defense ?? 0;
+      const protectedByAnotherHulk = defense <= 700 && hulks.some((hulkIndex) => hulkIndex !== index);
+      return protectedByAnotherHulk ? -1 : index;
+    }).filter((index) => index >= 0);
   }
 
   function renderBattleCards() {
