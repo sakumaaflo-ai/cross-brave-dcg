@@ -2335,10 +2335,10 @@ const skillCardData = {
     "groups": [
       "魔道具"
     ],
-    "condition": "自分のメインフェイズ時",
+    "condition": "なし",
     "effectId": "magicPotionHeal",
     "description": "使用者の体力を3回復する。",
-    "sourceText": "skill\n\n**魔法薬**\n\n【魔道具】\n\nイラスト（正方形のフレーム）\n\n条件：自分のメインフェイズ時\n\n効果：使用者の体力を3回復する。"
+    "sourceText": "skill\n\n**魔法薬**\n\n【魔道具】\n\nイラスト（正方形のフレーム）\n\n条件：なし\n\n効果：使用者の体力を3回復する。"
   },
   "card84b3fdcb": {
     "type": "skill",
@@ -4269,7 +4269,7 @@ function showBattleScreen() {
     const card = characterCardData[user.id] || {};
     const slot = playerFieldArea.querySelectorAll(".card-slot")[userIndex];
     const currentHealth = Number(user.currentHealth ?? card.health ?? 0);
-    applyHealthChange(user, card, slot, Math.max(0, Number(card.health || 0) - currentHealth));
+    applyHealthChange(user, card, slot?.querySelector('.game-card'), Math.max(0, Number(card.health || 0) - currentHealth));
     user.resources = { ...(user.resources || card.resources || {}) };
     if (card.resources && Object.prototype.hasOwnProperty.call(card.resources, "magic")) {
       const currentMagic = Number(user.resources.magic ?? 0);
@@ -4374,7 +4374,7 @@ function showBattleScreen() {
     } else if (skill.effectId === "magicPotionHeal" && fieldCards[userIndex] === user) {
       const userCard = characterCardData[user.id] || {};
       const current = Number(user.currentHealth ?? userCard.health ?? 0);
-      applyHealthChange(user, userCard, playerFieldArea.querySelectorAll(".card-slot")[userIndex], Math.min(3, Number(userCard.health || 0) - current));
+      applyHealthChange(user, userCard, playerFieldArea.querySelectorAll(".card-slot")[userIndex]?.querySelector(".game-card"), Math.min(3, Number(userCard.health || 0) - current));
     }
 
     sendCardToGraveyard("player", "retire", skillEntry);
@@ -6033,7 +6033,7 @@ function showBattleScreen() {
       const targetSlot = playerFieldArea.querySelectorAll(".card-slot")[targetIndex];
       const current = Number(targetEntry.currentHealth ?? targetCard.health ?? 0);
       const amount = effect.healFull ? Math.max(0, Number(targetCard.health || 0) - current) : Number(effect.healAmount || 0);
-      applyHealthChange(targetEntry, targetCard, targetSlot, amount);
+      applyHealthChange(targetEntry, targetCard, targetSlot?.querySelector('.game-card'), amount);
       renderBattleCards();
     });
   }
