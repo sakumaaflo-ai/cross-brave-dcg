@@ -3983,6 +3983,7 @@ function showBattleScreen() {
             battleFieldSelection.updatePrompt?.();
             return;
           }
+          if (battleFieldSelection) return;
           if (pendingAction === "attack-target" && selectedFieldIndex !== null) {
             if (canAttackEnemy(fieldCards[selectedFieldIndex], index)) resolveNormalAttack(index);
           } else {
@@ -4035,6 +4036,7 @@ function showBattleScreen() {
             battleFieldSelection.updatePrompt?.();
             return;
           }
+          if (battleFieldSelection) return;
           showFieldCardActions(index);
         });
         placed.addEventListener("pointerdown", (event) => {
@@ -4326,7 +4328,8 @@ function showBattleScreen() {
 
     const source = playerHandArea.querySelector(`.battle-hand-card[data-hand-index="${handIndex}"]`)?.getBoundingClientRect();
     const targetSlot = playerFieldArea.querySelectorAll(".card-slot")[userIndex];
-    const target = targetSlot?.getBoundingClientRect();
+    const targetCard = targetSlot?.querySelector(".game-card");
+    const target = targetCard?.getBoundingClientRect() || targetSlot?.getBoundingClientRect();
     const discount = user.skillCostDiscounts?.[skillEntry.id];
     let discountedMagicCost = 0;
     if (discount && discount.turn === turn) {
@@ -4357,7 +4360,7 @@ function showBattleScreen() {
       skillOnField.className = "battle-skill-overlay-card";
       skillOnField.appendChild(createBattleCardFace(skill, {}));
       skillOnField.style.left = target.left + "px";
-      skillOnField.style.top = (target.top - target.height * 0.55) + "px";
+      skillOnField.style.top = (target.top - target.height * 0.5) + "px";
       skillOnField.style.width = target.width + "px";
       skillOnField.style.height = target.height + "px";
       game.querySelector(".battle-board").appendChild(skillOnField);
