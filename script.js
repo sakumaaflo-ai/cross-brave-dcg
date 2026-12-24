@@ -3504,7 +3504,10 @@ function showBattleScreen() {
     const confirmOverlay = document.createElement("div");
     confirmOverlay.className = "battle-confirm-overlay battle-menu-confirm";
     confirmOverlay.innerHTML = '<div class="battle-confirm-panel"><p>対戦を最初からやり直しますか？</p><div><button type="button" class="confirm-yes">はい</button><button type="button" class="confirm-no">いいえ</button></div></div>';
-    confirmOverlay.addEventListener("click", (event) => event.stopPropagation());
+    confirmOverlay.addEventListener("click", (event) => {
+      if (event.target === confirmOverlay) confirmOverlay.remove();
+      event.stopPropagation();
+    });
     confirmOverlay.querySelector(".confirm-no").addEventListener("click", () => confirmOverlay.remove());
     confirmOverlay.querySelector(".confirm-yes").addEventListener("click", () => showBattleScreen());
     game.querySelector(".battle-board").appendChild(confirmOverlay);
