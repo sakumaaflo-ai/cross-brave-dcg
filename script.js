@@ -4702,19 +4702,36 @@ function showBattleScreen() {
     const attackerIndex = selectedFieldIndex;
     const attacker = fieldCards[attackerIndex];
     const enemy = opponentFieldCards[enemyIndex];
-    if (!attacker || !hasAttackRemaining(attacker) || !enemy || !getNormalAttackTargetIndices(opponentFieldCards).includes(enemyIndex)) return;
+    if (!attacker || !canAttackEnemy(attacker, enemyIndex)) return;
+    const multiAttack = isTomahawkMultiAttack(attacker);
     const attackerCard = characterCardData[attacker.id] || {};
     const defenderCard = characterCardData[enemy.id] || {};
+
+    // トマホークは同じ敵に二度攻撃しないよう、攻撃開始時点で対象を記録する。
+    if (multiAttack) {
+      attacker.tomahawkAttackedTargets = attacker.tomahawkAttackedTargets || [];
+      attacker.tomahawkAttackedTargets.push(enemy);
+      attacker.tomahawkAttackResolving = true;
+    }
+
+    const finishAttackSelection = () => {
+      if (multiAttack) attacker.tomahawkAttackResolving = false;
+      if (!multiAttack || !hasAttackRemaining(attacker)) {
+        pendingAction = null;
+        selectedFieldIndex = null;
+        playerHandArea.classList.remove("attack-skill-selecting");
+        playerHandArea.querySelectorAll(".battle-hand-card").forEach((button) => button.classList.remove("attack-skill-target"));
+      }
+    };
+
     await resolveAttackEffects(attacker, attackerCard, attackerIndex);
     if (!opponentFieldCards[enemyIndex]) {
-      consumeAttackRight(attacker);
-      pendingAction = null;
-      selectedFieldIndex = null;
-      playerHandArea.classList.remove("attack-skill-selecting");
-      playerHandArea.querySelectorAll(".battle-hand-card").forEach((button) => button.classList.remove("attack-skill-target"));
+      if (!multiAttack) consumeAttackRight(attacker);
+      finishAttackSelection();
       renderBattleCards();
       return;
     }
+
     const damageReduction = await resolveDefenseEffects(enemy, defenderCard, enemyIndex);
     const defense = getEffectiveDefense(enemy);
     const attackPower = getEffectiveAttack(attacker, fieldCards);
@@ -4722,11 +4739,15 @@ function showBattleScreen() {
     const damage = Math.max(0, calculatedDamage - damageReduction);
     const defenderHealthBeforeAttack = enemy.currentHealth ?? defenderCard.health ?? 0;
     const breakthrough = damage > defenderHealthBeforeAttack;
-    consumeAttackRight(attacker);
-    pendingAction = null;
-    selectedFieldIndex = null;
-    playerHandArea.classList.remove("attack-skill-selecting");
-    playerHandArea.querySelectorAll(".battle-hand-card").forEach((button) => button.classList.remove("attack-skill-target"));
+
+    if (!multiAttack) consumeAttackRight(attacker);
+    if (!multiAttack) {
+      pendingAction = null;
+      selectedFieldIndex = null;
+      playerHandArea.classList.remove("attack-skill-selecting");
+      playerHandArea.querySelectorAll(".battle-hand-card").forEach((button) => button.classList.remove("attack-skill-target"));
+    }
+
     await playAttackMotion(attackerIndex, opponentFieldArea.querySelectorAll(".card-slot")[enemyIndex]?.querySelector(".game-card"), attackerCard.name);
     const damagedSlot = opponentFieldArea.querySelectorAll(".card-slot")[enemyIndex];
     enemy.currentHealth = Math.max(0, (enemy.currentHealth ?? defenderCard.health ?? 0) - damage);
@@ -4749,6 +4770,8 @@ function showBattleScreen() {
         return;
       }
     }
+
+    if (multiAttack) finishAttackSelection();
     renderBattleCards();
   }
 
@@ -5318,7 +5341,7 @@ function showBattleScreen() {
     if (owner === "player" && phase === "battle" && hasAttackRemaining(entry)) {
       const attack = document.createElement("button");
       attack.type = "button";
-      attack.textContent = "攻撃／スキル";
+      attack.textContent = isTomahawkMultiAttack(entry) ? "攻撃" : "攻撃／スキル";
       attack.addEventListener("click", () => {
         pendingAction = "attack-target";
         selectedFieldIndex = index;
@@ -5360,7 +5383,7 @@ function showBattleScreen() {
       returnButton.textContent = "デッキに戻す";
       returnButton.addEventListener("click", () => returnHandCardForDraw(index));
       actionButtons.appendChild(returnButton);
-    } else if (!isCharacter && pendingAction === "attack-target" && owner === "player" && phase === "battle") {
+    } else if (!isCharacter && pendingAction === "attack-target" && owner === "player" && phase === "battle" && !isTomahawkMultiAttack(fieldCards[selectedFieldIndex])) {
       const use = document.createElement("button");
       use.type = "button";
       use.textContent = "使用";
