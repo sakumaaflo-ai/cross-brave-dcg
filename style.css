@@ -4361,6 +4361,9 @@ body {
   letter-spacing: .18em;
 }
 .battle-menu-close {
+  position: absolute;
+  left: clamp(18px, 3vw, 32px);
+  bottom: clamp(18px, 3vw, 32px);
   width: 42px;
   height: 42px;
   border: 1px solid rgba(210, 225, 245, .45);
