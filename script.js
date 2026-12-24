@@ -3462,14 +3462,14 @@ function showBattleScreen() {
   const fieldCards = [
     { id: "card6a021166", currentHealth: 2, resources: {} },
     { id: "card6a021166", currentHealth: 2, resources: {} },
-    { id: "cardef3ba049", currentHealth: 5, resources: {} },
+    { id: "card7e5a918c", currentHealth: 6, resources: { heaven: 4 } },
     { id: "card6a021166", currentHealth: 2, resources: {} },
     { id: "card6a021166", currentHealth: 2, resources: {} }
   ];
   const opponentFieldCards = [
     { id: "carda5afe863", currentHealth: 3, resources: {} },
     { id: "card995ce90d", currentHealth: 6, resources: { magic: 7 } },
-    { id: "card5c79b559", currentHealth: 5, resources: {} },
+    { id: "cardac570e3a", currentHealth: 6, resources: {} },
     null, null
   ];
   let opponentRetireCount = 0;
