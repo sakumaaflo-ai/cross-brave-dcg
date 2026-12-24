@@ -1927,7 +1927,7 @@ body {
 }
 .battle-skill-overlay-card {
   position: fixed;
-  z-index: 120;
+  z-index: 110;
   box-sizing: border-box;
   padding: 0;
   border: 0;
@@ -1966,7 +1966,7 @@ body {
 @keyframes battle-skill-flash {
   0% { opacity: 0; transform: scale(.7); }
   18%, 75% { opacity: 1; transform: scale(1); }
-  100% { opacity: 0; transform: scale(.92); }
+  100% { opacity: 1; transform: scale(1); }
 }
 
 
@@ -3934,7 +3934,7 @@ body {
 .effect-activation-cutin {
   position: absolute;
   inset: 0;
-  z-index: 115;
+  z-index: 130;
   display: flex;
   align-items: center;
   justify-content: center;
