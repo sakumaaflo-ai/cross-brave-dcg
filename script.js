@@ -3515,6 +3515,50 @@ function showBattleScreen() {
     });
     game.querySelector(".battle-board").appendChild(confirmOverlay);
   });
+  const deckMenuButton = battleMenuOverlay.querySelector('[data-menu-action="deck"]');
+  deckMenuButton?.addEventListener("click", () => {
+    const existing = game.querySelector(".battle-deck-view-overlay");
+    if (existing) existing.remove();
+    const deckOverlay = document.createElement("div");
+    deckOverlay.className = "battle-deck-view-overlay";
+    deckOverlay.innerHTML = '<div class="battle-deck-view-backdrop"></div><section class="battle-deck-view-panel" role="dialog" aria-modal="true" aria-label="使用デッキ"><header><h2>使用デッキ</h2><button type="button" class="battle-deck-view-close">閉じる ×</button></header><div class="battle-deck-view-base"></div><p class="battle-deck-view-count"></p><div class="battle-deck-view-list"></div></section>';
+    const deckBase = baseCardData[savedDeck?.baseId] || baseCardData.worldAllianceHQ;
+    deckOverlay.querySelector(".battle-deck-view-base").textContent = "BASE　" + (deckBase?.name || "未設定");
+    const deckIds = Array.isArray(savedDeck?.cardIds) ? savedDeck.cardIds : [];
+    deckOverlay.querySelector(".battle-deck-view-count").textContent = "メインデッキ　" + deckIds.length + " / " + DECK_SIZE + "枚";
+    const counts = new Map();
+    deckIds.forEach((id) => {
+      const card = characterCardData[id] || skillCardData[id];
+      if (!card) return;
+      const key = (card.type === "skill" ? "skill:" : "character:") + card.name;
+      const entry = counts.get(key) || { name: card.name, type: card.type, count: 0 };
+      entry.count += 1;
+      counts.set(key, entry);
+    });
+    const list = deckOverlay.querySelector(".battle-deck-view-list");
+    if (!counts.size) {
+      const empty = document.createElement("p");
+      empty.textContent = "デッキにカードがありません。";
+      list.appendChild(empty);
+    } else {
+      [...counts.values()].sort((a, b) => (a.type === b.type ? a.name.localeCompare(b.name, "ja") : a.type === "character" ? -1 : 1)).forEach((entry) => {
+        const row = document.createElement("div");
+        row.className = "battle-deck-view-row";
+        const type = document.createElement("span");
+        type.textContent = entry.type === "skill" ? "SKILL" : "CHARACTER";
+        const name = document.createElement("strong");
+        name.textContent = entry.name;
+        const count = document.createElement("b");
+        count.textContent = "×" + entry.count;
+        row.append(type, name, count);
+        list.appendChild(row);
+      });
+    }
+    const closeDeckView = () => deckOverlay.remove();
+    deckOverlay.querySelector(".battle-deck-view-close").addEventListener("click", closeDeckView);
+    deckOverlay.querySelector(".battle-deck-view-backdrop").addEventListener("click", closeDeckView);
+    game.querySelector(".battle-board").appendChild(deckOverlay);
+  });
   const retryMenuButton = battleMenuOverlay.querySelector('[data-menu-action="retry"]');
   if (localStorage.getItem("crossBraveBattleMode") === "online") retryMenuButton?.remove();
   retryMenuButton?.addEventListener("click", () => {
