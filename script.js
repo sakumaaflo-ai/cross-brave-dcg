@@ -3460,9 +3460,9 @@ function showBattleScreen() {
   let opponentDeckCount = 35;
   let opponentHandCount = 5;
   const fieldCards = [
-    { id: "carda5afe863", currentHealth: 3, resources: {} },
-    { id: "card995ce90d", currentHealth: 6, resources: { magic: 7 } },
-    { id: "card5c79b559", currentHealth: 5, resources: {} },
+    { id: "card2e1ea052", currentHealth: 6, resources: { magic: 7 } },
+    { id: "cardbdca79cb", currentHealth: 4, resources: { magic: 4 } },
+    { id: "card6a021166", currentHealth: 2, resources: {} },
     null, null
   ];
   const opponentFieldCards = [
