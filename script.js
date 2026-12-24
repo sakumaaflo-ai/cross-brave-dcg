@@ -5108,6 +5108,20 @@ function showBattleScreen() {
       return typeof config.filter !== "function" || config.filter(item.card, item.id);
     });
 
+    if (!filteredAvailable.length) {
+      battleSearchResults.innerHTML = "";
+      const emptyMessage = document.createElement("div");
+      emptyMessage.className = "murefa-search-zone-empty";
+      emptyMessage.textContent = "該当カードがありません。";
+      battleSearchResults.appendChild(emptyMessage);
+      cardActionOverlay.classList.remove("murefa-effect-active");
+      cardActionOverlay.querySelector(".battle-card-action-close").hidden = false;
+      deckSearchGlowFieldIndex = null;
+      const sourceCard = playerFieldArea.querySelectorAll(".card-slot")[fieldIndex]?.querySelector(".game-card");
+      sourceCard?.classList.remove("effect-glow-player");
+      return;
+    }
+
     zones.forEach((zone) => {
       const zoneItems = filteredAvailable.filter((item) => item.zone === zone);
       const zoneHeading = document.createElement("div");
