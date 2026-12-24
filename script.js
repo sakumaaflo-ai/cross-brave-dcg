@@ -3509,7 +3509,7 @@ function showBattleScreen() {
   const fieldCards = [
     null,
     null,
-    { id: "card87bee882", currentHealth: 5, resources: { magic: 3 } },
+    { id: "digramLao", currentHealth: 3, resources: { magic: 5 } },
     null,
     null
   ];
@@ -3730,6 +3730,10 @@ function showBattleScreen() {
     const finish = () => {
       initialMulliganMode = false;
       mulliganOverlay.remove();
+      if (!handCards.some((entry) => entry.id === "card8e34ee05")) {
+        handCards.push({ id: "card8e34ee05", instance: nextCardInstance++ });
+        renderBattleCards();
+      }
       showGameStart();
     };
     mulliganOverlay.querySelector(".confirm-yes").addEventListener("click", async () => {
