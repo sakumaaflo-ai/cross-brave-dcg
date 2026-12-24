@@ -4299,6 +4299,12 @@ function showBattleScreen() {
         await showBattleNotice("対象にできるキャラがいません。");
         return;
       }
+      // スキルの対象選択中は通常攻撃の対象判定を完全に解除する。
+      pendingAction = null;
+      selectedFieldIndex = null;
+      playerHandArea.classList.remove("attack-skill-selecting");
+      playerHandArea.querySelectorAll(".battle-hand-card").forEach((button) => button.classList.remove("attack-skill-target"));
+      renderBattleCards();
       cardActionOverlay.hidden = true;
       const choice = await chooseBattleFieldTargets([{
         key: "target",
@@ -4310,6 +4316,13 @@ function showBattleScreen() {
       if (!choice || fieldCards[userIndex] !== user) return;
       drainTarget = choice.target[0];
     }
+
+    // 対象選択のないスキルも、使用開始時点で攻撃判定を解除する。
+    pendingAction = null;
+    selectedFieldIndex = null;
+    playerHandArea.classList.remove("attack-skill-selecting");
+    playerHandArea.querySelectorAll(".battle-hand-card").forEach((button) => button.classList.remove("attack-skill-target"));
+    renderBattleCards();
 
     const source = playerHandArea.querySelector(`.battle-hand-card[data-hand-index="${handIndex}"]`)?.getBoundingClientRect();
     const targetSlot = playerFieldArea.querySelectorAll(".card-slot")[userIndex];
@@ -4386,12 +4399,6 @@ function showBattleScreen() {
 
     sendCardToGraveyard("player", "retire", skillEntry);
     renderBattleCards();
-    actionType.textContent = "SKILL RESOLVED";
-    actionName.textContent = skill.name;
-    actionInfo.textContent = skill.description || "スキルの効果処理";
-    actionButtons.innerHTML = "";
-    actionMessage.textContent = "効果処理完了。スキルカードはリタイアへ。攻撃権を1つ消費したよ。";
-    cardActionOverlay.hidden = false;
   }
 
   function applyStatModifierEffect(effect, sourceEntry, side = "player") {
