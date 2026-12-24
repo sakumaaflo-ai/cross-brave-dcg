@@ -4424,3 +4424,7 @@ body {
   .battle-menu-items button { min-height: 52px; padding: 10px; font-size: 13px; }
   .battle-menu-items button small { font-size: 9px; }
 }
+
+.battle-menu-confirm {
+  z-index: 400;
+}
