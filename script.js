@@ -88,6 +88,7 @@ const characterCardData = {
       {
         name: "魔法生物の研究",
         condition: "参戦時",
+        search: { zones: ["deck"], cardType: "character", groups: ["魔法生物"], heading: "デッキから手札に加えるキャラを選択してください。" },
         description: "デッキから【魔法生物】のキャラ1体を手札に加える。"
       },
       {
@@ -136,6 +137,7 @@ const characterCardData = {
       name: "恋する魔女っ子ギャル",
       condition: "参戦時",
       cost: { magic: 1 },
+      search: { zones: ["deck"], cardType: "character", names: ["ウルマロ・サク"], heading: "デッキから手札に加えるキャラを選択してください。" },
       description: "デッキから『ウルマロ・サク』1体を手札に加える。"
     }]
   },
@@ -151,6 +153,7 @@ const characterCardData = {
       name: "気弱な天才",
       condition: "自分のメインフェイズ時",
       cost: { magic: 1 },
+      search: { zones: ["deck"], cardType: "skill", groups: ["魔法"], heading: "デッキから手札に加えるスキルを選択してください。" },
       description: "デッキから【魔法】のスキル1枚を手札に加える。"
     }]
   },
@@ -166,6 +169,7 @@ const characterCardData = {
       name: "真面目な秀才",
       condition: "参戦時",
       cost: { magic: 1 },
+      search: { zones: ["deck", "retire"], cardType: "skill", groups: ["魔道具"], heading: "デッキ・リタイアから手札に加えるスキルを選択してください。" },
       description: "デッキ・リタイアから【魔道具】のスキル1枚を手札に加える。"
     }]
   },
@@ -181,6 +185,7 @@ const characterCardData = {
       name: "苛烈な学級長",
       condition: "自分のメインフェイズ時",
       cost: { magic: 1 },
+      search: { zones: ["deck"], cardType: "character", allGroups: ["学生", "魔導士協会"], heading: "デッキから手札に加えるキャラを選択してください。" },
       description: "デッキから【学生】+【魔導士協会】のキャラ1体を手札に加える。"
     }]
   },
@@ -5015,8 +5020,14 @@ function showBattleScreen() {
     const config = getDeckSearchConfig(effect);
     if (!config || !fieldCards[fieldIndex] || owner !== "player") return;
     closeBattleCardActions();
+    const sourceEntry = fieldCards[fieldIndex];
+    const sourceCardData = sourceEntry && characterCardData[sourceEntry.id];
+    if (!sourceEntry || !sourceCardData || !canPayResourceCost(sourceEntry, sourceCardData, effect.cost)) return;
     const sourceElement = playerFieldArea.querySelectorAll(".card-slot")[fieldIndex];
     const sourceCard = sourceElement?.querySelector(".game-card");
+    if (effect.cost && Object.values(effect.cost).some((value) => Number(value) > 0)) {
+      if (!await consumeResourceCost(sourceEntry, sourceCardData, sourceElement, effect.cost)) return;
+    }
     deckSearchGlowFieldIndex = fieldIndex;
     const board = game.querySelector(".battle-board");
     sourceCard?.classList.add("effect-glow-player");
@@ -5092,6 +5103,7 @@ function showBattleScreen() {
       if (config.nameIncludes && !(item.card.name || "").includes(config.nameIncludes)) return false;
       if (config.cardType && config.cardType !== "any" && item.cardType !== config.cardType) return false;
       if (Array.isArray(config.groups) && config.groups.length && !config.groups.some((group) => (item.card.groups || []).includes(group))) return false;
+      if (Array.isArray(config.allGroups) && config.allGroups.some((group) => !(item.card.groups || []).includes(group))) return false;
       if (Array.isArray(config.names) && config.names.length && !config.names.includes(item.card.name) && !config.names.includes(item.id)) return false;
       return typeof config.filter !== "function" || config.filter(item.card, item.id);
     });
