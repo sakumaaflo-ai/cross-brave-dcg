@@ -3842,8 +3842,15 @@ function showBattleScreen() {
         showBattleCardActions(index);
       });
       button.addEventListener("pointerdown", (event) => {
-        if (card.type === "skill" || card.growthCondition || owner !== "player" || phase !== "main" || normalDeployUsed || drawReturnMode || event.button !== 0) return;
-        pointerDrag = { index, pointerId: event.pointerId, startX: event.clientX, startY: event.clientY, dragging: false };
+        if (card.type === "skill" || owner !== "player" || phase !== "main" || normalDeployUsed || drawReturnMode || event.button !== 0) return;
+        pointerDrag = {
+          index,
+          pointerId: event.pointerId,
+          startX: event.clientX,
+          startY: event.clientY,
+          dragging: false,
+          growth: Boolean(card.growthCondition)
+        };
       });
       button.addEventListener("pointermove", (event) => {
         if (!pointerDrag || pointerDrag.pointerId !== event.pointerId) return;
@@ -3863,25 +3870,43 @@ function showBattleScreen() {
         if (pointerDrag.dragging) {
           event.preventDefault();
           const target = document.elementFromPoint(event.clientX, event.clientY)?.closest(".player-field .card-slot");
-          playerFieldArea.querySelectorAll(".card-slot").forEach((slot) => slot.classList.toggle("slot-target", slot === target && !slot.classList.contains("occupied")));
+          const growthCard = pointerDrag.growth ? characterCardData[handCards[pointerDrag.index]?.id] : null;
+          playerFieldArea.querySelectorAll(".card-slot").forEach((slot, slotIndex) => {
+            const valid = pointerDrag.growth
+              ? isValidGrowthTarget(growthCard, fieldCards[slotIndex])
+              : !fieldCards[slotIndex];
+            slot.classList.toggle("slot-target", slot === target && valid);
+            slot.querySelector(".game-card")?.classList.toggle("growth-target-glow", pointerDrag.growth && slot === target && valid);
+          });
         }
       });
-      const finishPointerDrag = async (event) => {
+      const finishPointerDrag = async (event, cancelled = false) => {
         if (!pointerDrag || pointerDrag.pointerId !== event.pointerId) return;
         const drag = pointerDrag;
         pointerDrag = null;
         if (!drag.dragging) return;
         suppressNextHandClick = true;
-        const target = document.elementFromPoint(event.clientX, event.clientY)?.closest(".player-field .card-slot");
+        const target = cancelled ? null : document.elementFromPoint(event.clientX, event.clientY)?.closest(".player-field .card-slot");
         const slots = [...playerFieldArea.querySelectorAll(".card-slot")];
         const targetIndex = slots.indexOf(target);
         playerFieldArea.classList.remove("drop-ready");
-        slots.forEach((slot) => slot.classList.remove("slot-target"));
-        if (targetIndex >= 0) await deployHandCard(drag.index, targetIndex);
+        slots.forEach((slot) => {
+          slot.classList.remove("slot-target");
+          slot.querySelector(".game-card")?.classList.remove("growth-target-glow");
+        });
+        if (targetIndex >= 0) {
+          if (drag.growth) {
+            if (isValidGrowthTarget(characterCardData[handCards[drag.index]?.id], fieldCards[targetIndex])) {
+              await growHandCard(drag.index, targetIndex);
+            }
+          } else if (!fieldCards[targetIndex]) {
+            await deployHandCard(drag.index, targetIndex);
+          }
+        }
         window.setTimeout(() => { suppressNextHandClick = false; }, 0);
       };
-      button.addEventListener("pointerup", finishPointerDrag);
-      button.addEventListener("pointercancel", finishPointerDrag);
+      button.addEventListener("pointerup", (event) => finishPointerDrag(event, false));
+      button.addEventListener("pointercancel", (event) => finishPointerDrag(event, true));
       playerHandArea.appendChild(button);
     });
     playerHandArea.classList.toggle("has-overflow", handCards.length > 8);
