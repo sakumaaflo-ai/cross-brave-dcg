@@ -5183,11 +5183,11 @@ function showBattleScreen() {
           const effectIndex = Number(button.dataset.effectIndex);
           const effect = card.effects?.[effectIndex];
           if (!effect || phase !== "main" || entry.effectUseTurns?.[effectIndex] === turn) return;
+          // 起動効果は使用ボタンを押した時点で詳細を閉じ、以降は対象選択・効果名表示・効果処理へ進む。
+          cardActionOverlay.hidden = true;
           if (effect.effectId === "cuteSacrificeBeasts") {
-            cardActionOverlay.hidden = true;
             activateCuteSacrificeEffect(index, effect);
           } else if (effect.effectId === "fusioDangerousBrat") {
-            cardActionOverlay.hidden = true;
             activateFushioEffect(index, effect);
           } else if (getDeckSearchConfig(effect)) {
             entry.effectUseTurns = entry.effectUseTurns || {};
