@@ -1927,7 +1927,7 @@ body {
 }
 .battle-skill-overlay-card {
   position: fixed;
-  z-index: 30;
+  z-index: 120;
   box-sizing: border-box;
   padding: 0;
   border: 0;
