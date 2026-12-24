@@ -4335,7 +4335,7 @@ function showBattleScreen() {
     renderBattleCards();
 
     const source = playerHandArea.querySelector(`.battle-hand-card[data-hand-index="${handIndex}"]`)?.getBoundingClientRect();
-    const targetSlot = playerFieldArea.querySelectorAll(".card-slot")[userIndex];
+    let targetSlot = playerFieldArea.querySelectorAll(".card-slot")[userIndex];
     const targetCard = targetSlot?.querySelector(".game-card");
     const target = targetCard?.getBoundingClientRect() || targetSlot?.getBoundingClientRect();
     const discount = user.skillCostDiscounts?.[skillEntry.id];
@@ -4357,6 +4357,8 @@ function showBattleScreen() {
     handCards.splice(handIndex, 1);
     closeBattleCardActions();
     renderBattleCards();
+    // 再描画で元のカード要素が差し替わるため、発動演出には新しいスロットを渡す。
+    targetSlot = playerFieldArea.querySelectorAll(".card-slot")[userIndex];
     if (discount && discount.turn === turn && discountedMagicCost > 0) {
       const updatedUserCard = playerFieldArea.querySelectorAll(".card-slot")[userIndex]?.querySelector(".game-card");
       if (updatedUserCard) showResourceChange(updatedUserCard, "magic", -discountedMagicCost);
