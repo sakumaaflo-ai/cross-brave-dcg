@@ -5658,7 +5658,16 @@ function showBattleScreen() {
         title.classList.toggle("is-lower", step.side === "opponent");
         execute.hidden = selected.length < (step.minSelections ?? 1);
         const boardRect = board.getBoundingClientRect();
-        if (step.side === "opponent" || step.side === "both") {
+        if (!step.multiple && selected.length) {
+          const chosenTarget = selected[0];
+          const targetArea = chosenTarget.side === "opponent" ? opponentFieldArea : playerFieldArea;
+          const targetSlot = targetArea.querySelectorAll(".card-slot")[chosenTarget.index];
+          const targetCard = targetSlot?.querySelector(".game-card");
+          const targetRect = targetCard?.getBoundingClientRect() || targetSlot?.getBoundingClientRect();
+          if (targetRect) {
+            positionButton(targetRect.left + targetRect.width / 2, targetRect.bottom + 30);
+          }
+        } else if (step.side === "opponent" || step.side === "both") {
           const enemyRect = opponentFieldArea.getBoundingClientRect();
           const playerRect = playerFieldArea.getBoundingClientRect();
           positionButton(enemyRect.left + enemyRect.width / 2, (enemyRect.bottom + playerRect.top) / 2);
