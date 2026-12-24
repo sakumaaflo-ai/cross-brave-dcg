@@ -4527,7 +4527,9 @@ function showBattleScreen() {
         : isOpponentEntry
           ? getEffectiveAttack(entry, opponentFieldCards)
           : (entry.currentAttack ?? card.attack);
-      const defenseValue = getEffectiveDefense(entry);
+      const defenseValue = (isPlayerEntry || isOpponentEntry)
+        ? getEffectiveDefense(entry)
+        : (entry.currentDefense ?? card.defense);
       const attackText = document.createElement("span");
       attackText.textContent = attackValue ?? "—";
       if (card.attack != null && attackValue !== card.attack) attackText.style.color = attackValue > card.attack ? "#55aaff" : "#ff5555";
