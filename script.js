@@ -2602,10 +2602,18 @@ function showHomeScreen() {
 }
 
 
+function getBattleDeckStorageKey(mode) {
+  return mode === "online" ? "crossBraveActiveDeckId_online" : "crossBraveActiveDeckId_cpu";
+}
+
+function getBattleDeckId(mode) {
+  return localStorage.getItem(getBattleDeckStorageKey(mode)) || localStorage.getItem("crossBraveActiveDeckId") || "";
+}
+
 function showBattleSetup(mode) {
   const game = document.getElementById("game");
   const decks = getSavedDecks();
-  const savedId = localStorage.getItem("crossBraveActiveDeckId");
+  const savedId = getBattleDeckId(mode);
   const selected = decks.find((deck) => deck.id === savedId && Array.isArray(deck.cardIds) && deck.cardIds.length === DECK_SIZE);
   const modeName = mode === "online" ? "オンライン対戦" : "トレーニング";
   game.innerHTML = `
@@ -2623,7 +2631,7 @@ function showBattleSetup(mode) {
   game.querySelector("#choose-battle-deck").addEventListener("click", () => showBattleDeckSelection(mode));
   game.querySelector("#begin-battle").addEventListener("click", () => {
     const currentDecks = getSavedDecks();
-    const active = currentDecks.find((deck) => deck.id === localStorage.getItem("crossBraveActiveDeckId") && Array.isArray(deck.cardIds) && deck.cardIds.length === DECK_SIZE);
+    const active = currentDecks.find((deck) => deck.id === getBattleDeckId(mode) && Array.isArray(deck.cardIds) && deck.cardIds.length === DECK_SIZE);
     if (!active) {
       deckName.textContent = "使用デッキ：40枚のデッキを選択してください。";
       return;
@@ -2637,7 +2645,7 @@ function showBattleSetup(mode) {
 function showBattleDeckSelection(mode) {
   const game = document.getElementById("game");
   const decks = getSavedDecks();
-  const currentId = localStorage.getItem("crossBraveActiveDeckId") || "";
+  const currentId = getBattleDeckId(mode);
   let selectedId = currentId;
   game.innerHTML = `
     <div class="menu-screen deck-list-screen battle-deck-selection-screen">
@@ -2683,7 +2691,7 @@ function showBattleDeckSelection(mode) {
       note.textContent = "40枚のデッキを選択してください。";
       return;
     }
-    localStorage.setItem("crossBraveActiveDeckId", selected.id);
+    localStorage.setItem(getBattleDeckStorageKey(mode), selected.id);
     showBattleSetup(mode);
   });
   game.querySelector("#cancel-battle-deck").addEventListener("click", () => showBattleSetup(mode));
@@ -2747,7 +2755,7 @@ function showMatchMode() {
       document.querySelector(".deck-list-screen .menu-screen, .deck-list-screen")?.prepend(note);
       return;
     }
-    localStorage.setItem("crossBraveActiveDeckId", selected.id);
+    localStorage.setItem(getBattleDeckStorageKey(mode), selected.id);
     localStorage.setItem("crossBraveBattleMode", mode);
     showBattleScreen();
   };
@@ -3719,7 +3727,8 @@ function showBattleScreen() {
   battleMenuOverlay.querySelector(".battle-menu-panel")?.addEventListener("click", (event) => event.stopPropagation());
   const playerBase = game.querySelector(".player-base");
   const decks = getSavedDecks();
-  const activeDeckId = localStorage.getItem("crossBraveActiveDeckId");
+  const battleMode = localStorage.getItem("crossBraveBattleMode") || "cpu";
+  const activeDeckId = getBattleDeckId(battleMode);
   const savedDeck = decks.find((item) => item.id === activeDeckId) || decks.find((item) => item.cardIds?.length === DECK_SIZE);
   const playerCard = baseCardData[savedDeck?.baseId] || baseCardData.worldAllianceHQ;
   const opponentBaseEntry = Object.entries(baseCardData).find(([id]) => id !== (savedDeck?.baseId || "worldAllianceHQ")) || Object.entries(baseCardData)[0];
