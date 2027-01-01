@@ -4500,3 +4500,38 @@ body {
   .battle-deck-view-row { grid-template-columns: 68px minmax(0, 1fr) 36px; gap: 7px; padding: 8px 6px; }
   .battle-deck-view-row span { font-size: .58rem; }
 }
+
+
+/* 対戦中サウンド設定 */
+.battle-sound-overlay {
+  position: absolute;
+  z-index: 420;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  box-sizing: border-box;
+}
+.battle-sound-backdrop { position: absolute; inset: 0; background: rgba(3, 8, 16, .76); }
+.battle-sound-panel {
+  position: relative;
+  z-index: 1;
+  width: min(480px, 94%);
+  padding: 20px;
+  box-sizing: border-box;
+  color: #f3f6fb;
+  background: linear-gradient(155deg, #263b54, #111e2e 78%);
+  border: 1px solid rgba(174, 202, 232, .45);
+  border-radius: 12px;
+  box-shadow: 0 12px 34px rgba(0,0,0,.45);
+}
+.battle-sound-panel header { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 20px; }
+.battle-sound-panel h2 { margin: 0; font-size: 1.2rem; }
+.battle-sound-panel button { color: inherit; background: rgba(255,255,255,.12); border: 1px solid rgba(255,255,255,.25); border-radius: 7px; padding: 8px 12px; }
+.battle-sound-setting { padding: 13px 0; border-top: 1px solid rgba(255,255,255,.14); }
+.battle-sound-setting > label { display: flex; align-items: center; gap: 9px; font-weight: 700; }
+.battle-sound-slider { display: flex; align-items: center; gap: 12px; margin: 12px 4px 0 25px; }
+.battle-sound-slider input { flex: 1; min-width: 0; accent-color: #8db9ed; }
+.battle-sound-slider output { width: 46px; text-align: right; font-variant-numeric: tabular-nums; }
+.battle-sound-note { margin: 14px 0 0; color: #bdc9d8; font-size: .82rem; line-height: 1.6; }
