@@ -2590,12 +2590,29 @@ function showHomeScreen() {
       <h1>ホーム</h1>
       <p>創星のクロスブレイヴ DCG</p>
       <div class="menu-button-list">
-        <button type="button" id="open-decks">デッキ</button>
-        <button type="button" id="open-match">対戦</button>
+        <button type="button" id="online-match">オンライン対戦</button>
+        <button type="button" id="cpu-match">トレーニング</button>
+        <button type="button" id="open-decks">デッキ編集</button>
       </div>
     </div>`;
+  const start = (mode) => {
+    const decks = getSavedDecks();
+    const selected = decks.find((deck) => Array.isArray(deck.cardIds) && deck.cardIds.length === DECK_SIZE);
+    if (!selected) {
+      showDeckList();
+      const note = document.createElement("p");
+      note.className = "menu-note";
+      note.textContent = "対戦するには40枚のデッキを保存してください。";
+      document.querySelector(".deck-list-screen")?.prepend(note);
+      return;
+    }
+    localStorage.setItem("crossBraveActiveDeckId", selected.id);
+    localStorage.setItem("crossBraveBattleMode", mode);
+    showBattleScreen();
+  };
+  game.querySelector("#online-match").addEventListener("click", () => start("online"));
+  game.querySelector("#cpu-match").addEventListener("click", () => start("cpu"));
   game.querySelector("#open-decks").addEventListener("click", showDeckList);
-  game.querySelector("#open-match").addEventListener("click", showMatchMode);
 }
 
 function showDeckList() {
