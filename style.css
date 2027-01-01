@@ -4098,6 +4098,15 @@ body {
   margin: 12px auto 0;
   padding: 9px 18px;
 }
+.detail-effect-use:disabled {
+  background: #30343a !important;
+  border-color: #454b53 !important;
+  color: #777f89 !important;
+  opacity: .55;
+  filter: brightness(.65);
+  cursor: not-allowed;
+  box-shadow: none;
+}
 
 
 /* リタイア・冥府のカード表示と一覧 */
