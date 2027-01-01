@@ -4617,7 +4617,7 @@ body {
   padding: 30px 42px;
 }
 .home-wallpaper, .profile-wallpaper {
-  width: 34%;
+  width: 42%;
   min-width: 0;
   display: flex;
   flex-direction: column;
@@ -4628,7 +4628,7 @@ body {
 .home-wallpaper-art, .profile-wallpaper-art {
   width: 100%;
   aspect-ratio: 1 / 1;
-  max-height: 390px;
+  max-height: 460px;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -4670,7 +4670,8 @@ body {
   border-radius: 5px;
   background: #172536aa;
 }
-.home-player-summary strong { color: #f0d99d; }
+.home-player-name { padding: 0; border: 0; background: transparent; color: #f0d99d; font: inherit; font-weight: bold; cursor: pointer; text-align: left; }
+.home-player-name:hover, .home-player-name:focus-visible { text-decoration: underline; }
 .home-player-summary span { color: #c5d4e4; }
 .profile-screen {
   flex-direction: row;
@@ -4757,8 +4758,8 @@ body {
 }
 @media (max-width: 700px) {
   .profile-home-screen, .profile-screen { gap: 16px; padding: 18px; }
-  .home-wallpaper, .profile-wallpaper { width: 30%; }
-  .home-wallpaper-art, .profile-wallpaper-art { max-height: 300px; font-size: 14px; }
+  .home-wallpaper, .profile-wallpaper { width: 40%; }
+  .home-wallpaper-art, .profile-wallpaper-art { max-height: 360px; font-size: 14px; }
   .home-menu-content h1 { font-size: 18px; }
   .profile-editor { width: 64%; gap: 8px; }
 }
