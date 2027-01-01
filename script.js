@@ -2633,11 +2633,17 @@ function showPlayerProfile() {
   game.querySelector("#save-profile").addEventListener("click", () => { const name = nameInput.value.trim(); if (!name || name.length > 12) { nameInput.setCustomValidity("プレイヤー名は1〜12文字で入力してください。"); nameInput.reportValidity(); return; } nameInput.setCustomValidity(""); profile.playerName = name; profile.wallpaperCardId = wallpaperSelect.value; savePlayerProfile(profile); leaveProfile(); });
   game.querySelector("#profile-back").addEventListener("click", leaveProfile);
 }
+function showStoryScreen() {
+  const game = document.getElementById("game");
+  game.innerHTML = '<div class="menu-screen story-screen"><h1>ストーリー</h1><button type="button" id="story-back">戻る</button></div>';
+  game.querySelector("#story-back").addEventListener("click", showHomeScreen);
+}
+
 function showHomeScreen() {
   const game = document.getElementById("game");
   const profile = getPlayerProfile();
   const wallpaper = getProfileWallpaperCard(profile);
-  game.innerHTML = '<div class="menu-screen profile-home-screen"><div class="home-wallpaper"><div class="home-wallpaper-art"></div></div><div class="home-menu-content"><h1>創星のクロスブレイヴ</h1><div class="home-player-summary"><button type="button" class="home-player-name" aria-label="プレイヤー名とプロフィールを編集"></button><span>Lv.<b></b></span></div><div class="menu-button-list"><button type="button" id="online-match">オンライン対戦</button><button type="button" id="cpu-match">トレーニング</button><button type="button" id="open-decks">デッキ編集</button></div></div></div>';
+  game.innerHTML = '<div class="menu-screen profile-home-screen"><div class="home-wallpaper"><div class="home-wallpaper-art"></div></div><div class="home-menu-content"><h1>創星のクロスブレイヴ</h1><div class="home-player-summary"><button type="button" class="home-player-name" aria-label="プレイヤー名とプロフィールを編集"></button><span>Lv.<b></b></span></div><div class="menu-button-list"><button type="button" id="online-match">オンライン対戦</button><button type="button" id="cpu-match">トレーニング</button><button type="button" id="open-story">ストーリー</button><button type="button" id="open-decks">デッキ編集</button></div></div></div>';
   const art = game.querySelector(".home-wallpaper-art");
   art.textContent = wallpaper && wallpaper.image ? "" : (wallpaper ? wallpaper.name : "WALLPAPER");
   if (wallpaper && wallpaper.image) art.style.backgroundImage = "url(" + wallpaper.image + ")";
@@ -2645,6 +2651,7 @@ function showHomeScreen() {
   game.querySelector(".home-player-summary b").textContent = profile.level;
   game.querySelector("#online-match").addEventListener("click", () => showBattleSetup("online"));
   game.querySelector("#cpu-match").addEventListener("click", () => showBattleSetup("cpu"));
+  game.querySelector("#open-story").addEventListener("click", showStoryScreen);
   game.querySelector("#open-decks").addEventListener("click", showDeckList);
   game.querySelector(".home-player-summary").addEventListener("click", showPlayerProfile);
 }
