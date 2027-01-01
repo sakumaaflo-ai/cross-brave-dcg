@@ -3797,7 +3797,7 @@ function showBattleScreen() {
           '<button type="button" class="battle-result-back">戻る</button>' +
         '</div>';
       resultOverlay.querySelector(".battle-result-retry").addEventListener("click", () => showBattleScreen());
-      resultOverlay.querySelector(".battle-result-back").addEventListener("click", () => showMatchMode());
+      resultOverlay.querySelector(".battle-result-back").addEventListener("click", () => showBattleSetup(localStorage.getItem("crossBraveBattleMode") || "cpu"));
     }, { once: true });
     game.querySelector(".battle-board").appendChild(resultOverlay);
     window.setTimeout(() => {
