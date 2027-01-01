@@ -2660,6 +2660,8 @@ function showBattleDeckSelection(mode) {
   if (!decks.length) list.innerHTML = '<p class="menu-note">デッキはまだありません。</p>';
   decks.forEach((deck, index) => {
     const count = Array.isArray(deck.cardIds) ? deck.cardIds.length : 0;
+    const row = document.createElement("div");
+    row.className = "battle-deck-row";
     const label = document.createElement("label");
     label.className = "battle-deck-choice";
     const checkbox = document.createElement("input");
@@ -2677,7 +2679,13 @@ function showBattleDeckSelection(mode) {
     const amount = document.createElement("span");
     amount.textContent = `${count} / ${DECK_SIZE}枚`;
     label.append(checkbox, name, amount);
-    list.appendChild(label);
+    const edit = document.createElement("button");
+    edit.type = "button";
+    edit.className = "battle-deck-edit";
+    edit.textContent = "編集";
+    edit.addEventListener("click", () => showDeckBuilder(deck.id, mode));
+    row.append(label, edit);
+    list.appendChild(row);
   });
   game.querySelector("#confirm-battle-deck").addEventListener("click", () => {
     const selected = decks.find((deck) => deck.id === selectedId && Array.isArray(deck.cardIds) && deck.cardIds.length === DECK_SIZE);
@@ -2892,7 +2900,7 @@ function fitRubyReadings(root) {
   });
 }
 
-function showDeckBuilder(deckId) {
+function showDeckBuilder(deckId, returnBattleMode = null) {
   const game = document.getElementById("game");
   const allCards = [
     ...Object.entries(characterCardData).map(([id, card]) => ({ id, card, category: "character" })),
@@ -3324,13 +3332,17 @@ function showDeckBuilder(deckId) {
       target.cardIds = validDeck;
       target.baseId = selectedBase;
       localStorage.setItem("crossBraveDecks", JSON.stringify(decks));
-      showDeckList();
+      if (returnBattleMode) showBattleDeckSelection(returnBattleMode);
+      else showDeckList();
     } catch (error) {
       message.textContent = error.message;
     }
   });
   game.querySelector("#back-title").textContent = "デッキ一覧へ戻る";
-  game.querySelector("#back-title").addEventListener("click", showDeckList);
+  game.querySelector("#back-title").addEventListener("click", () => {
+    if (returnBattleMode) showBattleDeckSelection(returnBattleMode);
+    else showDeckList();
+  });
 
   render();
 }
