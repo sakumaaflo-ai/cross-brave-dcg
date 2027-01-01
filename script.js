@@ -3651,20 +3651,8 @@ function showBattleScreen() {
   let nextCardInstance = 5;
   let opponentDeckCount = 35;
   let opponentHandCount = 5;
-  const fieldCards = [
-    null,
-    null,
-    { id: "digramLao", currentHealth: 3, resources: { magic: 5 } },
-    null,
-    null
-  ];
-  const opponentFieldCards = [
-    { id: "carda5afe863", currentHealth: 3, resources: {} },
-    null,
-    { id: "card995ce90d", currentHealth: 6, resources: { magic: 7 } },
-    null,
-    { id: "card6a021166", currentHealth: 2, resources: {} }
-  ];
+  const fieldCards = [null, null, null, null, null];
+  const opponentFieldCards = [null, null, null, null, null];
   let opponentRetireCount = 0;
   let playerRetireCount = 0;
   const playerRetireCards = [];
@@ -3875,10 +3863,6 @@ function showBattleScreen() {
     const finish = () => {
       initialMulliganMode = false;
       mulliganOverlay.remove();
-      if (!handCards.some((entry) => entry.id === "card8e34ee05")) {
-        handCards.push({ id: "card8e34ee05", instance: nextCardInstance++ });
-        renderBattleCards();
-      }
       showGameStart();
     };
     mulliganOverlay.querySelector(".confirm-yes").addEventListener("click", async () => {
