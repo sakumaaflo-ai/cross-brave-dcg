@@ -2595,24 +2595,98 @@ function showHomeScreen() {
         <button type="button" id="open-decks">デッキ編集</button>
       </div>
     </div>`;
-  const start = (mode) => {
-    const decks = getSavedDecks();
-    const selected = decks.find((deck) => Array.isArray(deck.cardIds) && deck.cardIds.length === DECK_SIZE);
+  game.querySelector("#online-match").addEventListener("click", () => showBattleSetup("online"));
+  game.querySelector("#cpu-match").addEventListener("click", () => showBattleSetup("cpu"));
+
+  game.querySelector("#open-decks").addEventListener("click", showDeckList);
+}
+
+
+function showBattleSetup(mode) {
+  const game = document.getElementById("game");
+  const decks = getSavedDecks();
+  const savedId = localStorage.getItem("crossBraveActiveDeckId");
+  const selected = decks.find((deck) => deck.id === savedId && Array.isArray(deck.cardIds) && deck.cardIds.length === DECK_SIZE);
+  const modeName = mode === "online" ? "オンライン対戦" : "トレーニング";
+  game.innerHTML = `
+    <div class="menu-screen">
+      <h1>${modeName}</h1>
+      <p id="battle-setup-deck-name"></p>
+      <div class="menu-button-list">
+        <button type="button" id="choose-battle-deck">使用デッキ</button>
+        <button type="button" id="begin-battle" ${selected ? "" : "disabled"}>開始</button>
+        <button type="button" id="battle-setup-back">戻る</button>
+      </div>
+    </div>`;
+  const deckName = game.querySelector("#battle-setup-deck-name");
+  deckName.textContent = selected ? "使用デッキ：" + (selected.name || "デッキ") : "使用デッキ：未選択";
+  game.querySelector("#choose-battle-deck").addEventListener("click", () => showBattleDeckSelection(mode));
+  game.querySelector("#begin-battle").addEventListener("click", () => {
+    const currentDecks = getSavedDecks();
+    const active = currentDecks.find((deck) => deck.id === localStorage.getItem("crossBraveActiveDeckId") && Array.isArray(deck.cardIds) && deck.cardIds.length === DECK_SIZE);
+    if (!active) {
+      deckName.textContent = "使用デッキ：40枚のデッキを選択してください。";
+      return;
+    }
+    localStorage.setItem("crossBraveBattleMode", mode);
+    showBattleScreen();
+  });
+  game.querySelector("#battle-setup-back").addEventListener("click", showHomeScreen);
+}
+
+function showBattleDeckSelection(mode) {
+  const game = document.getElementById("game");
+  const decks = getSavedDecks();
+  const currentId = localStorage.getItem("crossBraveActiveDeckId") || "";
+  let selectedId = currentId;
+  game.innerHTML = `
+    <div class="menu-screen deck-list-screen battle-deck-selection-screen">
+      <h1>使用デッキ</h1>
+      <div class="deck-list-items"></div>
+      <div class="menu-button-list">
+        <button type="button" id="confirm-battle-deck">選択</button>
+        <button type="button" id="cancel-battle-deck">戻る</button>
+      </div>
+    </div>`;
+  const list = game.querySelector(".deck-list-items");
+  if (!decks.length) list.innerHTML = '<p class="menu-note">デッキはまだありません。</p>';
+  decks.forEach((deck, index) => {
+    const count = Array.isArray(deck.cardIds) ? deck.cardIds.length : 0;
+    const label = document.createElement("label");
+    label.className = "battle-deck-choice";
+    const checkbox = document.createElement("input");
+    checkbox.type = "checkbox";
+    checkbox.checked = deck.id === selectedId;
+    checkbox.disabled = count !== DECK_SIZE;
+    checkbox.addEventListener("change", () => {
+      selectedId = checkbox.checked ? deck.id : "";
+      list.querySelectorAll('input[type="checkbox"]').forEach((other) => {
+        if (other !== checkbox) other.checked = false;
+      });
+    });
+    const name = document.createElement("strong");
+    name.textContent = deck.name || `デッキ${index + 1}`;
+    const amount = document.createElement("span");
+    amount.textContent = `${count} / ${DECK_SIZE}枚`;
+    label.append(checkbox, name, amount);
+    list.appendChild(label);
+  });
+  game.querySelector("#confirm-battle-deck").addEventListener("click", () => {
+    const selected = decks.find((deck) => deck.id === selectedId && Array.isArray(deck.cardIds) && deck.cardIds.length === DECK_SIZE);
     if (!selected) {
-      showDeckList();
-      const note = document.createElement("p");
-      note.className = "menu-note";
-      note.textContent = "対戦するには40枚のデッキを保存してください。";
-      document.querySelector(".deck-list-screen")?.prepend(note);
+      let note = game.querySelector(".menu-note");
+      if (!note) {
+        note = document.createElement("p");
+        note.className = "menu-note";
+        list.after(note);
+      }
+      note.textContent = "40枚のデッキを選択してください。";
       return;
     }
     localStorage.setItem("crossBraveActiveDeckId", selected.id);
-    localStorage.setItem("crossBraveBattleMode", mode);
-    showBattleScreen();
-  };
-  game.querySelector("#online-match").addEventListener("click", () => start("online"));
-  game.querySelector("#cpu-match").addEventListener("click", () => start("cpu"));
-  game.querySelector("#open-decks").addEventListener("click", showDeckList);
+    showBattleSetup(mode);
+  });
+  game.querySelector("#cancel-battle-deck").addEventListener("click", () => showBattleSetup(mode));
 }
 
 function showDeckList() {
