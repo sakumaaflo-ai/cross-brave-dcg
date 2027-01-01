@@ -1449,6 +1449,30 @@ body {
   font-size: 12px;
 }
 
+.battle-deck-row {
+  display: flex;
+  align-items: stretch;
+  gap: 8px;
+  width: 100%;
+}
+.battle-deck-row .battle-deck-choice {
+  flex: 1;
+  min-width: 0;
+}
+.battle-deck-edit {
+  flex: 0 0 auto;
+  min-width: 58px;
+  padding: 8px 12px;
+  border: 1px solid #c5a76b;
+  border-radius: 6px;
+  background: linear-gradient(135deg, #6b5730, #49391f);
+  color: #fff;
+  font-weight: 700;
+  cursor: pointer;
+}
+.battle-deck-edit:active {
+  filter: brightness(1.2);
+}
 .battle-deck-choice {
   width: 100%;
   min-height: 52px;
