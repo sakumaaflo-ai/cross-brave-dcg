@@ -2646,7 +2646,7 @@ function showHomeScreen() {
   game.querySelector("#online-match").addEventListener("click", () => showBattleSetup("online"));
   game.querySelector("#cpu-match").addEventListener("click", () => showBattleSetup("cpu"));
   game.querySelector("#open-decks").addEventListener("click", showDeckList);
-  game.querySelector(".home-player-name").addEventListener("click", showPlayerProfile);
+  game.querySelector(".home-player-summary").addEventListener("click", showPlayerProfile);
 }
 
 
