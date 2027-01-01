@@ -5674,7 +5674,6 @@ function showBattleScreen() {
     if (!card) return;
     selectedHandIndex = index;
     const isCharacter = card.type !== "skill";
-    const hasEffects = Array.isArray(card.effects) && card.effects.length > 0;
     actionType.textContent = isCharacter ? "CHARACTER" : "SKILL";
     actionName.textContent = card.name;
     renderBattleCardInfo(card, null, entry.id);
@@ -5729,16 +5728,6 @@ function showBattleScreen() {
           : "参戦させる枠を選択してください。";
       });
       actionButtons.appendChild(deploy);
-    }
-    if (hasEffects && !drawReturnMode) {
-      const effect = document.createElement("button");
-      effect.type = "button";
-      effect.textContent = "効果";
-      effect.addEventListener("click", () => {
-        actionMessage.textContent = "効果を選択しました。効果の対象選択・処理は次の段階で実装するよ。";
-        actionButtons.querySelectorAll("button").forEach((button) => button.disabled = true);
-      });
-      actionButtons.appendChild(effect);
     }
     cardActionOverlay.classList.toggle("initial-mulligan-detail", initialMulliganMode);
     cardActionOverlay.hidden = false;
