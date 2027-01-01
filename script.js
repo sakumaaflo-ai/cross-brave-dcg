@@ -2583,22 +2583,67 @@ function getSavedDecks() {
   return [];
 }
 
+const PROFILE_STORAGE_KEY = "crossBravePlayerProfile";
+function getPlayerProfile() {
+  const defaults = { playerName: "PLAYER", level: 1, points: 0, titles: ["", ""], wallpaperCardId: "" };
+  try {
+    const saved = JSON.parse(localStorage.getItem(PROFILE_STORAGE_KEY) || "null");
+    if (!saved || typeof saved !== "object") return defaults;
+    return { ...defaults, ...saved, playerName: typeof saved.playerName === "string" && saved.playerName.length ? saved.playerName.slice(0, 12) : "PLAYER", level: Math.max(1, Math.min(50, Math.floor(Number(saved.level) || 1))), points: Math.max(0, Math.floor(Number(saved.points) || 0)), titles: Array.isArray(saved.titles) ? [saved.titles[0] || "", saved.titles[1] || ""] : ["", ""] };
+  } catch { return defaults; }
+}
+function savePlayerProfile(profile) { localStorage.setItem(PROFILE_STORAGE_KEY, JSON.stringify(profile)); }
+function getPointsForNextLevel(level) { return 20 + Math.max(0, level - 1) * 5; }
+function awardMatchPoints(result, turnCount) {
+  const profile = getPlayerProfile();
+  let earned = result === "win" ? 20 : 10;
+  if (result === "surrender") earned = turnCount >= 4 ? 10 : 0;
+  if (profile.level >= 50) earned = 0;
+  if (earned > 0) {
+    profile.points += earned;
+    while (profile.level < 50 && profile.points >= getPointsForNextLevel(profile.level)) { profile.points -= getPointsForNextLevel(profile.level); profile.level++; }
+    if (profile.level >= 50) profile.points = 0;
+    savePlayerProfile(profile);
+  }
+  return earned;
+}
+function getProfileWallpaperCard(profile = getPlayerProfile()) {
+  const cards = { ...characterCardData, ...skillCardData, ...baseCardData };
+  return cards[profile.wallpaperCardId] ? { id: profile.wallpaperCardId, ...cards[profile.wallpaperCardId] } : null;
+}
+function showPlayerProfile() {
+  const game = document.getElementById("game");
+  const profile = getPlayerProfile();
+  const cards = { ...characterCardData, ...skillCardData, ...baseCardData };
+  game.innerHTML = '<div class="menu-screen profile-screen"><div class="profile-wallpaper"><div class="profile-wallpaper-art"></div><strong class="profile-wallpaper-name"></strong></div><section class="profile-editor"><h1>プロフィール</h1><label>プレイヤー名（1〜12文字）<input id="profile-player-name" type="text" minlength="1" maxlength="12" required></label><div class="profile-level-summary"><strong>Lv.<span class="profile-level"></span></strong><span class="profile-points"></span></div><div class="profile-exp-track"><span class="profile-exp-fill"></span></div><div class="profile-title-slots"><div>称号 1 <strong>未設定</strong></div><div>称号 2 <strong>未設定</strong></div></div><label>壁紙にするカード<select id="profile-wallpaper-card"><option value="">未選択</option></select></label><p class="profile-note">称号の獲得機能とカードイラストは準備中です。</p><div class="profile-actions"><button type="button" id="save-profile">保存</button><button type="button" id="profile-back">戻る</button></div></section></div>';
+  const nameInput = game.querySelector("#profile-player-name");
+  const wallpaperSelect = game.querySelector("#profile-wallpaper-card");
+  Object.entries(cards).forEach(([id, card]) => { const option = document.createElement("option"); option.value = id; option.textContent = card.name || id; wallpaperSelect.appendChild(option); });
+  nameInput.value = profile.playerName;
+  wallpaperSelect.value = profile.wallpaperCardId;
+  game.querySelector(".profile-level").textContent = profile.level;
+  game.querySelector(".profile-points").textContent = profile.level >= 50 ? "MAX LEVEL" : profile.points + " / " + getPointsForNextLevel(profile.level) + " pt";
+  game.querySelector(".profile-exp-fill").style.width = profile.level >= 50 ? "100%" : Math.min(100, profile.points / getPointsForNextLevel(profile.level) * 100) + "%";
+  const updateWallpaper = () => { const card = getProfileWallpaperCard({ ...profile, wallpaperCardId: wallpaperSelect.value }); const art = game.querySelector(".profile-wallpaper-art"); art.textContent = card && card.image ? "" : (card ? card.name : "WALLPAPER"); if (card && card.image) art.style.backgroundImage = "url(" + card.image + ")"; else art.style.backgroundImage = "none"; game.querySelector(".profile-wallpaper-name").textContent = card ? card.name : "壁紙未選択"; };
+  wallpaperSelect.addEventListener("change", updateWallpaper); updateWallpaper();
+  game.querySelector("#save-profile").addEventListener("click", () => { const name = nameInput.value.trim(); if (!name || name.length > 12) { nameInput.setCustomValidity("プレイヤー名は1〜12文字で入力してください。"); nameInput.reportValidity(); return; } nameInput.setCustomValidity(""); profile.playerName = name; profile.wallpaperCardId = wallpaperSelect.value; savePlayerProfile(profile); showHomeScreen(); });
+  game.querySelector("#profile-back").addEventListener("click", showHomeScreen);
+}
 function showHomeScreen() {
   const game = document.getElementById("game");
-  game.innerHTML = `
-    <div class="menu-screen">
-      <h1>ホーム</h1>
-      <p>創星のクロスブレイヴ DCG</p>
-      <div class="menu-button-list">
-        <button type="button" id="online-match">オンライン対戦</button>
-        <button type="button" id="cpu-match">トレーニング</button>
-        <button type="button" id="open-decks">デッキ編集</button>
-      </div>
-    </div>`;
+  const profile = getPlayerProfile();
+  const wallpaper = getProfileWallpaperCard(profile);
+  game.innerHTML = '<div class="menu-screen profile-home-screen"><div class="home-wallpaper"><div class="home-wallpaper-art"></div><strong></strong></div><div class="home-menu-content"><h1>創星のクロスブレイヴ</h1><div class="home-player-summary"><strong></strong><span>Lv.<b></b></span></div><div class="menu-button-list"><button type="button" id="online-match">オンライン対戦</button><button type="button" id="cpu-match">トレーニング</button><button type="button" id="open-decks">デッキ編集</button><button type="button" id="open-profile">プロフィール</button></div></div></div>';
+  const art = game.querySelector(".home-wallpaper-art");
+  art.textContent = wallpaper && wallpaper.image ? "" : (wallpaper ? wallpaper.name : "WALLPAPER");
+  if (wallpaper && wallpaper.image) art.style.backgroundImage = "url(" + wallpaper.image + ")";
+  game.querySelector(".home-wallpaper strong").textContent = wallpaper ? wallpaper.name : "壁紙未選択";
+  game.querySelector(".home-player-summary strong").textContent = profile.playerName;
+  game.querySelector(".home-player-summary b").textContent = profile.level;
   game.querySelector("#online-match").addEventListener("click", () => showBattleSetup("online"));
   game.querySelector("#cpu-match").addEventListener("click", () => showBattleSetup("cpu"));
-
   game.querySelector("#open-decks").addEventListener("click", showDeckList);
+  game.querySelector("#open-profile").addEventListener("click", showPlayerProfile);
 }
 
 
@@ -3789,6 +3834,7 @@ function showBattleScreen() {
   function finishGame(result, finishReason = null) {
     if (gameEnded) return;
     gameEnded = true;
+    const earnedPoints = awardMatchPoints(finishReason === "降参" ? "surrender" : result, turn);
     pendingAction = null;
     selectedFieldIndex = null;
     selectedHandIndex = null;
@@ -3806,6 +3852,7 @@ function showBattleScreen() {
         '<div class="battle-result-screen">' +
           '<div class="battle-result-screen-title">' + resultTitle + '</div>' +
           '<div class="battle-result-stats">' +
+            '<div class="battle-result-row"><span>獲得ポイント</span><strong>+' + earnedPoints + ' pt</strong></div>' +
             '<div class="battle-result-row"><span>ターン数</span><strong>' + turn + '</strong></div>' +
             '<div class="battle-result-row"><span>フィニッシャー</span><strong>' + finisher + '</strong></div>' +
             '<div class="battle-result-row"><span>決着方法</span><strong>' + (finishReason || (result === "win" ? finishingMethod : "自分のベース耐久値が0")) + '</strong></div>' +
@@ -6611,7 +6658,7 @@ function showBattleScreen() {
     };
     cards.append(
       makeRow(opponentCard, "opponent", "CPU"),
-      makeRow(playerCard, "player", "PLAYER")
+      makeRow(playerCard, "player", getPlayerProfile().playerName)
     );
     cards.classList.add("base-reveal-entering");
     reveal.append(cards);
