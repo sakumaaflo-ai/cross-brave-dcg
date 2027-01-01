@@ -2621,30 +2621,32 @@ function showPlayerProfile() {
   Object.entries(cards).forEach(([id, card]) => { const option = document.createElement("option"); option.value = id; option.textContent = card.name || id; wallpaperSelect.appendChild(option); });
   nameInput.value = profile.playerName;
   nameInput.addEventListener("keydown", event => { if (event.key === "Enter") { event.preventDefault(); nameInput.blur(); } });
-  game.addEventListener("pointerdown", event => { if (event.target !== nameInput && document.activeElement === nameInput) nameInput.blur(); }, true);
+  const closeNameKeyboard = event => { if (!nameInput.contains(event.target) && document.activeElement === nameInput) nameInput.blur(); };
+  document.addEventListener("pointerdown", closeNameKeyboard, true);
   wallpaperSelect.value = profile.wallpaperCardId;
   game.querySelector(".profile-level").textContent = profile.level;
   game.querySelector(".profile-points").textContent = profile.level >= 50 ? "MAX LEVEL" : profile.points + " / " + getPointsForNextLevel(profile.level) + " pt";
   game.querySelector(".profile-exp-fill").style.width = profile.level >= 50 ? "100%" : Math.min(100, profile.points / getPointsForNextLevel(profile.level) * 100) + "%";
   const updateWallpaper = () => { const card = getProfileWallpaperCard({ ...profile, wallpaperCardId: wallpaperSelect.value }); const art = game.querySelector(".profile-wallpaper-art"); art.textContent = card && card.image ? "" : (card ? card.name : "WALLPAPER"); if (card && card.image) art.style.backgroundImage = "url(" + card.image + ")"; else art.style.backgroundImage = "none"; };
   wallpaperSelect.addEventListener("change", updateWallpaper); updateWallpaper();
-  game.querySelector("#save-profile").addEventListener("click", () => { const name = nameInput.value.trim(); if (!name || name.length > 12) { nameInput.setCustomValidity("プレイヤー名は1〜12文字で入力してください。"); nameInput.reportValidity(); return; } nameInput.setCustomValidity(""); profile.playerName = name; profile.wallpaperCardId = wallpaperSelect.value; savePlayerProfile(profile); showHomeScreen(); });
-  game.querySelector("#profile-back").addEventListener("click", showHomeScreen);
+  const leaveProfile = () => { document.removeEventListener("pointerdown", closeNameKeyboard, true); showHomeScreen(); };
+  game.querySelector("#save-profile").addEventListener("click", () => { const name = nameInput.value.trim(); if (!name || name.length > 12) { nameInput.setCustomValidity("プレイヤー名は1〜12文字で入力してください。"); nameInput.reportValidity(); return; } nameInput.setCustomValidity(""); profile.playerName = name; profile.wallpaperCardId = wallpaperSelect.value; savePlayerProfile(profile); leaveProfile(); });
+  game.querySelector("#profile-back").addEventListener("click", leaveProfile);
 }
 function showHomeScreen() {
   const game = document.getElementById("game");
   const profile = getPlayerProfile();
   const wallpaper = getProfileWallpaperCard(profile);
-  game.innerHTML = '<div class="menu-screen profile-home-screen"><div class="home-wallpaper"><div class="home-wallpaper-art"></div></div><div class="home-menu-content"><h1>創星のクロスブレイヴ</h1><div class="home-player-summary"><strong></strong><span>Lv.<b></b></span></div><div class="menu-button-list"><button type="button" id="online-match">オンライン対戦</button><button type="button" id="cpu-match">トレーニング</button><button type="button" id="open-decks">デッキ編集</button><button type="button" id="open-profile">プロフィール</button></div></div></div>';
+  game.innerHTML = '<div class="menu-screen profile-home-screen"><div class="home-wallpaper"><div class="home-wallpaper-art"></div></div><div class="home-menu-content"><h1>創星のクロスブレイヴ</h1><div class="home-player-summary"><button type="button" class="home-player-name" aria-label="プレイヤー名とプロフィールを編集"></button><span>Lv.<b></b></span></div><div class="menu-button-list"><button type="button" id="online-match">オンライン対戦</button><button type="button" id="cpu-match">トレーニング</button><button type="button" id="open-decks">デッキ編集</button></div></div></div>';
   const art = game.querySelector(".home-wallpaper-art");
   art.textContent = wallpaper && wallpaper.image ? "" : (wallpaper ? wallpaper.name : "WALLPAPER");
   if (wallpaper && wallpaper.image) art.style.backgroundImage = "url(" + wallpaper.image + ")";
-  game.querySelector(".home-player-summary strong").textContent = profile.playerName;
+  game.querySelector(".home-player-name").textContent = profile.playerName;
   game.querySelector(".home-player-summary b").textContent = profile.level;
   game.querySelector("#online-match").addEventListener("click", () => showBattleSetup("online"));
   game.querySelector("#cpu-match").addEventListener("click", () => showBattleSetup("cpu"));
   game.querySelector("#open-decks").addEventListener("click", showDeckList);
-  game.querySelector("#open-profile").addEventListener("click", showPlayerProfile);
+  game.querySelector(".home-player-name").addEventListener("click", showPlayerProfile);
 }
 
 
