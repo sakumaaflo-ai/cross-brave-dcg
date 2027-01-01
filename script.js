@@ -3474,7 +3474,7 @@ function showBattleScreen() {
             <button type="button" data-menu-action="surrender">降参</button>
             <button type="button" data-menu-action="retry">やり直す</button>
             <button type="button" data-menu-action="deck">使用デッキ確認</button>
-            <button type="button" class="is-unimplemented" disabled>サウンド設定 <small>未実装</small></button>
+            <button type="button" data-menu-action="sound">サウンド設定</button>
           </div>
         </section>
       </div>
@@ -3558,6 +3558,48 @@ function showBattleScreen() {
     deckOverlay.querySelector(".battle-deck-view-close").addEventListener("click", closeDeckView);
     deckOverlay.querySelector(".battle-deck-view-backdrop").addEventListener("click", closeDeckView);
     game.querySelector(".battle-board").appendChild(deckOverlay);
+  });
+  const soundMenuButton = battleMenuOverlay.querySelector('[data-menu-action="sound"]');
+  soundMenuButton?.addEventListener("click", () => {
+    battleMenuOverlay.hidden = true;
+    const existing = game.querySelector(".battle-sound-overlay");
+    if (existing) existing.remove();
+    let settings = { bgm: 70, se: 70, bgmEnabled: true, seEnabled: true };
+    try {
+      const saved = JSON.parse(localStorage.getItem("crossBraveSoundSettings") || "null");
+      if (saved && typeof saved === "object") settings = { ...settings, ...saved };
+    } catch {}
+    const overlay = document.createElement("div");
+    overlay.className = "battle-sound-overlay";
+    overlay.innerHTML = '<div class="battle-sound-backdrop"></div><section class="battle-sound-panel" role="dialog" aria-modal="true" aria-label="サウンド設定"><header><h2>サウンド設定</h2><button type="button" class="battle-sound-close">閉じる ×</button></header><div class="battle-sound-setting"><label><input type="checkbox" data-sound-toggle="bgm"> BGM</label><div class="battle-sound-slider"><input type="range" min="0" max="100" step="1" data-sound-volume="bgm"><output data-sound-value="bgm"></output></div></div><div class="battle-sound-setting"><label><input type="checkbox" data-sound-toggle="se"> 効果音</label><div class="battle-sound-slider"><input type="range" min="0" max="100" step="1" data-sound-volume="se"><output data-sound-value="se"></output></div></div><p class="battle-sound-note">音源は未設定です。設定は保存され、音源追加後に反映されます。</p></section>';
+    const saveSettings = () => {
+      try { localStorage.setItem("crossBraveSoundSettings", JSON.stringify(settings)); } catch {}
+    };
+    ["bgm", "se"].forEach((kind) => {
+      const toggle = overlay.querySelector('[data-sound-toggle="' + kind + '"]');
+      const slider = overlay.querySelector('[data-sound-volume="' + kind + '"]');
+      const output = overlay.querySelector('[data-sound-value="' + kind + '"]');
+      const enabledKey = kind === "bgm" ? "bgmEnabled" : "seEnabled";
+      toggle.checked = settings[enabledKey] !== false;
+      slider.value = Math.max(0, Math.min(100, Number(settings[kind]) || 0));
+      output.textContent = slider.value + "%";
+      slider.disabled = !toggle.checked;
+      toggle.addEventListener("change", () => {
+        settings[enabledKey] = toggle.checked;
+        slider.disabled = !toggle.checked;
+        saveSettings();
+      });
+      slider.addEventListener("input", () => {
+        settings[kind] = Number(slider.value);
+        output.textContent = slider.value + "%";
+        saveSettings();
+      });
+    });
+    const close = () => overlay.remove();
+    overlay.querySelector(".battle-sound-close").addEventListener("click", close);
+    overlay.querySelector(".battle-sound-backdrop").addEventListener("click", close);
+    game.querySelector(".battle-board").appendChild(overlay);
+    overlay.querySelector(".battle-sound-close").focus({ preventScroll: true });
   });
   const retryMenuButton = battleMenuOverlay.querySelector('[data-menu-action="retry"]');
   if (localStorage.getItem("crossBraveBattleMode") === "online") retryMenuButton?.remove();
