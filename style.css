@@ -1448,6 +1448,44 @@ body {
   color: #d4c28f;
   font-size: 12px;
 }
+
+.battle-deck-choice {
+  width: 100%;
+  min-height: 52px;
+  padding: 12px 16px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  border: 1px solid #c5a76b;
+  border-radius: 6px;
+  background: linear-gradient(135deg, #40536a, #26384d);
+  color: #fff;
+  cursor: pointer;
+}
+.battle-deck-choice input {
+  width: 18px;
+  height: 18px;
+  flex: 0 0 auto;
+  accent-color: #d7b65e;
+}
+.battle-deck-choice strong {
+  flex: 1;
+}
+.battle-deck-choice span {
+  color: #d4c28f;
+  font-size: 12px;
+}
+.battle-deck-choice:has(input:disabled) {
+  opacity: .45;
+  cursor: not-allowed;
+}
+.menu-button-list button:disabled {
+  background: #252b33;
+  border-color: #555;
+  color: #777;
+  cursor: not-allowed;
+  opacity: .7;
+}
 .menu-note {
   text-align: center;
 }
