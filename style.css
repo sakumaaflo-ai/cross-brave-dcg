@@ -4606,3 +4606,163 @@ body {
 .battle-sound-slider input { flex: 1; min-width: 0; accent-color: #8db9ed; }
 .battle-sound-slider output { width: 46px; text-align: right; font-variant-numeric: tabular-nums; }
 .battle-sound-note { margin: 14px 0 0; color: #bdc9d8; font-size: .82rem; line-height: 1.6; }
+
+
+/* プレイヤープロフィール・ホーム壁紙 */
+.profile-home-screen {
+  flex-direction: row;
+  justify-content: center;
+  align-items: stretch;
+  gap: 34px;
+  padding: 30px 42px;
+}
+.home-wallpaper, .profile-wallpaper {
+  width: 34%;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  gap: 10px;
+}
+.home-wallpaper-art, .profile-wallpaper-art {
+  width: 100%;
+  aspect-ratio: 5 / 7;
+  max-height: 390px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  overflow: hidden;
+  border: 2px solid #c5a76b;
+  border-radius: 8px;
+  background: linear-gradient(145deg, #53647a, #202b3a);
+  background-position: center;
+  background-size: cover;
+  color: #d9e2ed;
+  font-size: 20px;
+  font-weight: bold;
+  text-align: center;
+  overflow-wrap: anywhere;
+  box-shadow: 0 8px 24px #0008;
+}
+.home-wallpaper > strong, .profile-wallpaper-name {
+  color: #e5d3a5;
+  text-align: center;
+}
+.home-menu-content {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  gap: 15px;
+}
+.home-menu-content h1 {
+  margin: 0;
+  font-size: 24px;
+  text-align: center;
+}
+.home-player-summary {
+  width: min(320px, 90%);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 9px 13px;
+  border: 1px solid #8294a8;
+  border-radius: 5px;
+  background: #172536aa;
+}
+.home-player-summary strong { color: #f0d99d; }
+.home-player-summary span { color: #c5d4e4; }
+.profile-screen {
+  flex-direction: row;
+  align-items: center;
+  justify-content: center;
+  gap: 30px;
+  padding: 22px 36px;
+}
+.profile-editor {
+  width: min(490px, 58%);
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.profile-editor h1 { margin: 0 0 3px; }
+.profile-editor label {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  color: #dce5ef;
+  font-size: 13px;
+}
+.profile-editor input, .profile-editor select {
+  width: 100%;
+  min-height: 36px;
+  padding: 7px 9px;
+  border: 1px solid #8294a8;
+  border-radius: 4px;
+  background: #172536;
+  color: #fff;
+  font: inherit;
+}
+.profile-level-summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  color: #f0d99d;
+}
+.profile-level-summary strong { font-size: 20px; }
+.profile-points { color: #c5d4e4; font-size: 13px; }
+.profile-exp-track {
+  height: 9px;
+  overflow: hidden;
+  border-radius: 8px;
+  background: #111b28;
+}
+.profile-exp-fill {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: linear-gradient(90deg, #70b7df, #e4c276);
+}
+.profile-title-slots {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+.profile-title-slots > div {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  padding: 8px;
+  border: 1px solid #64768a;
+  border-radius: 4px;
+  color: #aebed0;
+  font-size: 12px;
+}
+.profile-title-slots strong { color: #f0d99d; font-size: 14px; }
+.profile-note {
+  margin: 0;
+  color: #aebed0;
+  font-size: 11px;
+}
+.profile-actions { display: flex; gap: 10px; }
+.profile-actions button {
+  flex: 1;
+  min-height: 40px;
+  border: 1px solid #c5a76b;
+  border-radius: 5px;
+  background: linear-gradient(135deg, #40536a, #26384d);
+  color: #fff;
+  font-weight: bold;
+  cursor: pointer;
+}
+@media (max-width: 700px) {
+  .profile-home-screen, .profile-screen { gap: 16px; padding: 18px; }
+  .home-wallpaper, .profile-wallpaper { width: 30%; }
+  .home-wallpaper-art, .profile-wallpaper-art { max-height: 300px; font-size: 14px; }
+  .home-menu-content h1 { font-size: 18px; }
+  .profile-editor { width: 64%; gap: 8px; }
+}
